@@ -69,6 +69,7 @@ func init() {
 		Name: "selectel_vpc_network_v2",
 		Dependencies: []string{
 			"selectel_vpc_router_v2", "selectel_dbaas_clickhouse_datastore_v2", "selectel_filestorage_share_v2",
+			testSweepComputeInstances,
 		},
 		F: testSweepVPCNetworks,
 	})
@@ -77,9 +78,11 @@ func init() {
 		Dependencies: []string{"selectel_vpc_network_v2"},
 		F:            testSweepVPCSecGroups,
 	})
+	// The cloud servers go first: they hold their volumes attached.
 	resource.AddTestSweepers("selectel_compute_volume_v3", &resource.Sweeper{
-		Name: "selectel_compute_volume_v3",
-		F:    testSweepComputeVolumes,
+		Name:         "selectel_compute_volume_v3",
+		Dependencies: []string{testSweepComputeInstances},
+		F:            testSweepComputeVolumes,
 	})
 	resource.AddTestSweepers("selectel_compute_image_v2", &resource.Sweeper{
 		Name: "selectel_compute_image_v2",

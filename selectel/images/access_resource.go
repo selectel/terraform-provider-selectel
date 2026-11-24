@@ -7,7 +7,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	sdk "github.com/selectel/images-go/pkg/v1"
@@ -50,12 +49,7 @@ func (r *accessResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			"If the image visibility changes from `shared`, the API keeps the access but hides it and stops applying it: Terraform removes the resource from the state, and the access applies again when the image is shared again. " +
 			"To revoke access, destroy the resource before you change the image visibility. To manage hidden access after the image is shared again, import it: creating it fails because the access already exists.",
 		Attributes: map[string]schema.Attribute{
-			"id": accessDocs.String(schema.StringAttribute{
-				Computed:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
-			}, schemadoc.Field{
-				Definition: "Unique identifier of the image access in the `<image_id>/<member_id>` format.",
-			}),
+			"id":         accessDocs.ComputedStable(accessID),
 			"project_id": accessDocs.ProjectID(),
 			"region":     accessDocs.Region(),
 			"image_id": accessDocs.String(schema.StringAttribute{
@@ -74,15 +68,9 @@ func (r *accessResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				Definition: "Unique identifier of the project that receives access.",
 				Source:     schemadoc.FromResource("selectel_vpc_project_v2", "project ID"),
 			}),
-			"status": schema.StringAttribute{
-				Computed:            true,
-				MarkdownDescription: "Status of the access: `pending`, `accepted`, or `rejected`. A new access is `pending`.",
-			},
-			"created_at": computed("Time when the access was granted in the RFC 3339 format."),
-			"updated_at": schema.StringAttribute{
-				Computed:    true,
-				Description: "Time when the access was last updated in the RFC 3339 format.",
-			},
+			"status":     accessDocs.Computed("Status of the access: `pending`, `accepted`, or `rejected`. A new access is `pending`."),
+			"created_at": accessDocs.ComputedStable(accessGranted),
+			"updated_at": accessDocs.Computed(accessUpdated),
 		},
 	}
 }
