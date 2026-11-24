@@ -58,9 +58,6 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 
 		return behavior + " " + returned
 	}
-	omitted := func(what string) string {
-		return "If omitted, the data source returns the " + what + " of the selected image."
-	}
 	appliedByProvider := "The provider applies this filter to the images found by the other filters."
 
 	return map[string]schema.Attribute{
@@ -70,7 +67,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 			Validators: []validator.String{schemadoc.LengthAtLeast(1), schemadoc.ConflictsWith("name_regex")},
 		}, schemadoc.Field{
 			Definition: "Exact image name to search for.",
-			Behavior:   selected("", omitted("name")),
+			Behavior:   selected("", docs.IfOmitted("name")),
 			Source:     schemadoc.FromOpenStackCLI("image name", "openstack image list", "Name"),
 		}),
 		"name_regex": docs.String(schema.StringAttribute{
@@ -105,7 +102,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 			Validators: []validator.String{schemadoc.LengthAtLeast(1)},
 		}, schemadoc.Field{
 			Definition: "Unique identifier of the project that owns the image.",
-			Behavior:   selected("", omitted("owner")),
+			Behavior:   selected("", docs.IfOmitted("owner")),
 			Source:     schemadoc.FromOpenStackCLI("owner ID", "openstack image list --long", "Project"),
 		}),
 		"size_min": docs.Int64(schema.Int64Attribute{
@@ -159,7 +156,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 			Validators: []validator.String{schemadoc.OneOf(containerFormats...)},
 		}, schemadoc.Field{
 			Definition: "Container format of the image to search for.",
-			Behavior:   selected("", omitted("container format")),
+			Behavior:   selected("", docs.IfOmitted("container format")),
 			Concept:    formatsLink,
 		}),
 		"disk_format": docs.String(schema.StringAttribute{
@@ -168,7 +165,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 			Validators: []validator.String{schemadoc.OneOf(diskFormats...)},
 		}, schemadoc.Field{
 			Definition: "Disk format of the image to search for.",
-			Behavior:   selected("", omitted("disk format")),
+			Behavior:   selected("", docs.IfOmitted("disk format")),
 			Concept:    formatsLink,
 		}),
 	}
@@ -224,6 +221,17 @@ func findImages(ctx context.Context, client *sdk.Client, filter imageFilter, sor
 	})
 
 	return found, diags
+}
+
+// FindByName returns the active images of the project with exactly this name,
+// for resources of other services that accept an image name.
+func FindByName(ctx context.Context, client *sdk.Client, name string) ([]image.View, error) {
+	all, err := image.List(ctx, client, image.ListOpts{Name: name, Status: image.StatusActive})
+	if err != nil {
+		return nil, err
+	}
+
+	return slices.DeleteFunc(all, func(candidate image.View) bool { return candidate.Name != name }), nil
 }
 
 // matchesFilter applies a string filter to a found image; an omitted filter
