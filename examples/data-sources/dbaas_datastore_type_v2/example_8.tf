@@ -3,6 +3,6 @@ data "selectel_dbaas_datastore_type_v2" "dt" {
   region     = "ru-3"
   filter {
     engine  = "kafka"
-    version = "4"
+    version = "4.1"
   }
 }

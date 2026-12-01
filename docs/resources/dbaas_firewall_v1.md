@@ -6,9 +6,9 @@ description: |-
 
 # selectel\_dbaas\_firewall\_v1
 
-Creates and manages a list of IP-addresses with access to a cluster in Managed Databases using public API v1. For more information about a firewall, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/network-access-control/), [PostgreSQL for 1C](https://docs.selectel.ru/en/cloud/managed-databases/postgresql-for-1c/network-access-control-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/network-access-control/), [MySQL sync](https://docs.selectel.ru/en/cloud/managed-databases/mysql-sync/network-access-control/), [MySQL semi-sync](https://docs.selectel.ru/en/cloud/managed-databases/mysql-semi-sync/network-access-control/), [Kafka](https://docs.selectel.ru/en/cloud/managed-databases/kafka/network-access-control/), and [Redis](https://docs.selectel.ru/en/cloud/managed-databases/redis/network-access-control/).
+Creates and manages a list of IP-addresses with access to a cluster in Managed Databases using public API v1. For more information about a firewall, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/network-access-control/), [PostgreSQL for 1C](https://docs.selectel.ru/en/cloud/managed-databases/postgresql-for-1c/network-access-control-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/network-access-control/), [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/network-access-control/), [MySQL sync](https://docs.selectel.ru/en/cloud/managed-databases/mysql-sync/network-access-control/), [MySQL semi-sync](https://docs.selectel.ru/en/cloud/managed-databases/mysql-semi-sync/network-access-control/), [Kafka](https://docs.selectel.ru/en/cloud/managed-databases/kafka/network-access-control/), and [Redis](https://docs.selectel.ru/en/cloud/managed-databases/redis/network-access-control/).
 
-## Example usage for PostgreSQL, PostgreSQL TimescaleDB, PostgreSQL for 1C
+## Example usage for PostgreSQL, PostgreSQL TimescaleDB, PostgreSQL for 1C, and PostgreSQL PGVector
 
 ```terraform
 resource "selectel_dbaas_firewall_v1" "firewall_1" {
