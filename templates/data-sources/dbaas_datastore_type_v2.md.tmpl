@@ -8,17 +8,50 @@ description: |-
 
 # selectel\_dbaas\_datastore\_type\_v2
 
-Provides a list of available cluster types in Managed Databases using public API v2. Applicable to ClickHouse and OpenSearch clusters. To create PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, PostgreSQL PGVector, MySQL semi-sync, MySQL sync, Redis, or Kafka clusters, use the [selectel_dbaas_datastore_type_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/dbaas_datastore_type_v1) data source and the corresponding v1 resources. For more information about available cluster types, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud/managed-databases/about/about-managed-databases/#supported-databases).
+Provides a list of available cluster types in Managed Databases using public API v2. Applicable to ClickHouse, OpenSearch, PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, PostgreSQL PGVector, MySQL semi-sync, MySQL sync, Redis, or Kafka clusters. For more information about available cluster types, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud/managed-databases/about/about-managed-databases/#supported-databases).
 
 ## Example Usage
 
 ### ClickHouse
 
-{{tffile "examples/data-sources/dbaas_datastore_type_v2/example_1.tf"}}
+{{tffile "examples/data-sources/dbaas_datastore_type_v2/example_10.tf"}}
 
 ### OpenSearch
 
+{{tffile "examples/data-sources/dbaas_datastore_type_v2/example_9.tf"}}
+
+### PostgreSQL
+
+{{tffile "examples/data-sources/dbaas_datastore_type_v2/example_1.tf"}}
+
+### PostgreSQL for 1C
+
 {{tffile "examples/data-sources/dbaas_datastore_type_v2/example_2.tf"}}
+
+### PostgreSQL TimescaleDB
+
+{{tffile "examples/data-sources/dbaas_datastore_type_v2/example_3.tf"}}
+
+### PostgreSQL PGVector
+
+{{tffile "examples/data-sources/dbaas_datastore_type_v2/example_4.tf"}}
+
+### MySQL semi-sync
+
+{{tffile "examples/data-sources/dbaas_datastore_type_v2/example_5.tf"}}
+
+### MySQL sync
+
+{{tffile "examples/data-sources/dbaas_datastore_type_v2/example_6.tf"}}
+
+### Redis
+
+{{tffile "examples/data-sources/dbaas_datastore_type_v2/example_7.tf"}}
+
+### Kafka
+
+{{tffile "examples/data-sources/dbaas_datastore_type_v2/example_8.tf"}}
+
 
 ## Argument Reference
 

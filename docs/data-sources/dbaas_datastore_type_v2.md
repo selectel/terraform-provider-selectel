@@ -6,7 +6,7 @@ description: |-
 
 # selectel\_dbaas\_datastore\_type\_v2
 
-Provides a list of available cluster types in Managed Databases using public API v2. Applicable to ClickHouse and OpenSearch clusters. To create PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, PostgreSQL PGVector, MySQL semi-sync, MySQL sync, Redis, or Kafka clusters, use the [selectel_dbaas_datastore_type_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/dbaas_datastore_type_v1) data source and the corresponding v1 resources. For more information about available cluster types, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud/managed-databases/about/about-managed-databases/#supported-databases).
+Provides a list of available cluster types in Managed Databases using public API v2. Applicable to ClickHouse, OpenSearch, PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, PostgreSQL PGVector, MySQL semi-sync, MySQL sync, Redis, or Kafka clusters. For more information about available cluster types, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud/managed-databases/about/about-managed-databases/#supported-databases).
 
 ## Example Usage
 
@@ -33,6 +33,111 @@ data "selectel_dbaas_datastore_type_v2" "dt" {
   }
 }
 ```
+
+### PostgreSQL
+
+```terraform
+data "selectel_dbaas_datastore_type_v2" "dt" {
+  project_id = selectel_vpc_project_v2.project_1.id
+  region     = "ru-3"
+  filter {
+    engine  = "postgresql"
+    version = "18"
+  }
+}
+```
+
+### PostgreSQL for 1C
+
+```terraform
+data "selectel_dbaas_datastore_type_v2" "dt" {
+  project_id = selectel_vpc_project_v2.project_1.id
+  region     = "ru-3"
+  filter {
+    engine  = "postgresql"
+    version = "18-1C"
+  }
+}
+```
+
+### PostgreSQL TimescaleDB
+
+```terraform
+data "selectel_dbaas_datastore_type_v2" "dt" {
+  project_id = selectel_vpc_project_v2.project_1.id
+  region     = "ru-3"
+  filter {
+    engine  = "postgresql"
+    version = "18-TimescaleDB"
+  }
+}
+```
+
+### PostgreSQL PGVector
+
+```terraform
+data "selectel_dbaas_datastore_type_v2" "dt" {
+  project_id = selectel_vpc_project_v2.project_1.id
+  region     = "ru-3"
+  filter {
+    engine  = "postgresql"
+    version = "18-PGVector"
+  }
+}
+```
+
+### MySQL semi-sync
+
+```terraform
+data "selectel_dbaas_datastore_type_v2" "dt" {
+  project_id = selectel_vpc_project_v2.project_1.id
+  region     = "ru-3"
+  filter {
+    engine  = "mysql_native"
+    version = "8"
+  }
+}
+```
+
+### MySQL sync
+
+```terraform
+data "selectel_dbaas_datastore_type_v2" "dt" {
+  project_id = selectel_vpc_project_v2.project_1.id
+  region     = "ru-3"
+  filter {
+    engine  = "mysql"
+    version = "8"
+  }
+}
+```
+
+### Redis
+
+```terraform
+data "selectel_dbaas_datastore_type_v2" "dt" {
+  project_id = selectel_vpc_project_v2.project_1.id
+  region     = "ru-3"
+  filter {
+    engine  = "redis"
+    version = "8"
+  }
+}
+```
+
+### Kafka
+
+```terraform
+data "selectel_dbaas_datastore_type_v2" "dt" {
+  project_id = selectel_vpc_project_v2.project_1.id
+  region     = "ru-3"
+  filter {
+    engine  = "kafka"
+    version = "4"
+  }
+}
+```
+
 
 ## Argument Reference
 
