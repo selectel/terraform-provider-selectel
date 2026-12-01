@@ -85,7 +85,7 @@ resource "selectel_dbaas_clickhouse_datastore_v2" "cluster_1" {
 
   * `node_count` - (Required) Number of nodes in the group. Must be at least `1` for `DATA` role and `3` for `KEEPER` role.
 
-  * `weight` - (Optional) Weight of the node group. Used for `DATA` role groups to distribute data across shards. Must be greater than `0` for `DATA` role. Not applicable for `KEEPER` role. The default value is `0`.
+  * `weight` - (Optional) Weight of the node group. Used for `DATA` role groups to distribute data across shards. Must be greater than `0` for `DATA` role. Not applicable for `KEEPER` role.
 
   * `has_public_ips` - (Optional) Assigns public IP addresses to the nodes in the group. The network configuration must meet the requirements. Not applicable for `KEEPER` role. Learn more about [public IP addresses and the required network configuration](https://docs.selectel.ru/en/managed-databases/clickhouse/public-ip/).
 
