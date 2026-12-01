@@ -1,6 +1,7 @@
 package blockstorage
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"maps"
@@ -14,6 +15,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	sdk "github.com/selectel/blockstorage-go/pkg/v1"
 	"github.com/selectel/blockstorage-go/pkg/v1/volume"
+	compute "github.com/selectel/compute-go/pkg/v1"
+	"github.com/selectel/compute-go/pkg/v1/server"
+	"github.com/selectel/compute-go/pkg/v1/volumeattach"
+	"github.com/terraform-providers/terraform-provider-selectel/selectel/internal/serverbusy"
 )
 
 func (r *volumeResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -343,15 +348,13 @@ func (r *volumeResource) Delete(ctx context.Context, req resource.DeleteRequest,
 		resp.Diagnostics.AddError("Read volume before deletion", err.Error())
 		return
 	}
-	if isAttached(current) {
-		resp.Diagnostics.AddError(
-			"Volume is attached",
-			"Detach the volume from all servers before deletion. Its identity is retained in state.",
-		)
-
-		return
-	}
-	if current.Status != "deleting" {
+	// A volume that the cloud is already deleting, such as a boot volume deleted
+	// together with its server, is neither detached nor deleted again.
+	if current.Status != statusDeleting {
+		if err := r.detachFromServers(ctx, client, &state, current); err != nil {
+			resp.Diagnostics.AddError("Detach volume before deletion", err.Error())
+			return
+		}
 		_, err = volume.Delete(ctx, client, id)
 		if err != nil && !sdk.IsKind(err, sdk.KindNotFound) {
 			resp.Diagnostics.AddError("Delete volume", err.Error())
@@ -361,6 +364,115 @@ func (r *volumeResource) Delete(ctx context.Context, req resource.DeleteRequest,
 	if err := waitVolumeDeleted(ctx, client, id, r.pollInterval); err != nil {
 		resp.Diagnostics.AddError("Wait for deleted volume", err.Error())
 	}
+}
+
+const (
+	statusDeleting  = "deleting"
+	statusAttaching = "attaching"
+	statusDetaching = "detaching"
+	statusAvailable = "available"
+	statusInUse     = "in-use"
+)
+
+// detachFromServers detaches the volume from every cloud server through the
+// Compute API and waits until it is available or gone. An attachment that is
+// in progress is awaited first. A volume without attachments needs no Compute
+// call. Each attachment ends one of three ways: the server accepts the detach,
+// the server no longer shows the attachment because it is detaching already,
+// or the server is gone and the attachment is a stale record that no detach
+// clears. A stale attachment, or an in-use volume that lists none, fails at
+// once instead of waiting for a status that never comes.
+func (r *volumeResource) detachFromServers(
+	ctx context.Context, client *sdk.Client, state *volumeModel, current *volume.View,
+) error {
+	id := current.ID
+	if current.Status == statusAttaching || current.Status == statusDetaching {
+		settled, err := waitVolume(ctx, client, id, r.pollInterval,
+			[]string{statusAttaching, statusDetaching}, []string{statusAvailable, statusInUse, statusGone})
+		if err != nil {
+			return err
+		}
+		current = settled.(*volume.View)
+	}
+	if current.Status == statusGone || !isAttached(current) {
+		return nil
+	}
+	if len(current.Attachments) == 0 {
+		return fmt.Errorf("volume %s is in the %s status without attachments, so no cloud server can detach it", id, current.Status)
+	}
+	servers, err := r.computeClient(ctx, state.ProjectID.ValueString(), state.Region.ValueString())
+	if err != nil {
+		return err
+	}
+	var stale []string
+	for _, attachment := range current.Attachments {
+		gone, err := detachFromServer(ctx, servers, r.pollInterval, attachment.ServerID, id)
+		if err != nil {
+			return err
+		}
+		if gone {
+			stale = append(stale, attachment.ServerID)
+		}
+	}
+	if len(stale) != 0 {
+		// The deletion of a server releases its attachments, so only those
+		// that the volume still lists after the server is gone are stale.
+		if stale, err = staleAttachments(ctx, client, id, stale); err != nil || len(stale) != 0 {
+			return cmp.Or(err, fmt.Errorf("volume %s is attached to cloud servers that are not found: %s",
+				id, strings.Join(stale, ", ")))
+		}
+	}
+	_, err = waitVolume(ctx, client, id, r.pollInterval,
+		[]string{statusInUse, statusDetaching}, []string{statusAvailable, statusGone})
+
+	return err
+}
+
+// staleAttachments returns the servers of the list that the volume still
+// shows as attached.
+func staleAttachments(ctx context.Context, client *sdk.Client, id string, servers []string) ([]string, error) {
+	current, _, err := volume.Get(ctx, client, id)
+	switch {
+	case sdk.IsKind(err, sdk.KindNotFound):
+		return nil, nil
+	case err != nil:
+		return nil, fmt.Errorf("read volume %s: %w", id, err)
+	}
+
+	return slices.DeleteFunc(servers, func(serverID string) bool {
+		return !slices.ContainsFunc(current.Attachments, func(a volume.Attachment) bool { return a.ServerID == serverID })
+	}), nil
+}
+
+// detachFromServer asks one cloud server to detach the volume. A server busy
+// with another task, such as a resize or its own deletion, accepts the detach
+// once the task ends; other conflicts, such as a locked server, are final. The
+// API answers 404 both when the server no longer shows the attachment and when
+// the server is gone, so the server is read to tell them apart: gone reports
+// a server that is not found or that the API still shows as deleted.
+func detachFromServer(
+	ctx context.Context, servers *compute.Client, interval time.Duration, serverID, volumeID string,
+) (gone bool, err error) {
+	err = serverbusy.Retry(ctx, interval, func() error {
+		_, err := volumeattach.Delete(ctx, servers, serverID, volumeID)
+		return err
+	})
+	if !compute.IsKind(err, compute.KindNotFound) {
+		if err != nil {
+			return false, fmt.Errorf("detach volume %s from cloud server %s: %w", volumeID, serverID, err)
+		}
+
+		return false, nil
+	}
+	view, _, err := server.Get(ctx, servers, serverID)
+	switch {
+	case compute.IsKind(err, compute.KindNotFound), err == nil && view.Status == "DELETED":
+		return true, nil
+	case err != nil:
+		return false, fmt.Errorf("read cloud server %s: %w", serverID, err)
+	}
+
+	return false, nil
 }
 
 func recoverVolumeID(ctx context.Context, client *sdk.Client, id string) (string, error) {

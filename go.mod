@@ -12,8 +12,9 @@ require (
 	github.com/hashicorp/terraform-plugin-go v0.31.0
 	github.com/hashicorp/terraform-plugin-mux v0.23.1
 	github.com/hashicorp/terraform-plugin-sdk/v2 v2.40.1
-	github.com/selectel/blockstorage-go v0.2.0
+	github.com/selectel/blockstorage-go v0.3.0
 	github.com/selectel/cloudbackup-go v1.0.1-0.20251028081814-eed36cddb45b
+	github.com/selectel/compute-go v0.2.0
 	github.com/selectel/craas-go v0.4.2
 	github.com/selectel/dbaas-go v0.23.0
 	github.com/selectel/dedicated-go/v2 v2.1.3

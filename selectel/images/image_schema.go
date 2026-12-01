@@ -79,17 +79,6 @@ func sourceAttribute(other string, a schema.StringAttribute, field schemadoc.Fie
 	return imageDocs.String(a, field)
 }
 
-// computed is a read-only attribute that an update does not change, so the
-// plan keeps the value from the state instead of showing it as unknown.
-// Attributes that an update changes, such as updated_at, do not use it.
-func computed(description string) schema.StringAttribute {
-	return schema.StringAttribute{
-		Computed:      true,
-		Description:   description,
-		PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
-	}
-}
-
 func (r *imageResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_compute_image_v2"
 }
@@ -206,19 +195,16 @@ func (r *imageResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				ElementType:         types.StringType,
 				MarkdownDescription: "All image properties returned by the API, including those that are not set in `properties`.",
 			},
-			"status":     computed("Status of the image."),
-			"owner":      computed("Unique identifier of the project that owns the image."),
-			"checksum":   computed("MD5 checksum of the image data."),
-			"created_at": computed("Time when the image was created in the RFC 3339 format."),
+			"status":     imageDocs.ComputedStable("Status of the image."),
+			"owner":      imageDocs.ComputedStable("Unique identifier of the project that owns the image."),
+			"checksum":   imageDocs.ComputedStable("MD5 checksum of the image data."),
+			"created_at": imageDocs.Created(),
 			"size_bytes": schema.Int64Attribute{
 				Computed:      true,
 				Description:   "Size of the image data in bytes.",
 				PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
-			"updated_at": schema.StringAttribute{
-				Computed:    true,
-				Description: "Time when the image was last updated in the RFC 3339 format.",
-			},
+			"updated_at": imageDocs.Updated(),
 		},
 		Blocks: map[string]schema.Block{"timeouts": imageDocs.Timeouts(ctx, imageTimeouts)},
 	}

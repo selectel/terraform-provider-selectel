@@ -42,10 +42,7 @@ const defaultSort = "name:asc"
 func (d *imageIDsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	docs := schemadoc.DataSource{Name: "image"}
 	attributes := map[string]schema.Attribute{
-		"id": schema.StringAttribute{
-			Computed:    true,
-			Description: "Identifier of the search result derived from the list of image IDs.",
-		},
+		"id":         docs.Computed("Identifier of the search result derived from the list of image IDs."),
 		"project_id": docs.ProjectID(),
 		"region":     docs.Region(),
 		"sort": docs.String(schema.StringAttribute{

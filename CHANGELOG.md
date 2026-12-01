@@ -1,3 +1,25 @@
+## 9.9.0 (November 30, 2026)
+
+FEATURES:
+
+* Add new resources implemented with Terraform Plugin Framework ([#454](https://github.com/selectel/terraform-provider-selectel/pull/454)):
+  * `selectel_compute_instance_v2`
+  * `selectel_compute_flavor_v2`
+  * `selectel_compute_servergroup_v2`
+  * `selectel_compute_keypair_v2`
+  * `selectel_compute_volume_attach_v2`
+  * `selectel_compute_interface_attach_v2`
+* Add new data sources implemented with Terraform Plugin Framework ([#454](https://github.com/selectel/terraform-provider-selectel/pull/454)):
+  * `selectel_compute_instance_v2`
+  * `selectel_compute_flavor_v2`
+  * `selectel_compute_servergroup_v2`
+  * `selectel_compute_keypair_v2`
+  * `selectel_compute_availability_zones_v2`
+
+IMPROVEMENTS:
+
+* `selectel_compute_volume_v3`: deleting an attached network volume now detaches it from its cloud servers before deleting it, instead of failing ([#454](https://github.com/selectel/terraform-provider-selectel/pull/454)).
+
 ## 9.8.0 (November 17, 2026)
 
 IMPROVEMENTS:

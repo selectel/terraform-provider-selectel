@@ -3,6 +3,7 @@ package blockstorage
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -18,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	sdk "github.com/selectel/blockstorage-go/pkg/v1"
 	"github.com/selectel/blockstorage-go/pkg/v1/volume"
+	compute "github.com/selectel/compute-go/pkg/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -28,7 +30,9 @@ const (
 )
 
 type testConfig struct {
-	client          *sdk.Client
+	client *sdk.Client
+	// compute is the client of the cloud servers; nil fails the test when it is asked for.
+	compute         *compute.Client
 	err             error
 	project, region string
 }
@@ -36,6 +40,15 @@ type testConfig struct {
 func (c testConfig) BlockStorageClient(_ context.Context, _, _ string) (*sdk.Client, error) {
 	return c.client, c.err
 }
+
+func (c testConfig) ComputeClient(_ context.Context, _, _ string) (*compute.Client, error) {
+	if c.compute == nil {
+		return nil, errors.New("the Compute client is not expected")
+	}
+
+	return c.compute, nil
+}
+
 func (c testConfig) BlockStorageDefaults() (string, string) { return c.project, c.region }
 func testClient(t *testing.T, handler http.HandlerFunc) *sdk.Client {
 	t.Helper()
@@ -180,4 +193,18 @@ func volumeAttributeErrors(t *testing.T, m volumeModel) diag.Diagnostics {
 	r.Schema(context.Background(), resource.SchemaRequest{}, &s)
 
 	return attributeErrors(t, s.Schema.Attributes, tfsdk.Config(stateOf(t, r, m)))
+}
+
+// assertOnlyError checks that the operation failed with a single error that
+// has the summary and mentions detail. An empty summary is a success.
+func assertOnlyError(t *testing.T, diags diag.Diagnostics, summary, detail string) {
+	t.Helper()
+	if summary == "" {
+		assert.False(t, diags.HasError(), "%v", diags)
+
+		return
+	}
+	require.Len(t, diags.Errors(), 1, "%v", diags)
+	assert.Equal(t, summary, diags.Errors()[0].Summary())
+	assert.Contains(t, diags.Errors()[0].Detail(), detail)
 }

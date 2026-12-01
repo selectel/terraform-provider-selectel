@@ -90,6 +90,12 @@ func TestVolumeSourcesConflict(t *testing.T) {
 				}
 				diags := volumeAttributeErrors(t, config)
 				assert.Equal(t, other != "", diags.HasError(), "%v", diags)
+				// Each of the two sources reports the conflict and names both.
+				for _, conflict := range diags.Errors() {
+					assert.Equal(t, "Invalid Attribute Combination", conflict.Summary())
+					assert.Contains(t, conflict.Detail(), `"`+name+`"`)
+					assert.Contains(t, conflict.Detail(), `"`+other+`"`)
+				}
 			})
 		}
 	}
@@ -156,6 +162,7 @@ func TestVolumePlanValidation(t *testing.T) {
 		// An unknown volume type replaces the volume, as RequiresReplace does.
 		"replace smaller, type not known yet": {change: func(m *volumeModel) { smaller(m); m.VolumeType = types.StringUnknown() }},
 		"grow":                                {change: func(m *volumeModel) { m.Size = types.Int64Value(11) }},
+		"change iops":                         {change: func(m *volumeModel) { m.Metadata = metadata(map[string]string{iopsKey: "3000"}) }},
 		"unknown size":                        {change: func(m *volumeModel) { m.Size = types.Int64Unknown() }},
 		"remove iops":                         {change: func(m *volumeModel) { m.Metadata = metadata(map[string]string{}) }, err: "Cannot remove IOPS"},
 		"null metadata":                       {change: func(m *volumeModel) { m.Metadata = types.MapNull(types.StringType) }, err: "Cannot remove IOPS"},
@@ -184,7 +191,19 @@ func TestVolumePlanValidation(t *testing.T) {
 			}
 			require.Len(t, resp.Diagnostics.Errors(), 1, "%v", resp.Diagnostics)
 			assert.Equal(t, tc.err, resp.Diagnostics.Errors()[0].Summary())
+			assert.Contains(t, resp.Diagnostics.Errors()[0].Detail(), recreateHint)
 		})
+	}
+}
+
+// The API of the cloud does not support these arguments of a volume, so
+// Terraform rejects them as unknown.
+func TestVolumeSchemaOmitsUnsupportedArguments(t *testing.T) {
+	var s resource.SchemaResponse
+	testResource(nil).Schema(context.Background(), resource.SchemaRequest{}, &s)
+	for _, name := range []string{"scheduler_hints", "multiattach"} {
+		assert.NotContains(t, s.Schema.Attributes, name)
+		assert.NotContains(t, s.Schema.Blocks, name)
 	}
 }
 
@@ -239,10 +258,12 @@ func TestLookupConfiguration(t *testing.T) {
 	}
 }
 
-// TestVolumePlanInPlace plans through the framework server, which runs the
-// attribute plan modifiers the way Terraform does: any change marks omitted
-// computed values unknown before the modifiers see them.
-func TestVolumePlanInPlace(t *testing.T) {
+// planVolume plans through the framework server, which runs the attribute
+// plan modifiers the way Terraform does: any change marks omitted computed
+// values unknown before the modifiers see them. It returns the planned state
+// and the names of the attributes that require replacement.
+func planVolume(t *testing.T, prior, proposed, config volumeModel) (tftypes.Value, []string) {
+	t.Helper()
 	ctx := context.Background()
 	server := providerserver.NewProtocol6(planTestProvider{})()
 	schemas, err := server.GetProviderSchema(ctx, &tfprotov6.GetProviderSchemaRequest{})
@@ -255,17 +276,70 @@ func TestVolumePlanInPlace(t *testing.T) {
 
 		return &value
 	}
-	prior := model()
+	resp, err := server.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
+		TypeName:         "selectel_compute_volume_v3",
+		PriorState:       encode(prior),
+		ProposedNewState: encode(proposed),
+		Config:           encode(config),
+	})
+	require.NoError(t, err)
+	require.Empty(t, resp.Diagnostics)
+	planned, err := resp.PlannedState.Unmarshal(valueType)
+	require.NoError(t, err)
+	replace := make([]string, 0, len(resp.RequiresReplace))
+	for _, at := range resp.RequiresReplace {
+		// Only root attributes of the volume require replacement.
+		require.Len(t, at.Steps(), 1)
+		replace = append(replace, string(at.Steps()[0].(tftypes.AttributeName)))
+	}
+
+	return planned, replace
+}
+
+func TestVolumePlanInPlace(t *testing.T) {
+	unchanged := func(*volumeModel) {}
 	for _, tc := range []struct {
-		name    string
-		change  func(*volumeModel)
-		replace []*tftypes.AttributePath
+		name string
+		// prior adjusts the state before the change; nil keeps model.
+		prior  func(*volumeModel)
+		change func(*volumeModel)
+		// typeInConfig keeps an unchanged volume type in the configuration.
+		typeInConfig bool
+		replace      []string
 	}{
-		{"rename", func(m *volumeModel) { m.Name = types.StringValue("renamed") }, nil},
-		{"grow", func(m *volumeModel) { m.Size = types.Int64Value(20) }, nil},
-		{"zone", func(m *volumeModel) { m.AvailabilityZone = types.StringValue("ru-1b") }, []*tftypes.AttributePath{tftypes.NewAttributePath().WithAttributeName("availability_zone")}},
+		{name: "unchanged", change: unchanged},
+		{name: "rename", change: func(m *volumeModel) { m.Name = types.StringValue("renamed") }},
+		{name: "grow", change: func(m *volumeModel) { m.Size = types.Int64Value(20) }},
+		{
+			name:   "iops",
+			prior:  func(m *volumeModel) { m.Metadata = metadata(map[string]string{iopsKey: "2000"}) },
+			change: func(m *volumeModel) { m.Metadata = metadata(map[string]string{iopsKey: "3000"}) },
+		},
+		{name: "zone", change: func(m *volumeModel) { m.AvailabilityZone = types.StringValue("ru-1b") }, replace: []string{"availability_zone"}},
+		{name: "project", change: func(m *volumeModel) { m.ProjectID = types.StringValue("other") }, replace: []string{"project_id"}},
+		{name: "region", change: func(m *volumeModel) { m.Region = types.StringValue("ru-2") }, replace: []string{"region"}},
+		{name: "type", change: func(m *volumeModel) { m.VolumeType = types.StringValue("basic.ru-1a") }, replace: []string{"volume_type"}},
+		// The state of an imported volume has the type name, so the UUID of the
+		// same type in the configuration is a new value.
+		{name: "type name to uuid", change: func(m *volumeModel) { m.VolumeType = types.StringValue(typeID) }, replace: []string{"volume_type"}},
+		{
+			name:         "regional type alias kept",
+			prior:        func(m *volumeModel) { m.VolumeType = types.StringValue("fast.ru-1") },
+			change:       unchanged,
+			typeInConfig: true,
+		},
+		{
+			name:         "type uuid kept",
+			prior:        func(m *volumeModel) { m.VolumeType = types.StringValue(typeID) },
+			change:       unchanged,
+			typeInConfig: true,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			prior := model()
+			if tc.prior != nil {
+				tc.prior(&prior)
+			}
 			// Terraform proposes the configured values and keeps the prior ones
 			// of computed attributes that the configuration omits.
 			proposed := prior
@@ -278,17 +352,16 @@ func TestVolumePlanInPlace(t *testing.T) {
 			if config.AvailabilityZone.Equal(prior.AvailabilityZone) {
 				config.AvailabilityZone = types.StringNull()
 			}
-			config.VolumeType = types.StringNull()
+			if config.VolumeType.Equal(prior.VolumeType) && !tc.typeInConfig {
+				config.VolumeType = types.StringNull()
+			}
 
-			resp, err := server.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
-				TypeName:         "selectel_compute_volume_v3",
-				PriorState:       encode(prior),
-				ProposedNewState: encode(proposed),
-				Config:           encode(config),
-			})
-			require.NoError(t, err)
-			require.Empty(t, resp.Diagnostics)
-			assert.ElementsMatch(t, tc.replace, resp.RequiresReplace)
+			planned, replace := planVolume(t, prior, proposed, config)
+			assert.ElementsMatch(t, tc.replace, replace)
+			r := testResource(nil)
+			if before := stateOf(t, r, prior).Raw; before.Equal(stateOf(t, r, proposed).Raw) {
+				assert.True(t, planned.Equal(before), "the plan is empty")
+			}
 		})
 	}
 }
