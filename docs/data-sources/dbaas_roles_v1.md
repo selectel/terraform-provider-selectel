@@ -6,12 +6,12 @@ description: |-
 
 # selectel\_dbaas\_roles\_v1
 
-Provides a list of user roles available in Managed Databases. For more information about managing users and roles in Managed Databases, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/managed-databases/postgresql/manage-users/), [PostgreSQL for 1C](https://docs.selectel.ru/en/managed-databases/postgresql-for-1c/manage-users-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/managed-databases/timescaledb/manage-users/), [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/manage-users/).
+Provides a list of user roles available in Managed Databases. Supported only for PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, and PostgreSQL PGVector. For more information about managing users and roles in Managed Databases, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/managed-databases/postgresql/manage-users/), [PostgreSQL for 1C](https://docs.selectel.ru/en/managed-databases/postgresql-for-1c/manage-users-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/managed-databases/timescaledb/manage-users/), [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/manage-users/).
 
 ## Example Usage
 
 ```terraform
-data "selectel_dbaas_roles_v1" "roles" {
+data "selectel_dbaas_roles_v1" "roles_1" {
   project_id = selectel_vpc_project_v2.project_1.id
   region     = "ru-3"
   filter {
