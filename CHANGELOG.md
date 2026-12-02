@@ -1,8 +1,4 @@
-## 9.8.1 (December 1, 2026)
-
-BUG FIXES:
-
-* Add "RUNNING/CREATING" as one of the intermediate states (statuses) in `WaitForDBaaSV2DatastoreRunningActive` so that the ClickHouse cluster can be successfully created. ([#455](https://github.com/selectel/terraform-provider-selectel/pull/455))
+## Unreleased
 
 IMPROVEMENTS:
 * Update docs ([#455](https://github.com/selectel/terraform-provider-selectel/pull/455))

@@ -88,7 +88,6 @@ func WaitForDBaaSV2DatastoreRunningActive[D DBaaSV2DatastoreResponse](
 		"UNKNOWN/CREATING",
 		"RUNNING/UPDATING",
 		"RUNNING/RESIZING",
-		"RUNNING/CREATING",
 	}
 	target := []string{
 		"RUNNING/ACTIVE",
