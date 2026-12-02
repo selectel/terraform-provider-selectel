@@ -1,3 +1,9 @@
+## 9.9.0 (Unreleased)
+
+IMPROVEMENTS:
+
+* Update github.com/selectel/iam-go to v0.11.0 with proxy support via environment variables ([#448](https://github.com/selectel/terraform-provider-selectel/pull/448))
+
 ## 9.8.0 (November 17, 2026)
 
 IMPROVEMENTS:
