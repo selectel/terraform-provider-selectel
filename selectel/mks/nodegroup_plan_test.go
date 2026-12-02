@@ -90,6 +90,7 @@ func TestNodegroupSegmentValidator(t *testing.T) {
 		valid bool
 	}{
 		{value: "ru-7a", valid: true},
+		{value: "gis-1b", valid: true},
 		{value: "ru-7"},
 		{value: "ru-7ab"},
 		{value: "RU-7a"},
