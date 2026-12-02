@@ -10,7 +10,7 @@ Grants privileges to the users in Managed Databases using public API v1. Not app
 
 ## Example usage
 
-### PostgreSQL, PostgreSQL for 1C, and PostgreSQL TimescaleDB
+### PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, and PostgreSQL PGVector
 
 ```terraform
 resource "selectel_dbaas_grant_v1" "grant_1" {

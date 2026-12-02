@@ -6,7 +6,7 @@ description: |-
 
 # selectel\_dbaas\_opensearch\_datastore\_v2
 
-Creates and manages a OpenSearch cluster using public API v2. For more information about Managed Databases, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-databases/opensearch/).
+Creates and manages an OpenSearch cluster using public API v2. For more information about Managed Databases, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-databases/opensearch/).
 
 ## Example usage
 
