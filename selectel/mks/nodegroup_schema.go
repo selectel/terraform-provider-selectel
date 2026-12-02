@@ -71,11 +71,13 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Creates and manages a node group of cloud servers in a Managed Kubernetes cluster using the v2 public API. " +
+			"Create the node group only in a cluster with `workers_type = \"CLOUD\"`: the API rejects a cloud node group in a cluster with `DEDICATED` workers. " +
 			"For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).\n\n" +
 			"The API does not return `cpus`, `ram_mb`, and `affinity_policy`, so after an import of a node group created with them " +
 			"the plan replaces the node group unless they are in `lifecycle.ignore_changes`.\n\n" +
 			"A cluster created inside its maintenance window can enter the `MAINTENANCE` status at once. " +
-			"A node group created in the same apply then fails with a conflict error, and a later apply creates it.",
+			"A node group created in the same apply then fails with a conflict error, and a later apply creates it. " +
+			"Learn more about [" + maintenanceWindowLink.Title + "](" + maintenanceWindowLink.URL + ").",
 		Attributes: map[string]schema.Attribute{
 			"id": nodegroupDocs.String(computedString(), schemadoc.Field{
 				Definition: "Unique identifier of the node group in the `<cluster_id>/<nodegroup_id>` format.",
@@ -162,7 +164,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Behavior:   "If `true`, set `autoscale_min_nodes` and `autoscale_max_nodes`.",
 				Concept: schemadoc.Link{
 					Title: "Autoscaling",
-					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/cluster-autoscaler/",
+					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/autoscaling/",
 				},
 			}),
 			"autoscale_min_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
