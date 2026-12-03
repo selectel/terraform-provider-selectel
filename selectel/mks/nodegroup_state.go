@@ -49,13 +49,12 @@ type nodegroupNodeModel struct {
 }
 
 type nodegroupCloudConfigModel struct {
-	FlavorID       types.String `tfsdk:"flavor_id"`
-	CPUs           types.Int64  `tfsdk:"cpus"`
-	RAMMB          types.Int64  `tfsdk:"ram_mb"`
-	VolumeGB       types.Int64  `tfsdk:"volume_gb"`
-	VolumeType     types.String `tfsdk:"volume_type"`
-	LocalVolume    types.Bool   `tfsdk:"local_volume"`
-	AffinityPolicy types.String `tfsdk:"affinity_policy"`
+	FlavorID    types.String `tfsdk:"flavor_id"`
+	CPUs        types.Int64  `tfsdk:"cpus"`
+	RAMMB       types.Int64  `tfsdk:"ram_mb"`
+	VolumeGB    types.Int64  `tfsdk:"volume_gb"`
+	VolumeType  types.String `tfsdk:"volume_type"`
+	LocalVolume types.Bool   `tfsdk:"local_volume"`
 }
 
 // nodegroupID is the node group part of the <cluster_id>/<nodegroup_id> ID.
@@ -107,13 +106,12 @@ func expandNodegroupCreateOpts(ctx context.Context, plan nodegroupModel) (mkscli
 	var cloud nodegroupCloudConfigModel
 	diags.Append(plan.CloudNodegroupConfig.As(ctx, &cloud, basetypes.ObjectAsOptions{UnhandledUnknownAsEmpty: true})...)
 	opts.CloudNodegroupConfig = &mksclient.CloudNodegroupConfig{
-		FlavorId:       cloud.FlavorID.ValueString(),
-		Cpus:           cloud.CPUs.ValueInt64(),
-		RamMb:          cloud.RAMMB.ValueInt64(),
-		VolumeGb:       cloud.VolumeGB.ValueInt64(),
-		VolumeType:     cloud.VolumeType.ValueString(),
-		LocalVolume:    cloud.LocalVolume.ValueBool(),
-		AffinityPolicy: cloud.AffinityPolicy.ValueString(),
+		FlavorId:    cloud.FlavorID.ValueString(),
+		Cpus:        cloud.CPUs.ValueInt64(),
+		RamMb:       cloud.RAMMB.ValueInt64(),
+		VolumeGb:    cloud.VolumeGB.ValueInt64(),
+		VolumeType:  cloud.VolumeType.ValueString(),
+		LocalVolume: cloud.LocalVolume.ValueBool(),
 	}
 
 	return opts, diags
@@ -268,15 +266,14 @@ func (m *nodegroupModel) fromAPI(ctx context.Context, ng *mksclient.NodegroupDet
 	if !prior.CloudNodegroupConfig.IsNull() {
 		diags.Append(prior.CloudNodegroupConfig.As(ctx, &priorCloud, basetypes.ObjectAsOptions{UnhandledUnknownAsEmpty: true})...)
 	}
-	// The API never returns cpus, ram_mb, and affinity_policy, so they come from prior.
+	// The API never returns cpus and ram_mb, so they come from prior.
 	m.CloudNodegroupConfig, d = types.ObjectValueFrom(ctx, nodegroupCloudConfigAttrTypes, nodegroupCloudConfigModel{
-		FlavorID:       types.StringValue(ng.CloudNodegroupConfig.FlavorId),
-		CPUs:           priorCloud.CPUs,
-		RAMMB:          priorCloud.RAMMB,
-		VolumeGB:       types.Int64Value(ng.CloudNodegroupConfig.VolumeGb),
-		VolumeType:     types.StringValue(ng.CloudNodegroupConfig.VolumeType),
-		LocalVolume:    types.BoolValue(ng.CloudNodegroupConfig.LocalVolume),
-		AffinityPolicy: priorCloud.AffinityPolicy,
+		FlavorID:    types.StringValue(ng.CloudNodegroupConfig.FlavorId),
+		CPUs:        priorCloud.CPUs,
+		RAMMB:       priorCloud.RAMMB,
+		VolumeGB:    types.Int64Value(ng.CloudNodegroupConfig.VolumeGb),
+		VolumeType:  types.StringValue(ng.CloudNodegroupConfig.VolumeType),
+		LocalVolume: types.BoolValue(ng.CloudNodegroupConfig.LocalVolume),
 	})
 	diags.Append(d...)
 

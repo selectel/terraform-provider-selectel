@@ -197,13 +197,12 @@ const testNodegroupID = testClusterID + "/nodegroup-1"
 
 func cloudConfigObject(overrides map[string]attr.Value) types.Object {
 	values := map[string]attr.Value{
-		"flavor_id":       types.StringValue("flavor-1"),
-		"cpus":            types.Int64Null(),
-		"ram_mb":          types.Int64Null(),
-		"volume_gb":       types.Int64Value(32),
-		"volume_type":     types.StringValue("fast.ru-7a"),
-		"local_volume":    types.BoolValue(false),
-		"affinity_policy": types.StringNull(),
+		"flavor_id":    types.StringValue("flavor-1"),
+		"cpus":         types.Int64Null(),
+		"ram_mb":       types.Int64Null(),
+		"volume_gb":    types.Int64Value(32),
+		"volume_type":  types.StringValue("fast.ru-7a"),
+		"local_volume": types.BoolValue(false),
 	}
 	maps.Copy(values, overrides)
 

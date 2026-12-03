@@ -31,13 +31,12 @@ var (
 		"hostname": types.StringType,
 	}
 	nodegroupCloudConfigAttrTypes = map[string]attr.Type{
-		"flavor_id":       types.StringType,
-		"cpus":            types.Int64Type,
-		"ram_mb":          types.Int64Type,
-		"volume_gb":       types.Int64Type,
-		"volume_type":     types.StringType,
-		"local_volume":    types.BoolType,
-		"affinity_policy": types.StringType,
+		"flavor_id":    types.StringType,
+		"cpus":         types.Int64Type,
+		"ram_mb":       types.Int64Type,
+		"volume_gb":    types.Int64Type,
+		"volume_type":  types.StringType,
+		"local_volume": types.BoolType,
 	}
 )
 
@@ -69,7 +68,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 		MarkdownDescription: "Creates and manages a node group of cloud servers in a Managed Kubernetes cluster using the v2 public API. " +
 			"Create the node group only in a cluster with `workers_type = \"CLOUD\"`: the API rejects a cloud node group in a cluster with `DEDICATED` workers. " +
 			"For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).\n\n" +
-			"The API does not return `cpus`, `ram_mb`, and `affinity_policy`, so after an import of a node group created with them " +
+			"The API does not return `cpus` and `ram_mb`, so after an import of a node group created with them " +
 			"the plan replaces the node group unless they are in `lifecycle.ignore_changes`.\n\n" +
 			"A cluster created inside its maintenance window can enter the `MAINTENANCE` status at once. " +
 			"A node group created in the same apply then fails with a conflict error, and a later apply creates it. " +
@@ -245,13 +244,6 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 						Definition: "Whether the nodes use a local volume instead of a network one.",
 						Behavior: "A flavor with a local disk sets it, so omit this argument with such a flavor: " +
 							"a different value fails the apply after the node group is created.",
-					}),
-					"affinity_policy": nodegroupDocs.String(schema.StringAttribute{
-						Optional:      true,
-						PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
-					}, schemadoc.Field{
-						Definition: "Affinity policy of the nodes: `soft-anti-affinity` or `soft-affinity`.",
-						Behavior:   "If omitted, the API uses `soft-anti-affinity`.",
 					}),
 				},
 			},

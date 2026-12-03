@@ -63,9 +63,6 @@ func TestNodegroupCreateSendsFields(t *testing.T) {
 	plan.Labels = labelsMap(map[string]string{"role": "web"})
 	plan.Taints = taintsList("NoSchedule")
 	plan.UserData = types.StringValue("IyEvYmluL3NoCg==")
-	plan.CloudNodegroupConfig = cloudConfigObject(map[string]attr.Value{
-		"affinity_policy": types.StringValue("soft-anti-affinity"),
-	})
 	got := mustCreateNodegroup(t, r, plan)
 
 	body := fake.lastBody(routeCreateNodegroup)["nodegroups"].([]any)[0].(map[string]any)
@@ -74,7 +71,7 @@ func TestNodegroupCreateSendsFields(t *testing.T) {
 		"labels": map[string]any{"role": "web"},
 		"taints": []any{map[string]any{"key": "dedicated", "value": "gpu", "effect": "NoSchedule"}},
 		"cloud_nodegroup_config": map[string]any{
-			"flavor_id": "flavor-1", "volume_gb": float64(32), "volume_type": "fast.ru-7a", "affinity_policy": "soft-anti-affinity",
+			"flavor_id": "flavor-1", "volume_gb": float64(32), "volume_type": "fast.ru-7a",
 		},
 	}, body)
 
