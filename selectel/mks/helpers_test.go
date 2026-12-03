@@ -2,6 +2,8 @@ package mks
 
 import (
 	"context"
+	"maps"
+	"strconv"
 	"testing"
 	"time"
 
@@ -189,4 +191,134 @@ func assertErrorContains(t *testing.T, diags diag.Diagnostics, parts ...string) 
 	for _, part := range parts {
 		assert.Contains(t, first.Summary()+": "+first.Detail(), part)
 	}
+}
+
+const testNodegroupID = testClusterID + "/nodegroup-1"
+
+func cloudConfigObject(overrides map[string]attr.Value) types.Object {
+	values := map[string]attr.Value{
+		"flavor_id":    types.StringValue("flavor-1"),
+		"cpus":         types.Int64Null(),
+		"ram_mb":       types.Int64Null(),
+		"volume_gb":    types.Int64Value(32),
+		"volume_type":  types.StringValue("fast.ru-7a"),
+		"local_volume": types.BoolValue(false),
+	}
+	maps.Copy(values, overrides)
+
+	return types.ObjectValueMust(nodegroupCloudConfigAttrTypes, values)
+}
+
+func nodesList(nodegroupID string, count int) types.List {
+	nodes := make([]attr.Value, 0, count)
+	for i := range count {
+		nodes = append(nodes, types.ObjectValueMust(nodegroupNodeAttrTypes, map[string]attr.Value{
+			"id":       types.StringValue(nodegroupID + "-node-" + strconv.Itoa(i)),
+			"ip":       types.StringValue("198.51.100." + strconv.Itoa(i+1)),
+			"hostname": types.StringValue(nodegroupID + "-" + strconv.Itoa(i)),
+		}))
+	}
+
+	return types.ListValueMust(types.ObjectType{AttrTypes: nodegroupNodeAttrTypes}, nodes)
+}
+
+func nodegroupState() nodegroupModel {
+	return nodegroupModel{
+		ID:                        types.StringValue(testNodegroupID),
+		ClusterID:                 types.StringValue(testClusterID),
+		ProjectID:                 types.StringValue(testProject),
+		Segment:                   types.StringValue("ru-7a"),
+		NodesCount:                types.Int64Value(2),
+		Labels:                    types.MapNull(types.StringType),
+		Taints:                    types.ListNull(types.ObjectType{AttrTypes: nodegroupTaintAttrTypes}),
+		EnableAutoscale:           types.BoolValue(false),
+		AutoscaleMinNodes:         types.Int64Null(),
+		AutoscaleMaxNodes:         types.Int64Null(),
+		UserData:                  types.StringValue(""),
+		InstallNvidiaDevicePlugin: types.BoolValue(false),
+		Preemptible:               types.BoolValue(false),
+		CloudNodegroupConfig:      cloudConfigObject(nil),
+		NodegroupType:             types.StringValue("STANDARD"),
+		Status:                    types.StringValue("ACTIVE"),
+		Nodes:                     nodesList("nodegroup-1", 2),
+		Timeouts:                  timeoutsOf(2*time.Second, 2*time.Second, 2*time.Second),
+	}
+}
+
+func nodegroupPlan() nodegroupModel {
+	m := nodegroupState()
+	m.ID = types.StringUnknown()
+	m.ProjectID = types.StringUnknown()
+	m.UserData = types.StringUnknown()
+	m.InstallNvidiaDevicePlugin = types.BoolUnknown()
+	m.NodegroupType = types.StringUnknown()
+	m.Status = types.StringUnknown()
+	m.Nodes = types.ListUnknown(types.ObjectType{AttrTypes: nodegroupNodeAttrTypes})
+
+	return m
+}
+
+func nodegroupStateOf(t *testing.T, r *nodegroupResource, m nodegroupModel) tfsdk.State {
+	t.Helper()
+	var s resource.SchemaResponse
+	r.Schema(context.Background(), resource.SchemaRequest{}, &s)
+	state := tfsdk.State{Schema: s.Schema}
+	require.False(t, state.Set(context.Background(), &m).HasError())
+
+	return state
+}
+
+func emptyNodegroupState(t *testing.T, r *nodegroupResource) tfsdk.State {
+	t.Helper()
+	state := nodegroupStateOf(t, r, nodegroupState())
+	state.Raw = tftypes.NewValue(state.Raw.Type(), nil)
+
+	return state
+}
+
+func readNodegroupModel(t *testing.T, state tfsdk.State) nodegroupModel {
+	t.Helper()
+	var m nodegroupModel
+	require.False(t, state.Get(context.Background(), &m).HasError())
+
+	return m
+}
+
+func createNodegroup(t *testing.T, r *nodegroupResource, plan nodegroupModel) (tfsdk.State, diag.Diagnostics) {
+	t.Helper()
+	resp := resource.CreateResponse{State: emptyNodegroupState(t, r)}
+	r.Create(context.Background(), resource.CreateRequest{Plan: tfsdk.Plan(nodegroupStateOf(t, r, plan))}, &resp)
+
+	return resp.State, resp.Diagnostics
+}
+
+func readNodegroup(t *testing.T, r *nodegroupResource, prior nodegroupModel) (tfsdk.State, diag.Diagnostics) {
+	t.Helper()
+	state := nodegroupStateOf(t, r, prior)
+	resp := resource.ReadResponse{State: state}
+	r.Read(context.Background(), resource.ReadRequest{State: state}, &resp)
+
+	return resp.State, resp.Diagnostics
+}
+
+func updateNodegroup(t *testing.T, r *nodegroupResource, prior, plan nodegroupModel) (nodegroupModel, diag.Diagnostics) {
+	t.Helper()
+	resp := resource.UpdateResponse{State: emptyNodegroupState(t, r)}
+	r.Update(context.Background(), resource.UpdateRequest{
+		State: nodegroupStateOf(t, r, prior), Plan: tfsdk.Plan(nodegroupStateOf(t, r, plan)),
+	}, &resp)
+	if resp.State.Raw.IsNull() {
+		return nodegroupModel{}, resp.Diagnostics
+	}
+
+	return readNodegroupModel(t, resp.State), resp.Diagnostics
+}
+
+func deleteNodegroup(t *testing.T, r *nodegroupResource, prior nodegroupModel) diag.Diagnostics {
+	t.Helper()
+	state := nodegroupStateOf(t, r, prior)
+	resp := resource.DeleteResponse{State: state}
+	r.Delete(context.Background(), resource.DeleteRequest{State: state}, &resp)
+
+	return resp.Diagnostics
 }
