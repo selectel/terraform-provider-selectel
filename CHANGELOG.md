@@ -1,8 +1,9 @@
 ## 9.9.0 (Unreleased)
 
-IMPROVEMENTS:
+BUG FIXES:
 
-* Update github.com/selectel/iam-go to v0.11.0 with proxy support via environment variables ([#448](https://github.com/selectel/terraform-provider-selectel/pull/448))
+* Update github.com/selectel/iam-go to v0.11.0 with proxy support via environment variables ([#448](https://github.com/selectel/terraform-provider-selectel/pull/448)).
+* Update github.com/selectel/domains-go to v1.1.1 with correct `Content-Type` header in API requests ([#457](https://github.com/selectel/terraform-provider-selectel/pull/457)).
 
 ## 9.8.0 (November 17, 2026)
 
