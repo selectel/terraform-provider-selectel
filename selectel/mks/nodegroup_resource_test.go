@@ -110,6 +110,26 @@ func TestNodegroupProjectID(t *testing.T) {
 	}
 }
 
+func TestNodegroupPool(t *testing.T) {
+	for _, tt := range []struct {
+		segment string
+		want    string
+	}{
+		{segment: "ru-7a", want: "ru-7"},
+		{segment: "ru-10a", want: "ru-10"},
+		{segment: "ru-10a-infer", want: "ru-10"},
+		{segment: "ru-6a-621677", want: "ru-6"},
+		{segment: "", want: ""},
+		{segment: "ru-a", want: ""},
+	} {
+		t.Run(tt.segment, func(t *testing.T) {
+			m := nodegroupModel{Segment: types.StringValue(tt.segment)}
+
+			assert.Equal(t, tt.want, m.pool())
+		})
+	}
+}
+
 func TestNodegroupCreateWithAutoscaleStartsFromTheMinimum(t *testing.T) {
 	fake, r := fakeNodegroupResource(t)
 

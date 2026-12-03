@@ -65,14 +65,15 @@ func (m *nodegroupModel) nodegroupID() string {
 	return nodegroupID
 }
 
-// pool is the segment without its zone letter, or empty for an imported node group before its first read.
+// pool is the segment up to its zone letter (ru-10a-infer is in ru-10), or empty for an imported node group before its first read.
 func (m *nodegroupModel) pool() string {
-	segment := m.Segment.ValueString()
-	if segment == "" {
+	geo, zone, _ := strings.Cut(m.Segment.ValueString(), "-")
+	digits := strings.IndexFunc(zone, func(r rune) bool { return r < '0' || r > '9' })
+	if digits <= 0 {
 		return ""
 	}
 
-	return segment[:len(segment)-1]
+	return geo + "-" + zone[:digits]
 }
 
 func expandNodegroupCreateOpts(ctx context.Context, plan nodegroupModel) (mksclient.NodegroupCreateStruct, diag.Diagnostics) {

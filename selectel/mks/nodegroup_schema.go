@@ -162,9 +162,11 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"autoscale_min_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
 				Definition: "Minimum number of nodes while autoscaling is enabled.",
+				Behavior:   "Required when `enable_autoscale` is `true`.",
 			}),
 			"autoscale_max_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
 				Definition: "Maximum number of nodes while autoscaling is enabled.",
+				Behavior:   "Required when `enable_autoscale` is `true`.",
 			}),
 			"user_data": nodegroupDocs.String(replacedString(), schemadoc.Field{
 				Definition: "Script in Base64 that the nodes run on their first boot.",
@@ -248,8 +250,8 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 						Optional:      true,
 						PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 					}, schemadoc.Field{
-						Definition: "Affinity policy of the nodes, for example, `soft-anti-affinity`.",
-						Behavior:   "If omitted, the API uses its default policy.",
+						Definition: "Affinity policy of the nodes: `soft-anti-affinity` or `soft-affinity`.",
+						Behavior:   "If omitted, the API uses `soft-anti-affinity`.",
 					}),
 				},
 			},
