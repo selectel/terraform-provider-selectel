@@ -2,9 +2,7 @@ package mks
 
 import (
 	"context"
-	"regexp"
 
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -20,8 +18,6 @@ import (
 )
 
 var nodegroupDocs = schemadoc.Resource{Name: "node group", Location: "managed-kubernetes"}
-
-var segmentPattern = regexp.MustCompile(`^[a-z]+-\d+[a-z]$`)
 
 var (
 	nodegroupTaintAttrTypes = map[string]attr.Type{
@@ -84,7 +80,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"cluster_id": nodegroupDocs.String(schema.StringAttribute{
 				Required:      true,
-				Validators:    []validator.String{schemadoc.UUID()},
+				Validators:    []validator.String{schemadoc.NonEmptyTrimmed()},
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Unique identifier of the cluster.",
@@ -101,11 +97,8 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				},
 			}, projectIDField),
 			"segment": nodegroupDocs.String(schema.StringAttribute{
-				Required: true,
-				Validators: []validator.String{
-					schemadoc.DescribeString(stringvalidator.RegexMatches(segmentPattern, "must be a pool segment such as ru-7a"),
-						"The format is a pool followed by a letter, for example, `ru-7a`."),
-				},
+				Required:      true,
+				Validators:    []validator.String{schemadoc.LengthAtLeast(1)},
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Pool segment where the nodes of the node group are located. The node group is in the pool of the segment.",

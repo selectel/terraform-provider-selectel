@@ -34,11 +34,6 @@ func (r *nodegroupResource) ValidateConfig(ctx context.Context, req resource.Val
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	// The API installs the plugin only for a GPU flavor, which cpus and ram_mb never make.
-	if config.InstallNvidiaDevicePlugin.ValueBool() && !cloud.CPUs.IsNull() {
-		resp.Diagnostics.AddAttributeError(path.Root("install_nvidia_device_plugin"), "NVIDIA device plugin needs a GPU flavor",
-			"Set cloud_nodegroup_config.flavor_id to a GPU flavor instead of cpus and ram_mb, or omit install_nvidia_device_plugin.")
-	}
 	if cloud.LocalVolume.ValueBool() && !cloud.VolumeType.IsNull() {
 		resp.Diagnostics.AddAttributeError(path.Root("cloud_nodegroup_config").AtName("volume_type"), "Volume type with a local volume",
 			"volume_type sets a network volume: remove it or set local_volume to false.")

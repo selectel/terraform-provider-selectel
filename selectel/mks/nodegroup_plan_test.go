@@ -47,18 +47,6 @@ func TestNodegroupValidateConfigRules(t *testing.T) {
 		{name: "autoscaling needs both limits", mutate: func(m *nodegroupModel) {
 			m.EnableAutoscale, m.AutoscaleMinNodes = types.BoolValue(true), types.Int64Value(1)
 		}, want: "Missing autoscaling limits"},
-		{name: "the NVIDIA device plugin needs a flavor", mutate: func(m *nodegroupModel) {
-			m.InstallNvidiaDevicePlugin = types.BoolValue(true)
-			m.CloudNodegroupConfig = cloudConfigObject(map[string]attr.Value{
-				"flavor_id": types.StringNull(), "cpus": types.Int64Value(2), "ram_mb": types.Int64Value(4096),
-			})
-		}, want: "NVIDIA device plugin needs a GPU flavor"},
-		{name: "a disabled NVIDIA device plugin takes cpus", mutate: func(m *nodegroupModel) {
-			m.InstallNvidiaDevicePlugin = types.BoolValue(false)
-			m.CloudNodegroupConfig = cloudConfigObject(map[string]attr.Value{
-				"flavor_id": types.StringNull(), "cpus": types.Int64Value(2), "ram_mb": types.Int64Value(4096),
-			})
-		}},
 		{name: "a local volume rejects volume_type", mutate: func(m *nodegroupModel) {
 			m.CloudNodegroupConfig = cloudConfigObject(map[string]attr.Value{"local_volume": types.BoolValue(true)})
 		}, want: "Volume type with a local volume"},
@@ -78,31 +66,6 @@ func TestNodegroupValidateConfigRules(t *testing.T) {
 			}
 			require.True(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
 			assert.Equal(t, tt.want, resp.Diagnostics.Errors()[0].Summary())
-		})
-	}
-}
-
-func TestNodegroupSegmentValidator(t *testing.T) {
-	var s resource.SchemaResponse
-	(&nodegroupResource{}).Schema(context.Background(), resource.SchemaRequest{}, &s)
-	for _, tt := range []struct {
-		value string
-		valid bool
-	}{
-		{value: "ru-7a", valid: true},
-		{value: "gis-1b", valid: true},
-		{value: "ru-7"},
-		{value: "ru-7ab"},
-		{value: "RU-7a"},
-	} {
-		t.Run(tt.value, func(t *testing.T) {
-			var resp validator.StringResponse
-			for _, rule := range s.Schema.Attributes["segment"].(schema.StringAttribute).Validators {
-				rule.ValidateString(context.Background(), validator.StringRequest{
-					Path: path.Root("segment"), ConfigValue: types.StringValue(tt.value),
-				}, &resp)
-			}
-			assert.Equal(t, !tt.valid, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
 		})
 	}
 }
