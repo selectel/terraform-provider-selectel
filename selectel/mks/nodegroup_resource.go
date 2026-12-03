@@ -61,6 +61,12 @@ func (r *nodegroupResource) Create(ctx context.Context, req resource.CreateReque
 
 	timeout, diags := plan.Timeouts.Create(ctx, nodegroupTimeouts.Create)
 	resp.Diagnostics.Append(diags...)
+	if plan.pool() == "" {
+		resp.Diagnostics.AddAttributeError(path.Root("segment"), "Invalid segment",
+			fmt.Sprintf("%q is not a pool segment: want a pool followed by a zone letter, for example, ru-7a.", plan.Segment.ValueString()))
+
+		return
+	}
 	client, projectID, diags := r.client(ctx, plan.ProjectID, plan.pool())
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {

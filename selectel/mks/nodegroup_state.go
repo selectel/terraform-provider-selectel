@@ -208,10 +208,10 @@ func (m *nodegroupModel) fromAPI(ctx context.Context, ng *mksclient.NodegroupDet
 		m.NodesCount = types.Int64Value(int64(len(ng.Nodes)))
 	}
 	m.EnableAutoscale = types.BoolValue(ng.EnableAutoscale)
+	// While autoscaling is off, the API answers the limits stored before, or 0.
 	m.AutoscaleMinNodes = prior.AutoscaleMinNodes
 	m.AutoscaleMaxNodes = prior.AutoscaleMaxNodes
 	if ng.EnableAutoscale {
-		// The API answers 0 for both while autoscaling is off.
 		m.AutoscaleMinNodes = types.Int64PointerValue(ng.AutoscaleMinNodes)
 		m.AutoscaleMaxNodes = types.Int64PointerValue(ng.AutoscaleMaxNodes)
 	}
@@ -260,6 +260,8 @@ func (m *nodegroupModel) fromAPI(ctx context.Context, ng *mksclient.NodegroupDet
 	diags.Append(d...)
 
 	if ng.CloudNodegroupConfig == nil {
+		diags.AddError("Not a cloud node group", fmt.Sprintf("node group %s has no cloud_nodegroup_config: selectel_mks_nodegroup_v2 manages cloud node groups only", ng.Id))
+
 		return diags
 	}
 	var priorCloud nodegroupCloudConfigModel

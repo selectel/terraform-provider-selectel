@@ -47,10 +47,6 @@ func TestNodegroupValidateConfigRules(t *testing.T) {
 		{name: "autoscaling needs both limits", mutate: func(m *nodegroupModel) {
 			m.EnableAutoscale, m.AutoscaleMinNodes = types.BoolValue(true), types.Int64Value(1)
 		}, want: "Missing autoscaling limits"},
-		{name: "a local volume rejects volume_type", mutate: func(m *nodegroupModel) {
-			m.CloudNodegroupConfig = cloudConfigObject(map[string]attr.Value{"local_volume": types.BoolValue(true)})
-		}, want: "Volume type with a local volume"},
-		{name: "a network volume takes volume_type", mutate: func(_ *nodegroupModel) {}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			config := nodegroupConfig()

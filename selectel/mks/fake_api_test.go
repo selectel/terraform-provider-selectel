@@ -559,10 +559,13 @@ func (f *fakeAPI) getNodegroup(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, mksclient.NodegroupResp{Nodegroup: fakeNodegroupView(ng)})
 }
 
-// fakeNodegroupView answers autoscale limits as 0 while autoscaling is off, the way the API does.
+// fakeNodegroupView answers the stored autoscale limits, or 0 when none were set, the way the API does.
 func fakeNodegroupView(ng mksclient.NodegroupDetailed) mksclient.NodegroupDetailed {
-	if !ng.EnableAutoscale {
-		ng.AutoscaleMinNodes, ng.AutoscaleMaxNodes = new(int64(0)), new(int64(0))
+	if ng.AutoscaleMinNodes == nil {
+		ng.AutoscaleMinNodes = new(int64(0))
+	}
+	if ng.AutoscaleMaxNodes == nil {
+		ng.AutoscaleMaxNodes = new(int64(0))
 	}
 
 	return ng

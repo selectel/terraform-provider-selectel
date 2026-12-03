@@ -423,6 +423,14 @@ func TestNodegroupRead(t *testing.T) {
 		assert.Equal(t, types.Int64Value(2), got.AutoscaleMinNodes)
 		assert.Equal(t, types.Int64Value(6), got.AutoscaleMaxNodes)
 	})
+	t.Run("a node group without a cloud config fails the read", func(t *testing.T) {
+		fake, r := fakeNodegroupResource(t)
+		prior := mustCreateNodegroup(t, r, nodegroupPlan())
+		fake.updateNodegroup("nodegroup-1", func(ng *mksclient.NodegroupDetailed) { ng.CloudNodegroupConfig = nil })
+
+		_, diags := readNodegroup(t, r, prior)
+		assertErrorContains(t, diags, "Not a cloud node group", "manages cloud node groups only")
+	})
 	t.Run("autoscale limits the API answers as 0 while off keep the state", func(t *testing.T) {
 		_, r := fakeNodegroupResource(t)
 		prior := mustCreateNodegroup(t, r, nodegroupPlan())
@@ -509,6 +517,17 @@ func TestNodegroupImport(t *testing.T) {
 		resp := importNodegroup(t, r, testNodegroupID)
 		assertErrorContains(t, resp.Diagnostics, "Missing project ID")
 	})
+}
+
+func TestNodegroupCreateRejectsASegmentWithoutAZone(t *testing.T) {
+	fake, r := fakeNodegroupResource(t)
+
+	plan := nodegroupPlan()
+	plan.Segment = types.StringValue("ru-7")
+	state, diags := createNodegroup(t, r, plan)
+	assertErrorContains(t, diags, "Invalid segment", `"ru-7" is not a pool segment`)
+	assert.True(t, state.Raw.IsNull())
+	assert.Equal(t, 0, fake.callCount(routeNodegroups))
 }
 
 func TestNodegroupCRUDFailsWithoutAClient(t *testing.T) {

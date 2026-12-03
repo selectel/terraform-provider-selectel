@@ -80,7 +80,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"cluster_id": nodegroupDocs.String(schema.StringAttribute{
 				Required:      true,
-				Validators:    []validator.String{schemadoc.NonEmptyTrimmed()},
+				Validators:    []validator.String{schemadoc.UUID()},
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Unique identifier of the cluster.",
