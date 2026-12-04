@@ -184,6 +184,21 @@ func importCluster(t *testing.T, r *clusterResource) resource.ImportStateRespons
 	return resp
 }
 
+func identityOf(t *testing.T, r resource.ResourceWithIdentity, model any) *tfsdk.ResourceIdentity {
+	t.Helper()
+	var s resource.IdentitySchemaResponse
+	r.IdentitySchema(context.Background(), resource.IdentitySchemaRequest{}, &s)
+	identity := &tfsdk.ResourceIdentity{
+		Schema: s.IdentitySchema,
+		Raw:    tftypes.NewValue(s.IdentitySchema.Type().TerraformType(context.Background()), nil),
+	}
+	if model != nil {
+		require.False(t, identity.Set(context.Background(), model).HasError())
+	}
+
+	return identity
+}
+
 func assertErrorContains(t *testing.T, diags diag.Diagnostics, parts ...string) {
 	t.Helper()
 	require.True(t, diags.HasError(), "want an error, got %v", diags)
