@@ -1,3 +1,9 @@
+## 9.10.0 (December 7, 2026)
+
+FEATURES:
+
+* Add versioning support for secretsmanager_certificate_v1 and secretsmanager_secrets_v1 resources ([#450](https://github.com/selectel/terraform-provider-selectel/pull/450)).
+
 ## 9.9.0 (December 3, 2026)
 
 BUG FIXES:
