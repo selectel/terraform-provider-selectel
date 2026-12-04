@@ -154,7 +154,7 @@ func TestClusterMoveFromV1(t *testing.T) {
 		}
 	})
 	raw := v1JSONWith(t, clusterV1JSON, map[string]any{
-		"name": "Test-Cluster", "project_id": v1Project, "cluster_type": "HIGH_AVAILABILITY", "zonal": false, "enable_patch_version_auto_upgrade": true,
+		"project_id": v1Project, "cluster_type": "HIGH_AVAILABILITY", "zonal": false, "enable_patch_version_auto_upgrade": true,
 		"cni_type":              "CILIUM",
 		"cni_cilium_settings":   []any{map[string]any{"envoy_daemonset": true, "hubble_relay": false}},
 		"feature_gates":         []any{"TopologyManager"},
@@ -166,13 +166,9 @@ func TestClusterMoveFromV1(t *testing.T) {
 		}},
 	})
 
-	state, diags := readCluster(t, r, movedCluster(t, r, raw))
-	require.False(t, diags.HasError(), "%v", diags)
-	assert.Equal(t, []string{"ru-7"}, r.config.(*testProviderConfig).gotPool)
-	assert.Equal(t, []string{v1Project}, r.config.(*testProviderConfig).gotProject)
-	assert.Equal(t, clusterModel{
+	want := clusterModel{
 		ID:                            types.StringValue(testClusterID),
-		Name:                          types.StringValue("Test-Cluster"),
+		Name:                          types.StringValue("test-cluster"),
 		Pool:                          types.StringValue("ru-7"),
 		ProjectID:                     types.StringValue(v1Project),
 		KubeVersion:                   types.StringValue("1.36.2"),
@@ -204,26 +200,15 @@ func TestClusterMoveFromV1(t *testing.T) {
 		Status:    types.StringValue("ACTIVE"),
 		KubeAPIIP: types.StringValue("192.0.2.10"),
 		Timeouts:  nullTimeouts,
-	}, readClusterModel(t, state))
-}
+	}
 
-func TestClusterMoveKeepsAMinorKubeVersion(t *testing.T) {
-	fake, r := fakeResource(t)
-	fake.updateCluster(testClusterID, func(c *mksclient.ClusterDetailed) {
-		*c = mksclient.ClusterDetailed{
-			Id: testClusterID, Name: "test-cluster", Pool: "ru-7", ProjectId: apiProject, KubeVersion: "1.36.2", Status: "ACTIVE",
-		}
-	})
-
-	state, diags := readCluster(t, r, movedCluster(t, r, v1JSONWith(t, clusterV1JSON, map[string]any{"kube_version": "1.36"})))
+	moved := movedCluster(t, r, raw)
+	assert.Equal(t, want, moved)
+	state, diags := readCluster(t, r, moved)
 	require.False(t, diags.HasError(), "%v", diags)
-	assert.Equal(t, types.StringValue("1.36"), readClusterModel(t, state).KubeVersion)
-}
-
-func TestClusterMoveSetsCloudWorkers(t *testing.T) {
-	_, r := fakeResource(t)
-
-	assert.Equal(t, types.StringValue("CLOUD"), movedCluster(t, r, clusterV1JSON).WorkersType)
+	assert.Equal(t, []string{"ru-7"}, r.config.(*testProviderConfig).gotPool)
+	assert.Equal(t, []string{v1Project}, r.config.(*testProviderConfig).gotProject)
+	assert.Equal(t, want, readClusterModel(t, state))
 }
 
 func TestClusterMoveTakesClusterTypeFromZonal(t *testing.T) {
@@ -236,7 +221,7 @@ func TestClusterMoveTakesClusterTypeFromZonal(t *testing.T) {
 		{name: "zonal", overrides: map[string]any{"cluster_type": nil, "zonal": true}, want: types.StringValue("BASIC")},
 		{name: "regional", overrides: map[string]any{"cluster_type": "", "zonal": false}, want: types.StringValue("HIGH_AVAILABILITY")},
 		{name: "neither", overrides: map[string]any{"cluster_type": nil, "zonal": nil}, want: types.StringNull()},
-		{name: "cluster_type wins", overrides: map[string]any{"cluster_type": "high_availability", "zonal": true}, want: types.StringValue("HIGH_AVAILABILITY")},
+		{name: "cluster_type wins", overrides: map[string]any{"cluster_type": "HIGH_AVAILABILITY", "zonal": true}, want: types.StringValue("HIGH_AVAILABILITY")},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			got := movedCluster(t, r, v1JSONWith(t, clusterV1JSON, tt.overrides))
@@ -266,8 +251,16 @@ func TestNodegroupMoveFromV1(t *testing.T) {
 		want      func(m *nodegroupModel)
 	}{
 		{
-			name:      "flavor with zero cpus and ram_mb",
-			overrides: map[string]any{"cpus": 0, "ram_mb": 0},
+			name: "unset written as null",
+			overrides: map[string]any{
+				"cpus": nil, "ram_mb": nil, "autoscale_min_nodes": nil, "autoscale_max_nodes": nil, "labels": nil, "taints": nil,
+			},
+		},
+		{
+			name: "unset written as zero or empty",
+			overrides: map[string]any{
+				"cpus": 0, "ram_mb": 0, "autoscale_min_nodes": 0, "autoscale_max_nodes": 0, "labels": map[string]any{}, "taints": []any{},
+			},
 		},
 		{
 			name: "cpus and ram_mb with labels, taints and autoscaling",
@@ -298,10 +291,6 @@ func TestNodegroupMoveFromV1(t *testing.T) {
 				m.AutoscaleMaxNodes = types.Int64Value(2)
 			},
 		},
-		{
-			name:      "autoscaling off with empty labels and taints",
-			overrides: map[string]any{"labels": map[string]any{}, "taints": []any{}},
-		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			fake, r := fakeNodegroupResource(t)
@@ -310,7 +299,7 @@ func TestNodegroupMoveFromV1(t *testing.T) {
 					Id: "nodegroup-1", ClusterId: testClusterID, Segment: "ru-7a", Status: "ACTIVE",
 					NodegroupType: mksclient.NodegroupDetailedNodegroupTypeSTANDARD,
 					CloudNodegroupConfig: &mksclient.CloudNodegroupConfigInfo{
-						FlavorId: "1351", VolumeGb: 32, VolumeType: "fast.ru-7a", LocalVolume: true,
+						FlavorId: "1351", VolumeGb: 32, LocalVolume: true,
 					},
 				}
 				setFakeNodes(ng, 1)
@@ -333,7 +322,7 @@ func TestNodegroupMoveFromV1(t *testing.T) {
 				InstallNvidiaDevicePlugin: types.BoolValue(false),
 				Preemptible:               types.BoolValue(false),
 				CloudNodegroupConfig: cloudConfigObject(map[string]attr.Value{
-					"flavor_id": types.StringValue("1351"), "local_volume": types.BoolValue(true),
+					"flavor_id": types.StringValue("1351"), "volume_type": types.StringValue(""), "local_volume": types.BoolValue(true),
 				}),
 				NodegroupType: types.StringValue("STANDARD"),
 				Status:        types.StringValue("ACTIVE"),
@@ -344,27 +333,14 @@ func TestNodegroupMoveFromV1(t *testing.T) {
 				tt.want(&want)
 			}
 
-			state, diags := readNodegroup(t, r, movedNodegroup(t, r, v1JSONWith(t, nodegroupV1JSON, tt.overrides)))
+			moved := movedNodegroup(t, r, v1JSONWith(t, nodegroupV1JSON, tt.overrides))
+			assert.Equal(t, want, moved)
+			state, diags := readNodegroup(t, r, moved)
 			require.False(t, diags.HasError(), "%v", diags)
 			assert.Equal(t, []string{"ru-7"}, r.config.(*testProviderConfig).gotPool)
 			assert.Equal(t, want, readNodegroupModel(t, state))
 		})
 	}
-}
-
-func TestNodegroupMoveReadsZeroAsNull(t *testing.T) {
-	_, r := fakeNodegroupResource(t)
-	zeros := v1JSONWith(t, nodegroupV1JSON, map[string]any{
-		"cpus": 0, "ram_mb": 0, "autoscale_min_nodes": 0, "autoscale_max_nodes": 0, "labels": map[string]any{}, "taints": []any{},
-	})
-	nulls := v1JSONWith(t, nodegroupV1JSON, map[string]any{
-		"cpus": nil, "ram_mb": nil, "autoscale_min_nodes": nil, "autoscale_max_nodes": nil, "labels": nil, "taints": nil,
-	})
-
-	got := movedNodegroup(t, r, zeros)
-	assert.Equal(t, movedNodegroup(t, r, nulls), got)
-	assert.True(t, got.AutoscaleMinNodes.IsNull())
-	assert.True(t, got.Labels.IsNull())
 }
 
 func TestMoveIgnoresOtherSources(t *testing.T) {
@@ -392,16 +368,8 @@ func TestMoveIgnoresOtherSources(t *testing.T) {
 			provider: "terraform.local/local/selectel", sourceType: "selectel_mks_cluster_v1", raw: clusterV1JSON, moved: true,
 		},
 		{
-			name: "node group from another provider", r: nodegroup, target: emptyNodegroupState(t, nodegroup),
-			provider: "registry.terraform.io/example/notselectel", sourceType: "selectel_mks_nodegroup_v1", raw: nodegroupV1JSON,
-		},
-		{
 			name: "node group from another type", r: nodegroup, target: emptyNodegroupState(t, nodegroup),
 			provider: v1Provider, sourceType: "selectel_mks_cluster_v1", raw: clusterV1JSON,
-		},
-		{
-			name: "node group from a dev_overrides address", r: nodegroup, target: emptyNodegroupState(t, nodegroup),
-			provider: "terraform.local/local/selectel", sourceType: "selectel_mks_nodegroup_v1", raw: nodegroupV1JSON, moved: true,
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {

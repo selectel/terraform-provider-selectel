@@ -528,7 +528,7 @@ func TestNodegroupWritesIdentity(t *testing.T) {
 	}{
 		{name: "create", call: func(t *testing.T, _ *fakeAPI, r *nodegroupResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
 			plan := nodegroupPlan()
-			plan.ProjectID = types.StringNull()
+			plan.ProjectID = types.StringValue(apiProject)
 			resp := resource.CreateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, nil)}
 			r.Create(ctx, resource.CreateRequest{Plan: tfsdk.Plan(nodegroupStateOf(t, r, plan))}, &resp)
 
@@ -536,6 +536,7 @@ func TestNodegroupWritesIdentity(t *testing.T) {
 		}},
 		{name: "read", call: func(t *testing.T, _ *fakeAPI, r *nodegroupResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
 			prior := mustCreateNodegroup(t, r, nodegroupPlan())
+			prior.ProjectID = types.StringValue(apiProject)
 			state := nodegroupStateOf(t, r, prior)
 			resp := resource.ReadResponse{State: state, Identity: identityOf(t, r, nil)}
 			r.Read(ctx, resource.ReadRequest{State: state, Identity: identityOf(t, r, nil)}, &resp)
@@ -543,9 +544,7 @@ func TestNodegroupWritesIdentity(t *testing.T) {
 			return resp.Identity, resp.Diagnostics
 		}},
 		{name: "read of a removed node group", call: func(t *testing.T, _ *fakeAPI, r *nodegroupResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
-			prior := nodegroupState()
-			prior.ProjectID = types.StringValue(keystoneProject)
-			state := nodegroupStateOf(t, r, prior)
+			state := nodegroupStateOf(t, r, nodegroupState())
 			resp := resource.ReadResponse{State: state, Identity: identityOf(t, r, nil)}
 			r.Read(ctx, resource.ReadRequest{State: state, Identity: identityOf(t, r, nil)}, &resp)
 			assert.True(t, resp.State.Raw.IsNull())
@@ -554,6 +553,7 @@ func TestNodegroupWritesIdentity(t *testing.T) {
 		}},
 		{name: "update", call: func(t *testing.T, _ *fakeAPI, r *nodegroupResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
 			prior := mustCreateNodegroup(t, r, nodegroupPlan())
+			prior.ProjectID = types.StringValue(apiProject)
 			plan := prior
 			plan.Labels = labelsMap(map[string]string{"role": "db"})
 			resp := resource.UpdateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, nil)}

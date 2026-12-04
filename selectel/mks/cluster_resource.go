@@ -245,7 +245,6 @@ type clusterIdentityModel struct {
 	Pool      types.String `tfsdk:"pool"`
 }
 
-// identityProjectID is the project_id of the cluster and node group identities.
 var identityProjectID = identityschema.StringAttribute{
 	RequiredForImport: true,
 	Description: clusterDocs.String(schema.StringAttribute{}, schemadoc.Field{
@@ -275,7 +274,11 @@ func (r *clusterResource) IdentitySchema(_ context.Context, _ resource.IdentityS
 }
 
 func (m *clusterModel) setIdentity(ctx context.Context, identity *tfsdk.ResourceIdentity) diag.Diagnostics {
-	return identity.Set(ctx, clusterIdentityModel{ID: m.ID, ProjectID: m.ProjectID, Pool: m.Pool})
+	return identity.Set(ctx, clusterIdentityModel{
+		ID:        m.ID,
+		ProjectID: types.StringValue(keystoneProjectID(m.ProjectID.ValueString())),
+		Pool:      m.Pool,
+	})
 }
 
 // ImportState takes the cluster from the identity, or takes the project and the pool from the provider

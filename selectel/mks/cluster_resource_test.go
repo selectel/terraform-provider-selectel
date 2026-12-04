@@ -568,16 +568,13 @@ func TestClusterWritesIdentity(t *testing.T) {
 		call func(t *testing.T, fake *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics)
 	}{
 		{name: "create", call: func(t *testing.T, _ *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
-			plan := clusterPlan()
-			plan.ProjectID = types.StringNull()
 			resp := resource.CreateResponse{State: emptyState(t, r), Identity: identityOf(t, r, nil)}
-			r.Create(ctx, resource.CreateRequest{Plan: tfsdk.Plan(clusterStateOf(t, r, plan))}, &resp)
+			r.Create(ctx, resource.CreateRequest{Plan: tfsdk.Plan(clusterStateOf(t, r, clusterPlan()))}, &resp)
 
 			return resp.Identity, resp.Diagnostics
 		}},
 		{name: "read", call: func(t *testing.T, _ *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
 			prior := mustCreate(t, r, clusterPlan())
-			prior.ProjectID = types.StringValue(keystoneProject)
 			state := clusterStateOf(t, r, prior)
 			resp := resource.ReadResponse{State: state, Identity: identityOf(t, r, nil)}
 			r.Read(ctx, resource.ReadRequest{State: state, Identity: identityOf(t, r, nil)}, &resp)
@@ -585,10 +582,8 @@ func TestClusterWritesIdentity(t *testing.T) {
 			return resp.Identity, resp.Diagnostics
 		}},
 		{name: "read of a removed cluster", call: func(t *testing.T, fake *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
-			prior := clusterState()
-			prior.ProjectID = types.StringValue(keystoneProject)
 			fake.removeCluster(testClusterID)
-			state := clusterStateOf(t, r, prior)
+			state := clusterStateOf(t, r, clusterState())
 			resp := resource.ReadResponse{State: state, Identity: identityOf(t, r, nil)}
 			r.Read(ctx, resource.ReadRequest{State: state, Identity: identityOf(t, r, nil)}, &resp)
 			assert.True(t, resp.State.Raw.IsNull())
@@ -597,7 +592,6 @@ func TestClusterWritesIdentity(t *testing.T) {
 		}},
 		{name: "update", call: func(t *testing.T, _ *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
 			prior := mustCreate(t, r, clusterPlan())
-			prior.ProjectID = types.StringValue(keystoneProject)
 			plan := prior
 			plan.EnableAutorepair = types.BoolValue(false)
 			resp := resource.UpdateResponse{State: emptyState(t, r), Identity: identityOf(t, r, nil)}

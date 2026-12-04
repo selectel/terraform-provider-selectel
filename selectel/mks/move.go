@@ -53,7 +53,6 @@ type clusterV1State struct {
 	} `json:"oidc"`
 }
 
-// nodegroupV1State is the JSON of a selectel_mks_nodegroup_v1 state.
 type nodegroupV1State struct {
 	ID               *string           `json:"id"`
 	ClusterID        *string           `json:"cluster_id"`
@@ -87,7 +86,6 @@ type nodegroupV1State struct {
 	} `json:"nodes"`
 }
 
-// timeoutsAttrTypes are the attributes of the timeouts block of both resources.
 var timeoutsAttrTypes = map[string]attr.Type{
 	"create": types.StringType,
 	"update": types.StringType,
@@ -98,7 +96,7 @@ var timeoutsAttrTypes = map[string]attr.Type{
 // included. For another source it leaves the target state null, and Terraform reports the move as unsupported.
 func decodeV1State(req resource.MoveStateRequest, typeName string, v any, diags *diag.Diagnostics) bool {
 	parts := strings.Split(req.SourceProviderAddress, "/")
-	if req.SourceTypeName != typeName || parts[len(parts)-1] != providerTypeName || req.SourceRawState == nil {
+	if req.SourceTypeName != typeName || parts[len(parts)-1] != providerTypeName {
 		return false
 	}
 
@@ -116,8 +114,7 @@ func (r *clusterResource) MoveState(_ context.Context) []resource.StateMover {
 	return []resource.StateMover{{StateMover: moveClusterV1State}}
 }
 
-// moveClusterV1State maps a selectel_mks_cluster_v1 state. Read finds the cluster by id and pool, and of the moved
-// values keeps only project_id, name, kube_version and timeouts.
+// moveClusterV1State maps a selectel_mks_cluster_v1 state to this resource.
 func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp *resource.MoveStateResponse) {
 	var v1 clusterV1State
 	if !decodeV1State(req, "selectel_mks_cluster_v1", &v1, &resp.Diagnostics) {
@@ -127,7 +124,7 @@ func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp
 	clusterType := types.StringNull()
 	switch {
 	case v1.ClusterType != nil && *v1.ClusterType != "":
-		clusterType = types.StringValue(strings.ToUpper(*v1.ClusterType))
+		clusterType = types.StringValue(*v1.ClusterType)
 	case v1.Zonal != nil && *v1.Zonal:
 		clusterType = types.StringValue(string(mksclient.ClusterCreateStructClusterTypeBASIC))
 	case v1.Zonal != nil:
@@ -198,8 +195,7 @@ func (r *nodegroupResource) MoveState(_ context.Context) []resource.StateMover {
 	return []resource.StateMover{{StateMover: moveNodegroupV1State}}
 }
 
-// moveNodegroupV1State maps a selectel_mks_nodegroup_v1 state. The fields Read keeps from the state turn the empty
-// values of _v1 into null, so a configuration that omits them plans no change.
+// moveNodegroupV1State maps a selectel_mks_nodegroup_v1 state to this resource.
 func moveNodegroupV1State(ctx context.Context, req resource.MoveStateRequest, resp *resource.MoveStateResponse) {
 	var v1 nodegroupV1State
 	if !decodeV1State(req, "selectel_mks_nodegroup_v1", &v1, &resp.Diagnostics) {

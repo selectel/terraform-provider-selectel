@@ -312,7 +312,7 @@ func (m *nodegroupModel) setIdentity(ctx context.Context, identity *tfsdk.Resour
 	return identity.Set(ctx, nodegroupIdentityModel{
 		ClusterID: m.ClusterID,
 		ID:        types.StringValue(m.nodegroupID()),
-		ProjectID: m.ProjectID,
+		ProjectID: types.StringValue(keystoneProjectID(m.ProjectID.ValueString())),
 		Pool:      types.StringValue(pool),
 	})
 }
