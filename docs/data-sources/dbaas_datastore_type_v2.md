@@ -55,7 +55,7 @@ data "selectel_dbaas_datastore_type_v2" "dt" {
   region     = "ru-3"
   filter {
     engine  = "postgresql"
-    version = "18-1C"
+    version = "17-1C"
   }
 }
 ```
