@@ -1,8 +1,32 @@
-## 9.8.0 (November 27, 2026)
+## 9.10.0 (December 7, 2026)
 
 FEATURES:
 
-* Add the `is_current` argument to `selectel_secretsmanager_certificate_v1` and `selectel_secretsmanager_secret_v1` to upload new versions without activating them ([#450](https://github.com/selectel/terraform-provider-selectel/pull/450)).
+* Add versioning support for secretsmanager_certificate_v1 and secretsmanager_secrets_v1 resources ([#450](https://github.com/selectel/terraform-provider-selectel/pull/450)).
+
+## 9.9.0 (December 3, 2026)
+
+BUG FIXES:
+
+* Update github.com/selectel/iam-go to v0.11.0 with proxy support via environment variables ([#448](https://github.com/selectel/terraform-provider-selectel/pull/448)).
+* Update github.com/selectel/domains-go to v1.1.1 with correct `Content-Type` header in API requests ([#457](https://github.com/selectel/terraform-provider-selectel/pull/457)).
+* Add "RUNNING/CREATING" as one of the intermediate states (statuses) in `WaitForDBaaSV2DatastoreRunningActive` so that the ClickHouse cluster can be successfully created. ([#456](https://github.com/selectel/terraform-provider-selectel/pull/456))
+
+## 9.8.0 (November 17, 2026)
+
+IMPROVEMENTS:
+
+* `selectel_vpc_project_v2`: `quotas` values are now refreshed from the API, so changes made outside of Terraform are detected. Only quotas specified in the configuration are tracked ([#444](https://github.com/selectel/terraform-provider-selectel/pull/444)).
+
+BUG FIXES:
+
+* `selectel_vpc_project_v2`: import now populates `quotas` with the project's current quotas, so they appear in configuration generated with `terraform plan -generate-config-out` ([#444](https://github.com/selectel/terraform-provider-selectel/pull/444)).
+* `selectel_vpc_project_v2`: removing the `quotas` block from the configuration no longer fails with `got empty quotas`. Terraform stops managing quotas in this case and leaves the project's actual quotas unchanged; `plan` shows `quotas` being removed ([#444](https://github.com/selectel/terraform-provider-selectel/pull/444)).
+
+NOTES:
+
+* `selectel_vpc_project_v2`: if quota values in your configuration differ from the project's actual quotas (for example, they were changed outside of Terraform), the next `plan` will show a diff to restore the configured values. Review the plan before applying.
+* `selectel_vpc_project_v2`: when a project is imported into a configuration without a `quotas` block, the first `plan` shows `quotas` being removed. Applying it does not change the project's quotas.
 
 ## 9.7.0 (November 11, 2026)
 
