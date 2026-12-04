@@ -37,6 +37,7 @@ var (
 	_ resource.ResourceWithIdentity       = &nodegroupResource{}
 	_ resource.ResourceWithImportState    = &nodegroupResource{}
 	_ resource.ResourceWithModifyPlan     = &nodegroupResource{}
+	_ resource.ResourceWithMoveState      = &nodegroupResource{}
 	_ resource.ResourceWithValidateConfig = &nodegroupResource{}
 )
 

@@ -30,6 +30,7 @@ var (
 	_ resource.ResourceWithIdentity       = &clusterResource{}
 	_ resource.ResourceWithImportState    = &clusterResource{}
 	_ resource.ResourceWithModifyPlan     = &clusterResource{}
+	_ resource.ResourceWithMoveState      = &clusterResource{}
 	_ resource.ResourceWithValidateConfig = &clusterResource{}
 )
 
