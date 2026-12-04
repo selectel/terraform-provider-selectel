@@ -4,7 +4,7 @@ description: |-
   Creates and manages a secret in Secrets Manager using public API v1.
 ---
 
-# selectel\_secretsmanager\_secret\_v1
+# selectel\_secretsmanager\_secret_v1
 
 Creates and manages a secret in Secrets Manager using public API v1. For more information about Secrets Manager, see the [official Selectel documentation](https://docs.selectel.ru/en/secrets-manager/secrets/).
 
