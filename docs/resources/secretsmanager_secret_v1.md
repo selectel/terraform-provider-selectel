@@ -56,7 +56,7 @@ Versions cannot be deleted individually through this resource. Destroying the re
 
 * `id` - Unique identifier of the secret in the `<project_id>/<key>` format.
 
-* `created_at` - Time when the active secret version was created in RFC3339 format.
+* `created_at` - Time when the active secret version was created in RFC 3339 format.
 
 * `name` - Secret name, same as the secret key.
 
