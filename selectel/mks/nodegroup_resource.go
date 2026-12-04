@@ -145,7 +145,7 @@ func (r *nodegroupResource) Read(ctx context.Context, req resource.ReadRequest, 
 	}
 
 	pool := state.pool()
-	if pool == "" && req.Identity != nil && !req.Identity.Raw.IsNull() {
+	if pool == "" && !req.Identity.Raw.IsNull() {
 		// The read of an import, which knows no segment yet.
 		var identity nodegroupIdentityModel
 		resp.Diagnostics.Append(req.Identity.Get(ctx, &identity)...)
@@ -307,12 +307,8 @@ func (r *nodegroupResource) IdentitySchema(_ context.Context, _ resource.Identit
 	}
 }
 
-// setIdentity is a no-op when the caller passed no identity. pool is the one the node group operations use.
+// setIdentity takes the pool apart, because the state has none: it is the one the node group operations use.
 func (m *nodegroupModel) setIdentity(ctx context.Context, identity *tfsdk.ResourceIdentity, pool string) diag.Diagnostics {
-	if identity == nil {
-		return nil
-	}
-
 	return identity.Set(ctx, nodegroupIdentityModel{
 		ClusterID: m.ClusterID,
 		ID:        types.StringValue(m.nodegroupID()),
@@ -330,9 +326,30 @@ func (r *nodegroupResource) ImportState(ctx context.Context, req resource.Import
 		if resp.Diagnostics.HasError() {
 			return
 		}
-		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), identity.ClusterID.ValueString()+"/"+identity.ID.ValueString())...)
-		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("cluster_id"), identity.ClusterID)...)
-		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("project_id"), keystoneProjectID(identity.ProjectID.ValueString()))...)
+		for _, part := range []struct {
+			name  string
+			value types.String
+		}{{"cluster_id", identity.ClusterID}, {"id", identity.ID}, {"project_id", identity.ProjectID}, {"pool", identity.Pool}} {
+			if part.value.ValueString() == "" {
+				resp.Diagnostics.AddError("Invalid import identity", part.name+" is empty")
+			}
+		}
+		if strings.Contains(identity.ID.ValueString(), "/") {
+			resp.Diagnostics.AddError("Invalid import identity",
+				fmt.Sprintf("got id %q, want the node group ID only, without <cluster_id>/", identity.ID.ValueString()))
+		}
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		imported := nodegroupModel{
+			ID:        types.StringValue(identity.ClusterID.ValueString() + "/" + identity.ID.ValueString()),
+			ClusterID: identity.ClusterID,
+			ProjectID: types.StringValue(keystoneProjectID(identity.ProjectID.ValueString())),
+		}
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), imported.ID)...)
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("cluster_id"), imported.ClusterID)...)
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("project_id"), imported.ProjectID)...)
+		resp.Diagnostics.Append(imported.setIdentity(ctx, resp.Identity, identity.Pool.ValueString())...)
 
 		return
 	}

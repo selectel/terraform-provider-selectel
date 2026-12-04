@@ -133,6 +133,7 @@ func movedNodegroup(t *testing.T, r *nodegroupResource, raw string) nodegroupMod
 var nullTimeouts = timeouts.Value{Object: types.ObjectNull(timeoutsAttrTypes)}
 
 func TestClusterMoveFromV1(t *testing.T) {
+	const v1Project = "0123456789abcdef0123456789abcdef"
 	fake, r := fakeResource(t)
 	oidc := mksclient.OIDC{
 		Enabled: true, ProviderName: "example", IssuerUrl: "https://issuer.example.com", ClientId: "kubernetes",
@@ -140,7 +141,7 @@ func TestClusterMoveFromV1(t *testing.T) {
 	}
 	fake.updateCluster(testClusterID, func(c *mksclient.ClusterDetailed) {
 		*c = mksclient.ClusterDetailed{
-			Id: testClusterID, Name: "test-cluster", Pool: "ru-7", ProjectId: apiProject, KubeVersion: "1.36.2",
+			Id: testClusterID, Name: "test-cluster", Pool: "ru-7", ProjectId: fakeAPIProjectID(v1Project), KubeVersion: "1.36.2",
 			ClusterType: mksclient.HIGHAVAILABILITY, NetworkType: mksclient.ClusterDetailedNetworkType(mksclient.ClusterNetworkTypeSTANDARD),
 			NetworkId: "fake-network", SubnetId: "fake-subnet", MaintenanceWindowStart: "01:00:00", MaintenanceWindowEnd: "03:00:00",
 			EnableAutorepair: true, EnablePatchVersionAutoUpgrade: true, KubeApiIp: "192.0.2.10", Status: "ACTIVE",
@@ -153,7 +154,7 @@ func TestClusterMoveFromV1(t *testing.T) {
 		}
 	})
 	raw := v1JSONWith(t, clusterV1JSON, map[string]any{
-		"name": "Test-Cluster", "cluster_type": "HIGH_AVAILABILITY", "zonal": false, "enable_patch_version_auto_upgrade": true,
+		"name": "Test-Cluster", "project_id": v1Project, "cluster_type": "HIGH_AVAILABILITY", "zonal": false, "enable_patch_version_auto_upgrade": true,
 		"cni_type":              "CILIUM",
 		"cni_cilium_settings":   []any{map[string]any{"envoy_daemonset": true, "hubble_relay": false}},
 		"feature_gates":         []any{"TopologyManager"},
@@ -168,11 +169,12 @@ func TestClusterMoveFromV1(t *testing.T) {
 	state, diags := readCluster(t, r, movedCluster(t, r, raw))
 	require.False(t, diags.HasError(), "%v", diags)
 	assert.Equal(t, []string{"ru-7"}, r.config.(*testProviderConfig).gotPool)
+	assert.Equal(t, []string{v1Project}, r.config.(*testProviderConfig).gotProject)
 	assert.Equal(t, clusterModel{
 		ID:                            types.StringValue(testClusterID),
 		Name:                          types.StringValue("Test-Cluster"),
 		Pool:                          types.StringValue("ru-7"),
-		ProjectID:                     types.StringValue(keystoneProject),
+		ProjectID:                     types.StringValue(v1Project),
 		KubeVersion:                   types.StringValue("1.36.2"),
 		ClusterType:                   types.StringValue("HIGH_AVAILABILITY"),
 		WorkersType:                   types.StringValue("CLOUD"),
@@ -203,6 +205,25 @@ func TestClusterMoveFromV1(t *testing.T) {
 		KubeAPIIP: types.StringValue("192.0.2.10"),
 		Timeouts:  nullTimeouts,
 	}, readClusterModel(t, state))
+}
+
+func TestClusterMoveKeepsAMinorKubeVersion(t *testing.T) {
+	fake, r := fakeResource(t)
+	fake.updateCluster(testClusterID, func(c *mksclient.ClusterDetailed) {
+		*c = mksclient.ClusterDetailed{
+			Id: testClusterID, Name: "test-cluster", Pool: "ru-7", ProjectId: apiProject, KubeVersion: "1.36.2", Status: "ACTIVE",
+		}
+	})
+
+	state, diags := readCluster(t, r, movedCluster(t, r, v1JSONWith(t, clusterV1JSON, map[string]any{"kube_version": "1.36"})))
+	require.False(t, diags.HasError(), "%v", diags)
+	assert.Equal(t, types.StringValue("1.36"), readClusterModel(t, state).KubeVersion)
+}
+
+func TestClusterMoveSetsCloudWorkers(t *testing.T) {
+	_, r := fakeResource(t)
+
+	assert.Equal(t, types.StringValue("CLOUD"), movedCluster(t, r, clusterV1JSON).WorkersType)
 }
 
 func TestClusterMoveTakesClusterTypeFromZonal(t *testing.T) {

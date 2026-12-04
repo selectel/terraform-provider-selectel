@@ -274,12 +274,7 @@ func (r *clusterResource) IdentitySchema(_ context.Context, _ resource.IdentityS
 	}
 }
 
-// setIdentity is a no-op when the caller passed no identity.
 func (m *clusterModel) setIdentity(ctx context.Context, identity *tfsdk.ResourceIdentity) diag.Diagnostics {
-	if identity == nil {
-		return nil
-	}
-
 	return identity.Set(ctx, clusterIdentityModel{ID: m.ID, ProjectID: m.ProjectID, Pool: m.Pool})
 }
 
@@ -292,9 +287,26 @@ func (r *clusterResource) ImportState(ctx context.Context, req resource.ImportSt
 		if resp.Diagnostics.HasError() {
 			return
 		}
-		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), identity.ID)...)
-		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("project_id"), keystoneProjectID(identity.ProjectID.ValueString()))...)
-		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("pool"), identity.Pool)...)
+		for _, part := range []struct {
+			name  string
+			value types.String
+		}{{"id", identity.ID}, {"project_id", identity.ProjectID}, {"pool", identity.Pool}} {
+			if part.value.ValueString() == "" {
+				resp.Diagnostics.AddError("Invalid import identity", part.name+" is empty")
+			}
+		}
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		imported := clusterModel{
+			ID:        identity.ID,
+			ProjectID: types.StringValue(keystoneProjectID(identity.ProjectID.ValueString())),
+			Pool:      identity.Pool,
+		}
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), imported.ID)...)
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("project_id"), imported.ProjectID)...)
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("pool"), imported.Pool)...)
+		resp.Diagnostics.Append(imported.setIdentity(ctx, resp.Identity)...)
 
 		return
 	}

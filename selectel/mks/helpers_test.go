@@ -91,9 +91,7 @@ func timeoutsOf(create, update, del time.Duration) timeouts.Value {
 	str := func(d time.Duration) types.String { return types.StringValue(d.String()) }
 
 	return timeouts.Value{Object: types.ObjectValueMust(
-		map[string]attr.Type{
-			"create": types.StringType, "update": types.StringType, "delete": types.StringType,
-		},
+		timeoutsAttrTypes,
 		map[string]attr.Value{"create": str(create), "update": str(update), "delete": str(del)},
 	)}
 }
@@ -139,7 +137,7 @@ func readClusterModel(t *testing.T, state tfsdk.State) clusterModel {
 
 func createCluster(t *testing.T, r *clusterResource, plan clusterModel) (tfsdk.State, diag.Diagnostics) {
 	t.Helper()
-	resp := resource.CreateResponse{State: emptyState(t, r)}
+	resp := resource.CreateResponse{State: emptyState(t, r), Identity: identityOf(t, r, nil)}
 	r.Create(context.Background(), resource.CreateRequest{Plan: tfsdk.Plan(clusterStateOf(t, r, plan))}, &resp)
 
 	return resp.State, resp.Diagnostics
@@ -148,15 +146,15 @@ func createCluster(t *testing.T, r *clusterResource, plan clusterModel) (tfsdk.S
 func readCluster(t *testing.T, r *clusterResource, prior clusterModel) (tfsdk.State, diag.Diagnostics) {
 	t.Helper()
 	state := clusterStateOf(t, r, prior)
-	resp := resource.ReadResponse{State: state}
-	r.Read(context.Background(), resource.ReadRequest{State: state}, &resp)
+	resp := resource.ReadResponse{State: state, Identity: identityOf(t, r, nil)}
+	r.Read(context.Background(), resource.ReadRequest{State: state, Identity: identityOf(t, r, nil)}, &resp)
 
 	return resp.State, resp.Diagnostics
 }
 
 func updateCluster(t *testing.T, r *clusterResource, prior, plan clusterModel) (clusterModel, diag.Diagnostics) {
 	t.Helper()
-	resp := resource.UpdateResponse{State: emptyState(t, r)}
+	resp := resource.UpdateResponse{State: emptyState(t, r), Identity: identityOf(t, r, nil)}
 	r.Update(context.Background(), resource.UpdateRequest{
 		State: clusterStateOf(t, r, prior), Plan: tfsdk.Plan(clusterStateOf(t, r, plan)),
 	}, &resp)
@@ -178,7 +176,7 @@ func deleteCluster(t *testing.T, r *clusterResource, prior clusterModel) diag.Di
 
 func importCluster(t *testing.T, r *clusterResource) resource.ImportStateResponse {
 	t.Helper()
-	resp := resource.ImportStateResponse{State: emptyState(t, r)}
+	resp := resource.ImportStateResponse{State: emptyState(t, r), Identity: identityOf(t, r, nil)}
 	r.ImportState(context.Background(), resource.ImportStateRequest{ID: testClusterID}, &resp)
 
 	return resp
@@ -301,7 +299,7 @@ func readNodegroupModel(t *testing.T, state tfsdk.State) nodegroupModel {
 
 func createNodegroup(t *testing.T, r *nodegroupResource, plan nodegroupModel) (tfsdk.State, diag.Diagnostics) {
 	t.Helper()
-	resp := resource.CreateResponse{State: emptyNodegroupState(t, r)}
+	resp := resource.CreateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, nil)}
 	r.Create(context.Background(), resource.CreateRequest{Plan: tfsdk.Plan(nodegroupStateOf(t, r, plan))}, &resp)
 
 	return resp.State, resp.Diagnostics
@@ -310,15 +308,15 @@ func createNodegroup(t *testing.T, r *nodegroupResource, plan nodegroupModel) (t
 func readNodegroup(t *testing.T, r *nodegroupResource, prior nodegroupModel) (tfsdk.State, diag.Diagnostics) {
 	t.Helper()
 	state := nodegroupStateOf(t, r, prior)
-	resp := resource.ReadResponse{State: state}
-	r.Read(context.Background(), resource.ReadRequest{State: state}, &resp)
+	resp := resource.ReadResponse{State: state, Identity: identityOf(t, r, nil)}
+	r.Read(context.Background(), resource.ReadRequest{State: state, Identity: identityOf(t, r, nil)}, &resp)
 
 	return resp.State, resp.Diagnostics
 }
 
 func updateNodegroup(t *testing.T, r *nodegroupResource, prior, plan nodegroupModel) (nodegroupModel, diag.Diagnostics) {
 	t.Helper()
-	resp := resource.UpdateResponse{State: emptyNodegroupState(t, r)}
+	resp := resource.UpdateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, nil)}
 	r.Update(context.Background(), resource.UpdateRequest{
 		State: nodegroupStateOf(t, r, prior), Plan: tfsdk.Plan(nodegroupStateOf(t, r, plan)),
 	}, &resp)

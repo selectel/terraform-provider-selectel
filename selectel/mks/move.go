@@ -116,8 +116,8 @@ func (r *clusterResource) MoveState(_ context.Context) []resource.StateMover {
 	return []resource.StateMover{{StateMover: moveClusterV1State}}
 }
 
-// moveClusterV1State maps a selectel_mks_cluster_v1 state. Read overwrites every field except id, pool, project_id,
-// name, kube_version and timeouts.
+// moveClusterV1State maps a selectel_mks_cluster_v1 state. Read finds the cluster by id and pool, and of the moved
+// values keeps only project_id, name, kube_version and timeouts.
 func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp *resource.MoveStateResponse) {
 	var v1 clusterV1State
 	if !decodeV1State(req, "selectel_mks_cluster_v1", &v1, &resp.Diagnostics) {
@@ -164,6 +164,7 @@ func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp
 	kubeOptions, d := flattenKubeOptions(ctx, options)
 	resp.Diagnostics.Append(d...)
 
+	// _v1 has no workers_type: Read sets it, but plan -refresh=false skips Read, and a null would replace the cluster.
 	state := clusterModel{
 		ID:                            types.StringPointerValue(v1.ID),
 		Name:                          types.StringPointerValue(v1.Name),
@@ -171,7 +172,7 @@ func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp
 		ProjectID:                     types.StringPointerValue(v1.ProjectID),
 		KubeVersion:                   types.StringPointerValue(v1.KubeVersion),
 		ClusterType:                   clusterType,
-		WorkersType:                   types.StringNull(),
+		WorkersType:                   types.StringValue("CLOUD"),
 		NetworkID:                     types.StringPointerValue(v1.NetworkID),
 		SubnetID:                      types.StringPointerValue(v1.SubnetID),
 		CloudSubnetCIDR:               types.StringNull(),
