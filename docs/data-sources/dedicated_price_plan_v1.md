@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_dedicated_price_plan_v1"
 description: |-
-  Provides a list of available price plans for dedicated servers.
+  Provides a list of available price plans for dedicated servers. For more information about payment models for dedicated servers, see the [official Selectel documentation](https://docs.selectel.ru/en/dedicated/about/payment/).
 ---
 
 # selectel\_dedicated\_price\_plan\_v1
 
-Provides a list of available price plans for dedicated servers.
+Provides a list of available price plans for dedicated servers. For more information about payment models for dedicated servers, see the [official Selectel documentation](https://docs.selectel.ru/en/dedicated/about/payment/).
 
 ## Example Usage
 

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	dedicated "github.com/selectel/dedicated-go/v2/pkg/v2"
 	"github.com/stretchr/testify/assert"
 )
@@ -73,6 +74,38 @@ func TestFilterDedicatedPricePlans(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			assert.Equal(t, tc.expected, filterDedicatedPricePlans(plans, tc.filter))
+		})
+	}
+}
+
+func TestExpandDedicatedPricePlansSearchFilter(t *testing.T) {
+	testCases := []struct {
+		name     string
+		raw      map[string]any
+		expected string
+	}{
+		{
+			name:     "No filter",
+			raw:      map[string]any{},
+			expected: "",
+		},
+		{
+			name:     "Filter with name",
+			raw:      map[string]any{"filter": []any{map[string]any{"name": "1 day"}}},
+			expected: "1 day",
+		},
+		{
+			name:     "Filter without name",
+			raw:      map[string]any{"filter": []any{map[string]any{}}},
+			expected: "",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			d := schema.TestResourceDataRaw(t, dataSourceDedicatedPricePlanV1().Schema, tc.raw)
+
+			assert.Equal(t, tc.expected, expandDedicatedPricePlansSearchFilter(d).name)
 		})
 	}
 }
