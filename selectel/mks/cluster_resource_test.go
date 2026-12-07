@@ -622,46 +622,57 @@ func TestClusterWritesIdentity(t *testing.T) {
 
 func TestClusterImportByIdentity(t *testing.T) {
 	ctx := context.Background()
-	_, r := fakeResource(t)
+	const identityProject = "0123456789abcdef0123456789abcdef"
+	fake, r := fakeResource(t)
 	mustCreate(t, r, clusterPlan())
+	fake.updateCluster(testClusterID, func(c *mksclient.ClusterDetailed) { c.ProjectId = fakeAPIProjectID(identityProject) })
 	config := r.config.(*testProviderConfig)
 
 	given := clusterIdentityModel{
-		ID: types.StringValue(testClusterID), ProjectID: types.StringValue(apiProject), Pool: types.StringValue("ru-7"),
+		ID: types.StringValue(testClusterID), ProjectID: types.StringValue(fakeAPIProjectID(identityProject)), Pool: types.StringValue("ru-7"),
 	}
 	resp := resource.ImportStateResponse{State: emptyState(t, r), Identity: identityOf(t, r, given)}
 	r.ImportState(ctx, resource.ImportStateRequest{Identity: identityOf(t, r, given)}, &resp)
 	require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
 	imported := readClusterModel(t, resp.State)
 	assert.Equal(t, types.StringValue(testClusterID), imported.ID)
-	assert.Equal(t, types.StringValue(keystoneProject), imported.ProjectID)
+	assert.Equal(t, types.StringValue(identityProject), imported.ProjectID)
 	assert.Equal(t, types.StringValue("ru-7"), imported.Pool)
 	var stored clusterIdentityModel
 	require.False(t, resp.Identity.Get(ctx, &stored).HasError())
-	assert.Equal(t, types.StringValue(keystoneProject), stored.ProjectID)
+	assert.Equal(t, types.StringValue(identityProject), stored.ProjectID)
 
 	state, diags := readCluster(t, r, imported)
 	require.False(t, diags.HasError(), "%v", diags)
 	assert.Equal(t, "ru-7", config.gotPool[len(config.gotPool)-1])
-	assert.Equal(t, keystoneProject, config.gotProject[len(config.gotProject)-1])
+	assert.Equal(t, identityProject, config.gotProject[len(config.gotProject)-1])
 	assert.Equal(t, types.StringValue("test-cluster"), readClusterModel(t, state).Name)
 }
 
 func TestClusterImportRejectsAnIncompleteIdentity(t *testing.T) {
+	valid := func(edit func(m *clusterIdentityModel)) clusterIdentityModel {
+		m := clusterIdentityModel{
+			ID: types.StringValue(testClusterID), ProjectID: types.StringValue(apiProject), Pool: types.StringValue("ru-7"),
+		}
+		edit(&m)
+
+		return m
+	}
 	for _, tt := range []struct {
 		name     string
 		identity clusterIdentityModel
+		want     string
 	}{
-		{name: "id", identity: clusterIdentityModel{ID: types.StringValue(""), ProjectID: types.StringValue(apiProject), Pool: types.StringValue("ru-7")}},
-		{name: "project_id", identity: clusterIdentityModel{ID: types.StringValue(testClusterID), ProjectID: types.StringValue(""), Pool: types.StringValue("ru-7")}},
-		{name: "pool", identity: clusterIdentityModel{ID: types.StringValue(testClusterID), ProjectID: types.StringValue(apiProject), Pool: types.StringValue("")}},
+		{name: "id", identity: valid(func(m *clusterIdentityModel) { m.ID = types.StringValue("") }), want: "id is empty"},
+		{name: "project_id", identity: valid(func(m *clusterIdentityModel) { m.ProjectID = types.StringValue("") }), want: "project_id is empty"},
+		{name: "pool", identity: valid(func(m *clusterIdentityModel) { m.Pool = types.StringValue("") }), want: "pool is empty"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			_, r := fakeResource(t)
 
 			resp := resource.ImportStateResponse{State: emptyState(t, r), Identity: identityOf(t, r, tt.identity)}
 			r.ImportState(context.Background(), resource.ImportStateRequest{Identity: identityOf(t, r, tt.identity)}, &resp)
-			assertErrorContains(t, resp.Diagnostics, "Invalid import identity", tt.name+" is empty")
+			assertErrorContains(t, resp.Diagnostics, "Invalid import identity", tt.want)
 			assert.True(t, resp.State.Raw.IsNull())
 		})
 	}

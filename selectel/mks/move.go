@@ -16,7 +16,6 @@ import (
 // providerTypeName is the last segment of this provider's address.
 const providerTypeName = "selectel"
 
-// clusterV1State is the JSON of a selectel_mks_cluster_v1 state. A pointer is nil for null.
 type clusterV1State struct {
 	ID                            *string  `json:"id"`
 	Name                          *string  `json:"name"`
@@ -114,7 +113,6 @@ func (r *clusterResource) MoveState(_ context.Context) []resource.StateMover {
 	return []resource.StateMover{{StateMover: moveClusterV1State}}
 }
 
-// moveClusterV1State maps a selectel_mks_cluster_v1 state to this resource.
 func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp *resource.MoveStateResponse) {
 	var v1 clusterV1State
 	if !decodeV1State(req, "selectel_mks_cluster_v1", &v1, &resp.Diagnostics) {
@@ -195,7 +193,6 @@ func (r *nodegroupResource) MoveState(_ context.Context) []resource.StateMover {
 	return []resource.StateMover{{StateMover: moveNodegroupV1State}}
 }
 
-// moveNodegroupV1State maps a selectel_mks_nodegroup_v1 state to this resource.
 func moveNodegroupV1State(ctx context.Context, req resource.MoveStateRequest, resp *resource.MoveStateResponse) {
 	var v1 nodegroupV1State
 	if !decodeV1State(req, "selectel_mks_nodegroup_v1", &v1, &resp.Diagnostics) {

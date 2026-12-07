@@ -584,6 +584,7 @@ func TestNodegroupWritesIdentity(t *testing.T) {
 }
 
 func TestNodegroupImportByIdentity(t *testing.T) {
+	const identityProject = "0123456789abcdef0123456789abcdef"
 	ctx := context.Background()
 	_, r := fakeNodegroupResource(t)
 	created := mustCreateNodegroup(t, r, nodegroupPlan())
@@ -591,7 +592,7 @@ func TestNodegroupImportByIdentity(t *testing.T) {
 
 	given := nodegroupIdentityModel{
 		ClusterID: types.StringValue(testClusterID), ID: types.StringValue("nodegroup-1"),
-		ProjectID: types.StringValue(apiProject), Pool: types.StringValue("ru-7"),
+		ProjectID: types.StringValue(fakeAPIProjectID(identityProject)), Pool: types.StringValue("ru-7"),
 	}
 	resp := resource.ImportStateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, given)}
 	r.ImportState(ctx, resource.ImportStateRequest{Identity: identityOf(t, r, given)}, &resp)
@@ -599,18 +600,18 @@ func TestNodegroupImportByIdentity(t *testing.T) {
 	imported := readNodegroupModel(t, resp.State)
 	assert.Equal(t, types.StringValue(testNodegroupID), imported.ID)
 	assert.Equal(t, types.StringValue(testClusterID), imported.ClusterID)
-	assert.Equal(t, types.StringValue(keystoneProject), imported.ProjectID)
+	assert.Equal(t, types.StringValue(identityProject), imported.ProjectID)
 	assert.True(t, imported.Segment.IsNull())
 	var stored nodegroupIdentityModel
 	require.False(t, resp.Identity.Get(ctx, &stored).HasError())
-	assert.Equal(t, types.StringValue(keystoneProject), stored.ProjectID)
+	assert.Equal(t, types.StringValue(identityProject), stored.ProjectID)
 
 	state := nodegroupStateOf(t, r, imported)
 	readResp := resource.ReadResponse{State: state, Identity: identityOf(t, r, stored)}
 	r.Read(ctx, resource.ReadRequest{State: state, Identity: resp.Identity}, &readResp)
 	require.False(t, readResp.Diagnostics.HasError(), "%v", readResp.Diagnostics)
 	assert.Equal(t, "ru-7", config.gotPool[len(config.gotPool)-1])
-	assert.Equal(t, keystoneProject, config.gotProject[len(config.gotProject)-1])
+	assert.Equal(t, identityProject, config.gotProject[len(config.gotProject)-1])
 	assert.Equal(t, created.Segment, readNodegroupModel(t, readResp.State).Segment)
 }
 

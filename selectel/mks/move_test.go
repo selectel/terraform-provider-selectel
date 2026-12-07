@@ -134,81 +134,135 @@ var nullTimeouts = timeouts.Value{Object: types.ObjectNull(timeoutsAttrTypes)}
 
 func TestClusterMoveFromV1(t *testing.T) {
 	const v1Project = "0123456789abcdef0123456789abcdef"
-	fake, r := fakeResource(t)
-	oidc := mksclient.OIDC{
-		Enabled: true, ProviderName: "example", IssuerUrl: "https://issuer.example.com", ClientId: "kubernetes",
-		UsernameClaim: "email", GroupsClaim: "groups",
+	oidcFields := map[string]any{
+		"enabled": true, "provider_name": "example", "issuer_url": "https://issuer.example.com", "client_id": "kubernetes",
+		"username_claim": "email", "groups_claim": "groups", "ca_certs": "",
 	}
-	fake.updateCluster(testClusterID, func(c *mksclient.ClusterDetailed) {
-		*c = mksclient.ClusterDetailed{
-			Id: testClusterID, Name: "test-cluster", Pool: "ru-7", ProjectId: fakeAPIProjectID(v1Project), KubeVersion: "1.36.2",
-			ClusterType: mksclient.HIGHAVAILABILITY, NetworkType: mksclient.ClusterDetailedNetworkType(mksclient.ClusterNetworkTypeSTANDARD),
-			NetworkId: "fake-network", SubnetId: "fake-subnet", MaintenanceWindowStart: "01:00:00", MaintenanceWindowEnd: "03:00:00",
-			EnableAutorepair: true, EnablePatchVersionAutoUpgrade: true, KubeApiIp: "192.0.2.10", Status: "ACTIVE",
-			CniType:           mksclient.ClusterDetailedCniType(mksclient.ClusterCniTypeCILIUM),
-			CniCiliumSettings: &mksclient.CNICiliumSettings{EnvoyDaemonset: new(true), HubbleRelay: new(false)},
-			KubernetesOptions: mksclient.KubernetesOptions{
-				FeatureGates: []string{"TopologyManager"}, AdmissionControllers: []string{"NodeRestriction"},
-				AuditLogs: mksclient.AuditLogs{Enabled: true}, Oidc: oidc,
+	for _, tt := range []struct {
+		name      string
+		overrides map[string]any
+		api       func(c *mksclient.ClusterDetailed)
+		want      func(m *clusterModel)
+	}{
+		{
+			name: "unset written as empty",
+		},
+		{
+			name: "unset written as null",
+			overrides: map[string]any{
+				"feature_gates": nil, "admission_controllers": nil, "cni_cilium_settings": nil, "oidc": nil,
 			},
-		}
-	})
-	raw := v1JSONWith(t, clusterV1JSON, map[string]any{
-		"project_id": v1Project, "cluster_type": "HIGH_AVAILABILITY", "zonal": false, "enable_patch_version_auto_upgrade": true,
-		"cni_type":              "CILIUM",
-		"cni_cilium_settings":   []any{map[string]any{"envoy_daemonset": true, "hubble_relay": false}},
-		"feature_gates":         []any{"TopologyManager"},
-		"admission_controllers": []any{"NodeRestriction"},
-		"enable_audit_logs":     true,
-		"oidc": []any{map[string]any{
-			"enabled": true, "provider_name": "example", "issuer_url": "https://issuer.example.com", "client_id": "kubernetes",
-			"username_claim": "email", "groups_claim": "groups", "ca_certs": "",
-		}},
-	})
+		},
+		{
+			name: "high availability with cilium and kubernetes options",
+			overrides: map[string]any{
+				"cluster_type": "HIGH_AVAILABILITY", "zonal": false, "enable_patch_version_auto_upgrade": true,
+				"cni_type":              "CILIUM",
+				"cni_cilium_settings":   []any{map[string]any{"envoy_daemonset": true, "hubble_relay": false}},
+				"feature_gates":         []any{"TopologyManager"},
+				"admission_controllers": []any{"NodeRestriction"},
+				"enable_audit_logs":     true,
+				"oidc":                  []any{oidcFields},
+			},
+			api: func(c *mksclient.ClusterDetailed) {
+				c.ClusterType = mksclient.HIGHAVAILABILITY
+				c.EnablePatchVersionAutoUpgrade = true
+				c.CniType = mksclient.ClusterDetailedCniType(mksclient.ClusterCniTypeCILIUM)
+				c.CniCiliumSettings = &mksclient.CNICiliumSettings{EnvoyDaemonset: new(true), HubbleRelay: new(false)}
+				c.KubernetesOptions = mksclient.KubernetesOptions{
+					FeatureGates: []string{"TopologyManager"}, AdmissionControllers: []string{"NodeRestriction"},
+					AuditLogs: mksclient.AuditLogs{Enabled: true},
+					Oidc: mksclient.OIDC{
+						Enabled: true, ProviderName: "example", IssuerUrl: "https://issuer.example.com", ClientId: "kubernetes",
+						UsernameClaim: "email", GroupsClaim: "groups",
+					},
+				}
+			},
+			want: func(m *clusterModel) {
+				m.ClusterType = types.StringValue("HIGH_AVAILABILITY")
+				m.EnablePatchVersionAutoUpgrade = types.BoolValue(true)
+				m.CNIType = types.StringValue("CILIUM")
+				m.CNICiliumSettings = ciliumObject(types.BoolValue(true), types.BoolValue(false))
+				m.KubernetesOptions = kubeOptionsObject(map[string]attr.Value{
+					"feature_gates": types.SetValueMust(types.StringType, []attr.Value{types.StringValue("TopologyManager")}),
+					"audit_logs":    auditLogsObject(types.BoolValue(true)),
+					"oidc": oidcObjectOf(map[string]attr.Value{
+						"enabled":        types.BoolValue(true),
+						"provider_name":  types.StringValue("example"),
+						"issuer_url":     types.StringValue("https://issuer.example.com"),
+						"client_id":      types.StringValue("kubernetes"),
+						"username_claim": types.StringValue("email"),
+						"groups_claim":   types.StringValue("groups"),
+						"ca_certs":       trimmedString(""),
+					}),
+				})
+			},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			fake, r := fakeResource(t)
+			fake.updateCluster(testClusterID, func(c *mksclient.ClusterDetailed) {
+				*c = mksclient.ClusterDetailed{
+					Id: testClusterID, Name: "test-cluster", Pool: "ru-7", ProjectId: fakeAPIProjectID(v1Project), KubeVersion: "1.36.2",
+					ClusterType: mksclient.BASIC, NetworkType: mksclient.ClusterDetailedNetworkType(mksclient.ClusterNetworkTypeSTANDARD),
+					NetworkId: "fake-network", SubnetId: "fake-subnet", MaintenanceWindowStart: "01:00:00", MaintenanceWindowEnd: "03:00:00",
+					EnableAutorepair: true, KubeApiIp: "192.0.2.10", Status: "ACTIVE",
+					CniType: mksclient.ClusterDetailedCniType(mksclient.ClusterCniTypeCALICO),
+				}
+				if tt.api != nil {
+					tt.api(c)
+				}
+			})
+			want := clusterModel{
+				ID:                            types.StringValue(testClusterID),
+				Name:                          types.StringValue("test-cluster"),
+				Pool:                          types.StringValue("ru-7"),
+				ProjectID:                     types.StringValue(v1Project),
+				KubeVersion:                   types.StringValue("1.36.2"),
+				ClusterType:                   types.StringValue("BASIC"),
+				WorkersType:                   types.StringValue("CLOUD"),
+				NetworkID:                     types.StringValue("fake-network"),
+				SubnetID:                      types.StringValue("fake-subnet"),
+				CloudSubnetCIDR:               types.StringNull(),
+				PrivateKubeAPI:                types.BoolValue(false),
+				MaintenanceWindowStart:        types.StringValue("01:00:00"),
+				MaintenanceWindowEnd:          types.StringValue("03:00:00"),
+				EnableAutorepair:              types.BoolValue(true),
+				EnablePatchVersionAutoUpgrade: types.BoolValue(false),
+				CNIType:                       types.StringValue("CALICO"),
+				CNICiliumSettings:             types.ObjectNull(ciliumAttrTypes),
+				KubernetesOptions: types.ObjectValueMust(kubeOptionsAttrTypes, map[string]attr.Value{
+					"feature_gates":         types.SetValueMust(types.StringType, []attr.Value{}),
+					"admission_controllers": types.SetValueMust(types.StringType, []attr.Value{}),
+					"audit_logs":            auditLogsObject(types.BoolValue(false)),
+					"oidc": oidcObjectOf(map[string]attr.Value{
+						"provider_name":  types.StringValue(""),
+						"issuer_url":     types.StringValue(""),
+						"client_id":      types.StringValue(""),
+						"username_claim": types.StringValue(""),
+						"groups_claim":   types.StringValue(""),
+						"ca_certs":       trimmedString(""),
+					}),
+				}),
+				Status:    types.StringValue("ACTIVE"),
+				KubeAPIIP: types.StringValue("192.0.2.10"),
+				Timeouts:  nullTimeouts,
+			}
+			if tt.want != nil {
+				tt.want(&want)
+			}
+			overrides := map[string]any{"project_id": v1Project}
+			maps.Copy(overrides, tt.overrides)
 
-	want := clusterModel{
-		ID:                            types.StringValue(testClusterID),
-		Name:                          types.StringValue("test-cluster"),
-		Pool:                          types.StringValue("ru-7"),
-		ProjectID:                     types.StringValue(v1Project),
-		KubeVersion:                   types.StringValue("1.36.2"),
-		ClusterType:                   types.StringValue("HIGH_AVAILABILITY"),
-		WorkersType:                   types.StringValue("CLOUD"),
-		NetworkID:                     types.StringValue("fake-network"),
-		SubnetID:                      types.StringValue("fake-subnet"),
-		CloudSubnetCIDR:               types.StringNull(),
-		PrivateKubeAPI:                types.BoolValue(false),
-		MaintenanceWindowStart:        types.StringValue("01:00:00"),
-		MaintenanceWindowEnd:          types.StringValue("03:00:00"),
-		EnableAutorepair:              types.BoolValue(true),
-		EnablePatchVersionAutoUpgrade: types.BoolValue(true),
-		CNIType:                       types.StringValue("CILIUM"),
-		CNICiliumSettings:             ciliumObject(types.BoolValue(true), types.BoolValue(false)),
-		KubernetesOptions: kubeOptionsObject(map[string]attr.Value{
-			"feature_gates": types.SetValueMust(types.StringType, []attr.Value{types.StringValue("TopologyManager")}),
-			"audit_logs":    auditLogsObject(types.BoolValue(true)),
-			"oidc": oidcObjectOf(map[string]attr.Value{
-				"enabled":        types.BoolValue(true),
-				"provider_name":  types.StringValue("example"),
-				"issuer_url":     types.StringValue("https://issuer.example.com"),
-				"client_id":      types.StringValue("kubernetes"),
-				"username_claim": types.StringValue("email"),
-				"groups_claim":   types.StringValue("groups"),
-				"ca_certs":       trimmedString(""),
-			}),
-		}),
-		Status:    types.StringValue("ACTIVE"),
-		KubeAPIIP: types.StringValue("192.0.2.10"),
-		Timeouts:  nullTimeouts,
+			moved := movedCluster(t, r, v1JSONWith(t, clusterV1JSON, overrides))
+			assert.Equal(t, want, moved)
+			state, diags := readCluster(t, r, moved)
+			require.False(t, diags.HasError(), "%v", diags)
+			assert.Equal(t, []string{"ru-7"}, r.config.(*testProviderConfig).gotPool)
+			assert.Equal(t, []string{v1Project}, r.config.(*testProviderConfig).gotProject)
+			assert.Equal(t, want, readClusterModel(t, state))
+		})
 	}
-
-	moved := movedCluster(t, r, raw)
-	assert.Equal(t, want, moved)
-	state, diags := readCluster(t, r, moved)
-	require.False(t, diags.HasError(), "%v", diags)
-	assert.Equal(t, []string{"ru-7"}, r.config.(*testProviderConfig).gotPool)
-	assert.Equal(t, []string{v1Project}, r.config.(*testProviderConfig).gotProject)
-	assert.Equal(t, want, readClusterModel(t, state))
 }
 
 func TestClusterMoveTakesClusterTypeFromZonal(t *testing.T) {
@@ -228,18 +282,6 @@ func TestClusterMoveTakesClusterTypeFromZonal(t *testing.T) {
 			assert.Equal(t, tt.want, got.ClusterType)
 		})
 	}
-}
-
-func TestClusterMoveReadsNullAsEmpty(t *testing.T) {
-	_, r := fakeResource(t)
-	nulls := v1JSONWith(t, clusterV1JSON, map[string]any{
-		"feature_gates": nil, "admission_controllers": nil, "cni_cilium_settings": nil, "oidc": nil,
-	})
-
-	got := movedCluster(t, r, nulls)
-	assert.Equal(t, movedCluster(t, r, clusterV1JSON), got)
-	assert.True(t, got.CNICiliumSettings.IsNull())
-	assert.Equal(t, nullTimeouts, got.Timeouts)
 }
 
 func TestNodegroupMoveFromV1(t *testing.T) {
