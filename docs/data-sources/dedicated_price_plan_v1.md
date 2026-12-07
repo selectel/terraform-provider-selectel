@@ -30,4 +30,4 @@ data "selectel_dedicated_price_plan_v1" "server_price_plan" {
 
   * `id` - Unique identifier of the price plan.
 
-  * `name` - Price plan name.
+  * `name` - Price plan name. The [selectel_dedicated_server_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/dedicated_server_v1) resource takes this value in `price_plan_name`.

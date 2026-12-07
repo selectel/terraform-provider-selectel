@@ -22,6 +22,7 @@ func TestAccDedicatedPricePlanV1Basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("data.selectel_dedicated_price_plan_v1.price_plan_tf_acc_test_1", "price_plans.0.name", pricePlanName),
 					resource.TestCheckResourceAttrSet("data.selectel_dedicated_price_plan_v1.price_plan_tf_acc_test_1", "price_plans.0.id"),
+					resource.TestCheckResourceAttr("data.selectel_dedicated_price_plan_v1.price_plan_tf_acc_test_1", "price_plans.#", "1"),
 				),
 			},
 		},
