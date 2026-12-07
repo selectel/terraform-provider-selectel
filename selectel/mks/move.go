@@ -109,6 +109,14 @@ func decodeV1State(req resource.MoveStateRequest, typeName string, v any, diags 
 	return true
 }
 
+func positiveOrNull(v *int64) types.Int64 {
+	if v == nil || *v <= 0 {
+		return types.Int64Null()
+	}
+
+	return types.Int64Value(*v)
+}
+
 func (r *clusterResource) MoveState(_ context.Context) []resource.StateMover {
 	return []resource.StateMover{{StateMover: moveClusterV1State}}
 }
@@ -197,14 +205,6 @@ func moveNodegroupV1State(ctx context.Context, req resource.MoveStateRequest, re
 	var v1 nodegroupV1State
 	if !decodeV1State(req, "selectel_mks_nodegroup_v1", &v1, &resp.Diagnostics) {
 		return
-	}
-
-	positiveOrNull := func(v *int64) types.Int64 {
-		if v == nil || *v <= 0 {
-			return types.Int64Null()
-		}
-
-		return types.Int64Value(*v)
 	}
 
 	cloud, d := types.ObjectValueFrom(ctx, nodegroupCloudConfigAttrTypes, nodegroupCloudConfigModel{
