@@ -1,0 +1,33 @@
+---
+page_title: "Selectel: selectel_dedicated_price_plan_v1"
+description: |-
+  Provides a list of available price plans for dedicated servers.
+---
+
+# selectel\_dedicated\_price\_plan\_v1
+
+Provides a list of available price plans for dedicated servers.
+
+## Example Usage
+
+```terraform
+data "selectel_dedicated_price_plan_v1" "server_price_plan" {
+  filter {
+    name = "1 day"
+  }
+}
+```
+
+## Argument Reference
+
+* `filter` - (Optional) Values to filter available price plans.
+
+  * `name` - (Optional) Name of the price plan to search, for example, `1 day`.
+
+## Attributes Reference
+
+* `price_plans` - List of the available price plans:
+
+  * `id` - Unique identifier of the price plan.
+
+  * `name` - Price plan name.
