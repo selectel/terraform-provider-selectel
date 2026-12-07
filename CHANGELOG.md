@@ -1,7 +1,16 @@
-## Unreleased
+## 9.9.1 (Unreleased)
 
 IMPROVEMENTS:
-* Update docs ([#455](https://github.com/selectel/terraform-provider-selectel/pull/455))
+
+* Update dbaas docs: add PGVector type, fix syntax errors, set the latest versions in the examples ([#455](https://github.com/selectel/terraform-provider-selectel/pull/455))
+
+## 9.9.0 (December 3, 2026)
+
+BUG FIXES:
+
+* Update github.com/selectel/iam-go to v0.11.0 with proxy support via environment variables ([#448](https://github.com/selectel/terraform-provider-selectel/pull/448)).
+* Update github.com/selectel/domains-go to v1.1.1 with correct `Content-Type` header in API requests ([#457](https://github.com/selectel/terraform-provider-selectel/pull/457)).
+* Add "RUNNING/CREATING" as one of the intermediate states (statuses) in `WaitForDBaaSV2DatastoreRunningActive` so that the ClickHouse cluster can be successfully created. ([#456](https://github.com/selectel/terraform-provider-selectel/pull/456))
 
 ## 9.8.0 (November 17, 2026)
 
