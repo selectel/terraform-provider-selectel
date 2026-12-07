@@ -22,7 +22,7 @@ data "selectel_dedicated_price_plan_v1" "server_price_plan" {
 
 * `filter` - (Optional) Values to filter available price plans.
 
-  * `name` - (Optional) Name of the price plan to search, for example, `1 day`.
+  * `name` - (Optional) Name of the price plan to search, for example, `1 day`. Learn more about [Payment models](https://docs.selectel.ru/en/dedicated/about/payment/).
 
 ## Attributes Reference
 
