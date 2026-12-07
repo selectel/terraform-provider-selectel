@@ -48,11 +48,8 @@ func dataSourceDedicatedPricePlanV1() *schema.Resource {
 	}
 }
 
-func dataSourceDedicatedPricePlanV1Read(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	dsClient, diagErr := getDedicatedClient(d, meta, false)
-	if diagErr != nil {
-		return diagErr
-	}
+func dataSourceDedicatedPricePlanV1Read(ctx context.Context, d *schema.ResourceData, _ any) diag.Diagnostics {
+	dsClient := dedicated.NewClientV2("", dedicatedAPIURL)
 
 	filter := expandDedicatedPricePlansSearchFilter(d)
 
