@@ -109,6 +109,7 @@ func decodeV1State(req resource.MoveStateRequest, typeName string, v any, diags 
 	return true
 }
 
+// positiveOrNull reads a _v1 number where 0 means unset: _v2 takes 0 as a value and would plan a change.
 func positiveOrNull(v *int64) types.Int64 {
 	if v == nil || *v <= 0 {
 		return types.Int64Null()
