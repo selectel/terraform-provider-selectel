@@ -1,7 +1,9 @@
 package schemadoc
 
 import (
+	"context"
 	"fmt"
+	"net/netip"
 	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -11,7 +13,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -57,8 +64,38 @@ type stringReplacement struct {
 	Facts
 }
 
+type int64Replacement struct {
+	planmodifier.Int64
+	Facts
+}
+
 type boolReplacement struct {
 	planmodifier.Bool
+	Facts
+}
+
+type listReplacement struct {
+	planmodifier.List
+	Facts
+}
+
+type setReplacement struct {
+	planmodifier.Set
+	Facts
+}
+
+type mapReplacement struct {
+	planmodifier.Map
+	Facts
+}
+
+type objectReplacement struct {
+	planmodifier.Object
+	Facts
+}
+
+type listRule struct {
+	validator.List
 	Facts
 }
 
@@ -149,6 +186,44 @@ func UUID() validator.String {
 	return DescribeString(stringvalidator.RegexMatches(uuidPattern, "must be a lowercase UUID"), "The format is a lowercase UUID.")
 }
 
+// IPAddress accepts an IPv4 or IPv6 address in the form in which the API
+// returns it, so a configured address never differs from the stored one.
+func IPAddress() validator.String {
+	return DescribeString(ipAddress{}, "The value is an IPv4 or IPv6 address. An IPv6 address is in the compressed lowercase form, for example, `2001:db8::5`.")
+}
+
+// IPv4Address is IPAddress for an IPv4 address only.
+func IPv4Address() validator.String {
+	return DescribeString(ipAddress{v4Only: true}, "The value is an IPv4 address.")
+}
+
+type ipAddress struct{ v4Only bool }
+
+func (v ipAddress) Description(context.Context) string {
+	if v.v4Only {
+		return "value must be an IPv4 address"
+	}
+
+	return "value must be an IPv4 or IPv6 address in canonical form"
+}
+
+func (v ipAddress) MarkdownDescription(ctx context.Context) string { return v.Description(ctx) }
+
+func (v ipAddress) ValidateString(ctx context.Context, req validator.StringRequest, resp *validator.StringResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	value := req.ConfigValue.ValueString()
+	address, err := netip.ParseAddr(value)
+	switch {
+	case err != nil || address.Zone() != "" || v.v4Only && !address.Is4():
+		resp.Diagnostics.AddAttributeError(req.Path, "Invalid IP address", fmt.Sprintf("%q: %s.", value, v.Description(ctx)))
+	case address.String() != value:
+		resp.Diagnostics.AddAttributeError(req.Path, "Invalid IP address",
+			fmt.Sprintf("The API stores %q as %q. Write the address as %q.", value, address.String(), address.String()))
+	}
+}
+
 // space is the whitespace that Python str.strip() removes, which is how the
 // OpenStack APIs trim names and descriptions: ASCII and Unicode separators,
 // including \v and the no-break space.
@@ -207,6 +282,28 @@ func BoolRequiresReplace() planmodifier.Bool {
 	return boolReplacement{boolplanmodifier.RequiresReplace(), Facts{ReplacesResource: true}}
 }
 
+// RequiresReplaceInt64, RequiresReplaceList, RequiresReplaceSet, RequiresReplaceMap
+// and RequiresReplaceObject are RequiresReplace for the other attribute kinds.
+func RequiresReplaceInt64() planmodifier.Int64 {
+	return int64Replacement{int64planmodifier.RequiresReplace(), Facts{ReplacesResource: true}}
+}
+
+func RequiresReplaceList() planmodifier.List {
+	return listReplacement{listplanmodifier.RequiresReplace(), Facts{ReplacesResource: true}}
+}
+
+func RequiresReplaceSet() planmodifier.Set {
+	return setReplacement{setplanmodifier.RequiresReplace(), Facts{ReplacesResource: true}}
+}
+
+func RequiresReplaceMap() planmodifier.Map {
+	return mapReplacement{mapplanmodifier.RequiresReplace(), Facts{ReplacesResource: true}}
+}
+
+func RequiresReplaceObject() planmodifier.Object {
+	return objectReplacement{objectplanmodifier.RequiresReplace(), Facts{ReplacesResource: true}}
+}
+
 // RequiresReplaceIf has the same behavior as stringplanmodifier.RequiresReplaceIf.
 // exception is a sentence about the changes that do not replace the resource.
 // The description still ends with the replacement sentence.
@@ -227,6 +324,11 @@ func DescribeString(rule validator.String, description string) validator.String 
 // DescribeSet attaches an explanation to an existing Set validator, as DescribeString does.
 func DescribeSet(rule validator.Set, description string) validator.Set {
 	return setRule{rule, Facts{Constraint: description}}
+}
+
+// DescribeList attaches an explanation to an existing List validator, as DescribeString does.
+func DescribeList(rule validator.List, description string) validator.List {
+	return listRule{rule, Facts{Constraint: description}}
 }
 
 // DescribeMap attaches an explanation to an existing Map validator, as DescribeString does.

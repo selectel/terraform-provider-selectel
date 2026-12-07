@@ -61,12 +61,7 @@ func (r *accessAcceptResource) Schema(_ context.Context, _ resource.SchemaReques
 			"Destroying the resource rejects the access instead of removing it: only the image owner can remove access. " +
 			"If the image owner changes the image visibility from `shared`, the access is hidden from the receiving project: Terraform removes the resource from the state and creates it again after the image is shared again.",
 		Attributes: map[string]schema.Attribute{
-			"id": acceptDocs.String(schema.StringAttribute{
-				Computed:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
-			}, schemadoc.Field{
-				Definition: "Unique identifier of the image access in the `<image_id>/<member_id>` format.",
-			}),
+			"id":         acceptDocs.ComputedStable(accessID),
 			"project_id": acceptDocs.ProjectID(),
 			"region":     acceptDocs.Region(),
 			"image_id": acceptDocs.String(schema.StringAttribute{
@@ -100,11 +95,8 @@ func (r *accessAcceptResource) Schema(_ context.Context, _ resource.SchemaReques
 				Definition: "Status of the access.",
 				Behavior:   "With `accepted`, the image appears in the default image list of the project.",
 			}),
-			"created_at": computed("Time when the access was granted in the RFC 3339 format."),
-			"updated_at": schema.StringAttribute{
-				Computed:    true,
-				Description: "Time when the access was last updated in the RFC 3339 format.",
-			},
+			"created_at": acceptDocs.ComputedStable(accessGranted),
+			"updated_at": acceptDocs.Computed(accessUpdated),
 		},
 	}
 }
