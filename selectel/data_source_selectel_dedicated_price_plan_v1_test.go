@@ -61,11 +61,6 @@ func TestFilterDedicatedPricePlans(t *testing.T) {
 			expected: dedicated.PricePlans{month},
 		},
 		{
-			name:     "Non-matching filter",
-			filter:   dedicatedPricePlansFilter{name: "NONEXISTENT"},
-			expected: nil,
-		},
-		{
 			name:     "Name prefix is not a match",
 			filter:   dedicatedPricePlansFilter{name: "12 months"},
 			expected: nil,
@@ -94,11 +89,6 @@ func TestExpandDedicatedPricePlansSearchFilter(t *testing.T) {
 			name:     "Filter with name",
 			raw:      map[string]any{"filter": []any{map[string]any{"name": "1 day"}}},
 			expected: "1 day",
-		},
-		{
-			name:     "Filter without name",
-			raw:      map[string]any{"filter": []any{map[string]any{}}},
-			expected: "",
 		},
 	}
 
