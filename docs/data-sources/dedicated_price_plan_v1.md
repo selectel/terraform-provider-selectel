@@ -1,7 +1,7 @@
 ---
 page_title: "Selectel: selectel_dedicated_price_plan_v1"
 description: |-
-  Provides a list of available price plans for dedicated servers.
+  Provides a list of price plans for dedicated servers.
 ---
 
 # selectel\_dedicated\_price\_plan\_v1
