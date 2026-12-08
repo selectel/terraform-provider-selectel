@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_dedicated_price_plan_v1"
 description: |-
-  Provides a list of available price plans for dedicated servers. For more information about payment models for dedicated servers, see the [official Selectel documentation](https://docs.selectel.ru/en/dedicated/about/payment/).
+  Provides a list of available price plans for dedicated servers.
 ---
 
 # selectel\_dedicated\_price\_plan\_v1
 
-Provides a list of available price plans for dedicated servers. For more information about payment models for dedicated servers, see the [official Selectel documentation](https://docs.selectel.ru/en/dedicated/about/payment/).
+Provides a list of price plans for dedicated servers. For more information about payment models for dedicated servers, see the [official Selectel documentation](https://docs.selectel.ru/en/dedicated/about/payment/).
 
 ## Example Usage
 
@@ -20,13 +20,13 @@ data "selectel_dedicated_price_plan_v1" "server_price_plan" {
 
 ## Argument Reference
 
-* `filter` - (Optional) Values to filter available price plans.
+* `filter` - (Optional) Values to filter price plans.
 
-  * `name` - (Optional) Name of the price plan to search, for example, `1 day`. Learn more about [Payment models](https://docs.selectel.ru/en/dedicated/about/payment/).
+  * `name` - (Optional) Name of the price plan to search, for example, `1 day`. The name must match a price plan name exactly, as the API returns it. Learn more about [Payment models](https://docs.selectel.ru/en/dedicated/about/payment/).
 
 ## Attributes Reference
 
-* `price_plans` - List of the available price plans:
+* `price_plans` - List of the price plans:
 
   * `id` - Unique identifier of the price plan.
 
