@@ -212,21 +212,21 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 					"cpus": nodegroupDocs.Int64(schema.Int64Attribute{
 						Optional:      true,
 						Validators:    []validator.Int64{flavorOrCPUs, schemadoc.AlsoRequires("cloud_nodegroup_config.ram_mb")},
-						PlanModifiers: []planmodifier.Int64{schemadoc.Int64RequiresReplace()},
+						PlanModifiers: []planmodifier.Int64{schemadoc.RequiresReplaceInt64()},
 					}, schemadoc.Field{
 						Definition: "Number of vCPUs of each node.",
 					}),
 					"ram_mb": nodegroupDocs.Int64(schema.Int64Attribute{
 						Optional:      true,
 						Validators:    []validator.Int64{schemadoc.AlsoRequires("cloud_nodegroup_config.cpus")},
-						PlanModifiers: []planmodifier.Int64{schemadoc.Int64RequiresReplace()},
+						PlanModifiers: []planmodifier.Int64{schemadoc.RequiresReplaceInt64()},
 					}, schemadoc.Field{
 						Definition: "Amount of RAM of each node in MB.",
 					}),
 					"volume_gb": nodegroupDocs.Int64(schema.Int64Attribute{
 						Optional:      true,
 						Computed:      true,
-						PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown(), schemadoc.Int64RequiresReplace()},
+						PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown(), schemadoc.RequiresReplaceInt64()},
 					}, schemadoc.Field{
 						Definition: "Size of the volume of each node in GB.",
 						Behavior: "A flavor with a local disk defines the size, so omit this argument with such a flavor: " +

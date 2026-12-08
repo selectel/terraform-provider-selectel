@@ -67,7 +67,7 @@ type Documented interface {
 	Documentation() Facts
 }
 
-// String, Int64, Bool, Map, Set and List document the completed attribute. Call them
+// String, Int64, Bool, Map, Set, List, Object and ListNested document the completed attribute. Call them
 // after setting defaults, validators and plan modifiers.
 func (r Resource) String(a schema.StringAttribute, field Field) schema.StringAttribute {
 	a.MarkdownDescription = render(r.Name, field, rulesOf(a))
@@ -95,6 +95,18 @@ func (r Resource) Set(a schema.SetAttribute, field Field) schema.SetAttribute {
 }
 
 func (r Resource) List(a schema.ListAttribute, field Field) schema.ListAttribute {
+	a.MarkdownDescription = render(r.Name, field, rulesOf(a))
+	return a
+}
+
+// Object documents a single nested attribute; describe its nested attributes separately.
+func (r Resource) Object(a schema.SingleNestedAttribute, field Field) schema.SingleNestedAttribute {
+	a.MarkdownDescription = render(r.Name, field, rulesOf(a))
+	return a
+}
+
+// ListNested documents a list of nested objects; describe the nested attributes separately.
+func (r Resource) ListNested(a schema.ListNestedAttribute, field Field) schema.ListNestedAttribute {
 	a.MarkdownDescription = render(r.Name, field, rulesOf(a))
 	return a
 }

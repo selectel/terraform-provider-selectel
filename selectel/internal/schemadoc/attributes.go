@@ -89,6 +89,62 @@ func (d DataSource) scope(field Field) dsschema.StringAttribute {
 	}, field)
 }
 
+// Computed is a read-only value that can change on any update, so the plan
+// shows it as unknown.
+func (r Resource) Computed(definition string) schema.StringAttribute {
+	return r.String(schema.StringAttribute{Computed: true}, Field{Definition: definition})
+}
+
+// ComputedStable is a read-only value that stays until the object is replaced,
+// so the plan keeps it from the state.
+func (r Resource) ComputedStable(definition string) schema.StringAttribute {
+	return r.String(schema.StringAttribute{
+		Computed:      true,
+		PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+	}, Field{Definition: definition})
+}
+
+// Computed is a read-only value of the found object.
+func (d DataSource) Computed(definition string) dsschema.StringAttribute {
+	return d.String(dsschema.StringAttribute{Computed: true}, Field{Definition: definition})
+}
+
+func createdText(noun string) string {
+	return "Time when the " + noun + " was created in the RFC 3339 format."
+}
+
+func updatedText(noun string) string {
+	return "Time when the " + noun + " was last updated in the RFC 3339 format."
+}
+
+// Created is the creation time of the object. It stays until the object is replaced.
+func (r Resource) Created() schema.StringAttribute { return r.ComputedStable(createdText(r.Name)) }
+
+// Updated is the time of the last update of the object.
+func (r Resource) Updated() schema.StringAttribute { return r.Computed(updatedText(r.Name)) }
+
+// Created is the creation time of the found object.
+func (d DataSource) Created() dsschema.StringAttribute { return d.Computed(createdText(d.Name)) }
+
+// Updated is the time of the last update of the found object.
+func (d DataSource) Updated() dsschema.StringAttribute { return d.Computed(updatedText(d.Name)) }
+
+// Filter is an exact-match search argument that, when omitted, returns the
+// value of the selected object. what names the value in the sentence, for
+// example "name" or "status". The validators are used as is.
+func (d DataSource) Filter(what string, field Field, validators ...validator.String) dsschema.StringAttribute {
+	field.Behavior = strings.TrimSpace(field.Behavior + " " + d.IfOmitted(what))
+
+	return d.String(dsschema.StringAttribute{Optional: true, Computed: true, Validators: validators}, field)
+}
+
+// IfOmitted is the sentence of a search argument that returns the value of the
+// selected object when omitted. Filter adds it; use it on its own for other
+// attribute kinds.
+func (d DataSource) IfOmitted(what string) string {
+	return "If omitted, the data source returns the " + what + " of the selected " + d.Name + "."
+}
+
 // Timeouts are the operation timeouts used when the timeouts block omits them.
 // A zero duration leaves the operation out of the block.
 type Timeouts struct {
