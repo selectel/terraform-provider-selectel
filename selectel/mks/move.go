@@ -181,6 +181,9 @@ func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp
 		NetworkID:                     types.StringPointerValue(v1.NetworkID),
 		SubnetID:                      types.StringPointerValue(v1.SubnetID),
 		CloudSubnetCIDR:               types.StringNull(),
+		SubnetCIDR:                    types.StringNull(),
+		KubePodsCIDR:                  types.StringNull(),
+		KubeServiceCIDR:               types.StringNull(),
 		PrivateKubeAPI:                types.BoolPointerValue(v1.PrivateKubeAPI),
 		MaintenanceWindowStart:        types.StringPointerValue(v1.MaintenanceWindowStart),
 		MaintenanceWindowEnd:          types.StringPointerValue(v1.MaintenanceWindowEnd),
@@ -191,6 +194,7 @@ func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp
 		KubernetesOptions:             kubeOptions,
 		Status:                        types.StringPointerValue(v1.Status),
 		KubeAPIIP:                     types.StringPointerValue(v1.KubeAPIIP),
+		RouterID:                      types.StringNull(),
 		Timeouts:                      timeouts.Value{Object: types.ObjectNull(timeoutsAttrTypes)},
 	}
 	if resp.Diagnostics.HasError() {

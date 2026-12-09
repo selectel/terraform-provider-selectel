@@ -28,6 +28,9 @@ type clusterModel struct {
 	NetworkID                     types.String   `tfsdk:"network_id"`
 	SubnetID                      types.String   `tfsdk:"subnet_id"`
 	CloudSubnetCIDR               types.String   `tfsdk:"cloud_subnet_cidr"`
+	SubnetCIDR                    types.String   `tfsdk:"subnet_cidr"`
+	KubePodsCIDR                  types.String   `tfsdk:"kube_pods_cidr"`
+	KubeServiceCIDR               types.String   `tfsdk:"kube_service_cidr"`
 	PrivateKubeAPI                types.Bool     `tfsdk:"private_kube_api"`
 	MaintenanceWindowStart        types.String   `tfsdk:"maintenance_window_start"`
 	MaintenanceWindowEnd          types.String   `tfsdk:"maintenance_window_end"`
@@ -38,6 +41,7 @@ type clusterModel struct {
 	KubernetesOptions             types.Object   `tfsdk:"kubernetes_options"`
 	Status                        types.String   `tfsdk:"status"`
 	KubeAPIIP                     types.String   `tfsdk:"kube_api_ip"`
+	RouterID                      types.String   `tfsdk:"router_id"`
 	Timeouts                      timeouts.Value `tfsdk:"timeouts"`
 }
 
@@ -104,6 +108,13 @@ func expandClusterCreateOpts(ctx context.Context, plan clusterModel) (*mksclient
 		MaintenanceWindowStart:        plan.MaintenanceWindowStart.ValueString(),
 		EnableAutorepair:              knownBoolPointer(plan.EnableAutorepair),
 		EnablePatchVersionAutoUpgrade: knownBoolPointer(plan.EnablePatchVersionAutoUpgrade),
+		SubnetCidr:                    plan.SubnetCIDR.ValueStringPointer(),
+	}
+	if !plan.KubePodsCIDR.IsUnknown() {
+		opts.KubePodsCidr = plan.KubePodsCIDR.ValueStringPointer()
+	}
+	if !plan.KubeServiceCIDR.IsUnknown() {
+		opts.KubeServiceCidr = plan.KubeServiceCIDR.ValueStringPointer()
 	}
 	if !plan.ClusterType.IsNull() && !plan.ClusterType.IsUnknown() {
 		clusterType := mksclient.ClusterCreateStructClusterType(plan.ClusterType.ValueString())
@@ -245,6 +256,8 @@ func (m *clusterModel) fromAPI(ctx context.Context, c *mksclient.ClusterDetailed
 	m.NetworkID = types.StringValue(c.NetworkId)
 	m.SubnetID = types.StringValue(c.SubnetId)
 	m.CloudSubnetCIDR = types.StringPointerValue(c.CloudSubnetCidr)
+	m.KubePodsCIDR = types.StringPointerValue(c.KubePodsCidr)
+	m.KubeServiceCIDR = types.StringPointerValue(c.KubeServiceCidr)
 	m.PrivateKubeAPI = types.BoolValue(c.PrivateKubeApi)
 	m.MaintenanceWindowStart = types.StringValue(c.MaintenanceWindowStart)
 	m.MaintenanceWindowEnd = types.StringValue(c.MaintenanceWindowEnd)
@@ -253,6 +266,11 @@ func (m *clusterModel) fromAPI(ctx context.Context, c *mksclient.ClusterDetailed
 	m.CNIType = types.StringValue(string(c.CniType))
 	m.Status = types.StringValue(string(c.Status))
 	m.KubeAPIIP = types.StringValue(c.KubeApiIp)
+	m.RouterID = types.StringNull()
+	if c.RouterId != "" {
+		// The API omits the router of a pre-created network.
+		m.RouterID = types.StringValue(c.RouterId)
+	}
 
 	m.CNICiliumSettings = types.ObjectNull(ciliumAttrTypes)
 	if c.CniCiliumSettings != nil {

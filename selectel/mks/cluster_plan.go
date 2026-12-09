@@ -15,12 +15,13 @@ import (
 
 func (r *clusterResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var clusterType, cniType, workersType types.String
-	var cloudSubnetCIDR types.String
+	var cloudSubnetCIDR, subnetCIDR types.String
 	var autoUpgrade, autorepair types.Bool
 	var cilium types.Object
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("cluster_type"), &clusterType)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("workers_type"), &workersType)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("cloud_subnet_cidr"), &cloudSubnetCIDR)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("subnet_cidr"), &subnetCIDR)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("enable_patch_version_auto_upgrade"), &autoUpgrade)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("enable_autorepair"), &autorepair)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("cni_type"), &cniType)...)
@@ -49,6 +50,13 @@ func (r *clusterResource) ValidateConfig(ctx context.Context, req resource.Valid
 		resp.Diagnostics.AddAttributeError(path.Root("cloud_subnet_cidr"),
 			"Cloud subnet CIDR is not available for cloud clusters",
 			"Remove cloud_subnet_cidr or set workers_type to DEDICATED.")
+	}
+
+	// The API creates a node subnet only for cloud clusters.
+	if !subnetCIDR.IsNull() && !subnetCIDR.IsUnknown() && workersType.ValueString() == "DEDICATED" {
+		resp.Diagnostics.AddAttributeError(path.Root("subnet_cidr"),
+			"Subnet CIDR is not available for dedicated clusters",
+			"Remove subnet_cidr or set workers_type to CLOUD.")
 	}
 
 	// The API disables auto-repair when it creates a dedicated cluster.

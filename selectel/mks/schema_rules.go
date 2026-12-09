@@ -3,6 +3,7 @@ package mks
 import (
 	"context"
 	"fmt"
+	"net/netip"
 	"regexp"
 	"strings"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -151,4 +153,33 @@ func (v trimmedStringValue) StringSemanticEquals(_ context.Context, newValuable 
 
 func trimmedString(value string) trimmedStringValue {
 	return trimmedStringValue{StringValue: types.StringValue(value)}
+}
+
+// ipv4CIDR checks the form and the prefix length that the API accepts.
+type ipv4CIDR struct {
+	minBits, maxBits int
+}
+
+func ipv4CIDRBetween(minBits, maxBits int) validator.String {
+	return schemadoc.DescribeString(ipv4CIDR{minBits: minBits, maxBits: maxBits},
+		fmt.Sprintf("The value is an IPv4 CIDR with a prefix length from `/%d` to `/%d`.", minBits, maxBits))
+}
+
+func (v ipv4CIDR) Description(_ context.Context) string {
+	return fmt.Sprintf("must be an IPv4 network address with a prefix length from /%d to /%d", v.minBits, v.maxBits)
+}
+
+func (v ipv4CIDR) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v ipv4CIDR) ValidateString(ctx context.Context, req validator.StringRequest, resp *validator.StringResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	prefix, err := netip.ParsePrefix(req.ConfigValue.ValueString())
+	if err != nil || !prefix.Addr().Is4() || prefix != prefix.Masked() || prefix.Bits() < v.minBits || prefix.Bits() > v.maxBits {
+		resp.Diagnostics.AddAttributeError(req.Path, "Invalid CIDR",
+			fmt.Sprintf("%q %s.", req.ConfigValue.ValueString(), v.Description(ctx)))
+	}
 }

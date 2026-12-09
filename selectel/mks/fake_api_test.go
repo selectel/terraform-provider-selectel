@@ -265,7 +265,12 @@ func (f *fakeAPI) createCluster(w http.ResponseWriter, r *http.Request) {
 		EnablePatchVersionAutoUpgrade: valueOrT(opts.EnablePatchVersionAutoUpgrade, clusterType != mksclient.BASIC),
 		CniType:                       cniType,
 		KubeApiIp:                     "192.0.2.10",
+		KubePodsCidr:                  new(valueOrT(opts.KubePodsCidr, "10.10.0.0/16")),
+		KubeServiceCidr:               new(valueOrT(opts.KubeServiceCidr, "10.96.0.0/12")),
 		Status:                        "PENDING_CREATE",
+	}
+	if opts.NetworkId == "" {
+		c.RouterId = "fake-router"
 	}
 	f.setWindow(&c, cmp.Or(opts.MaintenanceWindowStart, "01:00:00"))
 	if opts.NetworkType == "L3VPN" {
