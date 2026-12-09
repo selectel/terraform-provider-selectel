@@ -113,12 +113,60 @@ func TestClusterStringValidators(t *testing.T) {
 		{name: "a pods address without a prefix is rejected", field: "kube_pods_cidr", value: "10.10.0.0", want: "IPv4 network address"},
 		{name: "a /24 service CIDR is accepted", field: "kube_service_cidr", value: "10.96.0.0/24"},
 		{name: "a /25 service CIDR is rejected", field: "kube_service_cidr", value: "10.96.0.0/25", want: "prefix length from /12 to /24"},
+		{name: "a /11 service CIDR is rejected", field: "kube_service_cidr", value: "10.96.0.0/11", want: "prefix length from /12 to /24"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var resp validator.StringResponse
 			for _, rule := range s.Schema.Attributes[tt.field].(schema.StringAttribute).Validators {
 				rule.ValidateString(context.Background(), validator.StringRequest{
 					Path: path.Root(tt.field), ConfigValue: types.StringValue(tt.value),
+				}, &resp)
+			}
+			if tt.want == "" {
+				assert.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+
+				return
+			}
+			assertErrorContains(t, resp.Diagnostics, tt.want)
+		})
+	}
+}
+
+func TestClusterSubnetCIDRRules(t *testing.T) {
+	r := &clusterResource{}
+	var s resource.SchemaResponse
+	r.Schema(context.Background(), resource.SchemaRequest{}, &s)
+	for _, tt := range []struct {
+		name   string
+		value  string
+		mutate func(m *clusterModel)
+		want   string
+	}{
+		{name: "a /16 node subnet is accepted", value: "10.222.0.0/16"},
+		{name: "a /24 node subnet is accepted", value: "10.30.0.0/24"},
+		{name: "a /15 node subnet is rejected", value: "10.222.0.0/15", want: "prefix length from /16 to /24"},
+		{name: "a /25 node subnet is rejected", value: "10.30.0.0/25", want: "prefix length from /16 to /24"},
+		{name: "a node subnet with network_id is rejected", value: "10.30.0.0/24", mutate: func(m *clusterModel) {
+			m.NetworkID = types.StringValue(testClusterID)
+		}, want: "network_id"},
+		{name: "a node subnet with subnet_id is rejected", value: "10.30.0.0/24", mutate: func(m *clusterModel) {
+			m.SubnetID = types.StringValue(testClusterID)
+		}, want: "subnet_id"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			model := clusterPlan()
+			model.NetworkID, model.SubnetID = types.StringNull(), types.StringNull()
+			model.SubnetCIDR = types.StringValue(tt.value)
+			if tt.mutate != nil {
+				tt.mutate(&model)
+			}
+			config := tfsdk.Config(clusterStateOf(t, r, model))
+
+			var resp validator.StringResponse
+			for _, rule := range s.Schema.Attributes["subnet_cidr"].(schema.StringAttribute).Validators {
+				rule.ValidateString(context.Background(), validator.StringRequest{
+					Path: path.Root("subnet_cidr"), PathExpression: path.MatchRoot("subnet_cidr"),
+					ConfigValue: model.SubnetCIDR, Config: config,
 				}, &resp)
 			}
 			if tt.want == "" {
