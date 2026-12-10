@@ -15,6 +15,7 @@ FEATURES:
   * `selectel_compute_servergroup_v2`
   * `selectel_compute_keypair_v2`
   * `selectel_compute_availability_zones_v2`
+* Add the `selectel_dedicated_price_plan_v1` data source ([#459](https://github.com/selectel/terraform-provider-selectel/pull/459))
 
 IMPROVEMENTS:
 
