@@ -61,7 +61,7 @@ func (d *flavorDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 		}, schemadoc.Field{Definition: definition})
 	}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a flavor in Cloud Servers. This data source finds a flavor by `flavor_id` or matches a single flavor across public flavors and the account's private flavors using the specified filter arguments. " +
+		MarkdownDescription: "Provides information about a flavor in Cloud Servers. This data source finds a flavor by `flavor_id` or matches a single flavor across public flavors and the account's private flavors using the specified filter arguments. " +
 			"For more information about flavors, see the [official Selectel documentation](" + flavorDocsURL + ").",
 		Attributes: map[string]schema.Attribute{
 			"id":         docs.ID(),
@@ -229,7 +229,7 @@ func (d *serverGroupDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 	docs := schemadoc.DataSource{Name: "placement group", Location: serverLocation}
 	selectors := schemadoc.ExactlyOneOf("servergroup_id", "name")
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a placement group in Cloud Servers. This data source finds a placement group in the project by `servergroup_id` or `name`. " +
+		MarkdownDescription: "Provides information about a placement group in Cloud Servers. This data source finds a placement group in the project by `servergroup_id` or `name`. " +
 			"For more information about placement groups, see the [official Selectel documentation](" + placementGroupsDocs + ").",
 		Attributes: map[string]schema.Attribute{
 			"id":         docs.ID(),

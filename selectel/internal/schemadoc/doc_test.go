@@ -44,7 +44,7 @@ func TestStringContract(t *testing.T) {
 		Concept:    schemadoc.Link{Title: "names", URL: "https://example.com/names"},
 	})
 	assert.Equal(t, "Name of the network volume. "+
-		"The minimum length is `1` character. The maximum length is `4` characters. "+
+		"The minimum length is one character. The maximum length is 4 characters. "+
 		"Surrounding whitespace is rejected. The default value is `ab`. "+
 		"Learn more about [names](https://example.com/names). Changing this creates a new network volume.",
 		attribute.MarkdownDescription)
@@ -327,7 +327,7 @@ func TestFilter(t *testing.T) {
 	}, schemadoc.LengthAtLeast(1))
 	assert.True(t, attribute.Optional && attribute.Computed)
 	assert.Len(t, attribute.Validators, 1)
-	assert.Equal(t, "Exact status to search for. The minimum length is `1` character. Use a lowercase value. "+
+	assert.Equal(t, "Exact status to search for. The minimum length is one character. Use a lowercase value. "+
 		"If omitted, the data source returns the status of the selected network volume. Source.",
 		attribute.MarkdownDescription)
 	assert.Empty(t, schemadoc.Lint(dsschema.Schema{Attributes: map[string]dsschema.Attribute{"status": attribute}}))
@@ -368,7 +368,7 @@ func TestLint(t *testing.T) {
 	assert.Equal(t, []string{
 		"nested.inner: stringvalidator.lengthAtMostValidator has no documentation facts; use a schemadoc rule or DescribeString",
 		"plain: description lacks \"The only available value is `a`.\"",
-		"stale: description lacks \"The maximum length is `128` characters.\"",
+		"stale: description lacks \"The maximum length is 128 characters.\"",
 		"undocumented: stringvalidator.lengthAtMostValidator has no documentation facts; use a schemadoc rule or DescribeString",
 		"withoutException: description lacks \"Setting the URL does not replace the network volume.\"",
 	}, schemadoc.Lint(schema.Schema{Attributes: map[string]schema.Attribute{
@@ -445,4 +445,20 @@ func TestIPAddressAcceptsTheStoredForm(t *testing.T) {
 	}
 	assert.True(t, check(schemadoc.IPv4Address(), "10.0.0.5"))
 	assert.False(t, check(schemadoc.IPv4Address(), "2001:db8::5"))
+}
+
+func TestProjectIDOf(t *testing.T) {
+	docs := schemadoc.Resource{Name: "image access"}
+	common := docs.ProjectID()
+	owner := docs.ProjectIDOf("project that owns the image")
+
+	assert.True(t, strings.HasPrefix(common.MarkdownDescription, "Unique identifier of the associated project, for example, "))
+	assert.True(t, strings.HasPrefix(owner.MarkdownDescription, "Unique identifier of the project that owns the image, for example, "))
+	assert.Equal(t,
+		strings.TrimPrefix(common.MarkdownDescription, "Unique identifier of the associated project"),
+		strings.TrimPrefix(owner.MarkdownDescription, "Unique identifier of the project that owns the image"),
+		"only the role of the project differs")
+	assert.Equal(t, common.Required, owner.Required)
+	assert.Equal(t, common.Validators, owner.Validators)
+	assert.Len(t, owner.PlanModifiers, len(common.PlanModifiers))
 }

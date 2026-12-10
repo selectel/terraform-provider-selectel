@@ -1,7 +1,7 @@
 ---
 page_title: "Selectel: selectel_compute_keypair_v2"
 description: |-
-  Creates and manages a public SSH key in Cloud Servers using the v2 public API. The key belongs to the service user configured in the provider and is available only in the specified pool. Supported key types are ed25519, rsa, ecdsa, and dsa. Changing any argument creates a new SSH key. For more information about SSH keys, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/manage/create-and-place-ssh-key/.
+  Creates and manages a public SSH key in Cloud Servers using the v2 public API.
 ---
 
 # selectel_compute_keypair_v2
@@ -26,8 +26,8 @@ resource "selectel_compute_keypair_v2" "keypair_1" {
 
 ### Required
 
-- `name` (String) Name of the SSH key. The name has from `1` to `255` characters: Latin letters, digits, spaces, and `@`, `.`, `_`, `-`. It cannot start or end with a space. The name must be unique among the service user's SSH keys in the pool. This name is also used as the resource ID for import. Changing this creates a new SSH key.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new SSH key.
+- `name` (String) Name of the SSH key. The name has from 1 to 255 characters: Latin letters, digits, spaces, and `@`, `.`, `_`, `-`. It cannot start or end with a space. The name must be unique among the service user's SSH keys in the pool. This name is also used as the resource ID for import. Changing this creates a new SSH key.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new SSH key.
 - `public_key` (String) Public SSH key in OpenSSH format, for example, `ssh-ed25519 AAAA... user@host`. The value cannot be empty or start or end with whitespace. The provider does not generate SSH key pairs or store private keys. Changing this creates a new SSH key.
 - `region` (String) Pool where the SSH key is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers). Changing this creates a new SSH key.
 

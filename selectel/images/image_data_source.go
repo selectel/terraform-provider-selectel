@@ -60,7 +60,7 @@ func (d *imageDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 	}
 	maps.Copy(attributes, filterAttributes(docs, true))
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides an image in Cloud Servers. The data source searches active images visible to the project and returns exactly one. A search that returns no images fails. A search that returns several images fails unless `most_recent` is `true`. For more information about images, see the [official Selectel documentation](" + aboutImages + ").",
+		MarkdownDescription: "Provides information about an image in Cloud Servers. The data source searches active images visible to the project and returns exactly one. A search that returns no images fails. A search that returns several images fails unless `most_recent` is `true`. For more information about images, see the [official Selectel documentation](" + aboutImages + ").",
 		Attributes:          attributes,
 	}
 }

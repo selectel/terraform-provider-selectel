@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/netip"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -103,14 +104,14 @@ type listRule struct {
 // LengthAtMost counts characters, not UTF-8 bytes.
 func LengthAtMost(length int) validator.String {
 	return stringRule{stringvalidator.UTF8LengthAtMost(length), Facts{
-		Constraint: fmt.Sprintf("The maximum length is `%d` %s.", length, characters(length)),
+		Constraint: "The maximum length is " + characterCount(length) + ".",
 	}}
 }
 
 // LengthAtLeast counts characters, not UTF-8 bytes.
 func LengthAtLeast(length int) validator.String {
 	return stringRule{stringvalidator.UTF8LengthAtLeast(length), Facts{
-		Constraint: fmt.Sprintf("The minimum length is `%d` %s.", length, characters(length)),
+		Constraint: "The minimum length is " + characterCount(length) + ".",
 	}}
 }
 
@@ -350,10 +351,12 @@ func OneOf(values ...string) validator.String {
 	return DescribeString(stringvalidator.OneOf(values...), text)
 }
 
-func characters(n int) string {
+// characterCount writes a length as plain text, not inline code: a length is
+// a limit, not a value of the argument. One is spelled out.
+func characterCount(n int) string {
 	if n == 1 {
-		return "character"
+		return "one character"
 	}
 
-	return "characters"
+	return strconv.Itoa(n) + " characters"
 }

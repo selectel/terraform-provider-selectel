@@ -1,9 +1,7 @@
 ---
 page_title: "Selectel: selectel_vpc_router_route_v2"
 description: |-
-  Creates and manages a single static route of a cloud router using the v2 public API. For more information about static routes, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/cloud-networks/static-routes/.
-  Do not manage the same router with both resources: selectel_vpc_router_route_v2 and selectel_vpc_router_routes_v2.
-  If you are upgrading from a version earlier than 9.1.0, follow the upgrade guide https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1 to migrate your resources from the OpenStack provider.
+  Creates and manages a single static route of a cloud router using the v2 public API.
 ---
 
 # selectel_vpc_router_route_v2
@@ -34,7 +32,7 @@ resource "selectel_vpc_router_route_v2" "route_1" {
 
 - `destination_cidr` (String) Destination CIDR of the route, for example, `10.0.0.0/8`. Changing this creates a new route.
 - `next_hop` (String) Next hop IP address for the route, for example, `192.168.199.10`. Must be an address in a subnet connected to one of the router's internal interfaces. Cannot be an address from the router's external gateway subnet. Changing this creates a new route.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new route.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new route.
 - `region` (String) Pool where the route is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new route.
 - `router_id` (String) Unique identifier of the router the route belongs to. Retrieved from the [selectel_vpc_router_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_router_v2) resource. Changing this creates a new route.
 
@@ -68,7 +66,7 @@ import {
 
 - `destination_cidr` (String) Destination CIDR of the route, for example, `10.0.0.0/8`. To get the destination CIDR, use [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack router show <router_id>` and find the destination of the route in the `routes` field.
 - `next_hop` (String) IP address of the next hop gateway, for example, `192.168.199.10`. To get the next hop, use [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack router show <router_id>` and find the next hop of the route in the `routes` field.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the route is located, for example, `ru-6`. To get the pool, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Cloud routers** tab. The pool is in the card of the router, under the router name. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 - `router_id` (String) Unique identifier of the router the route belongs to, for example, `b311ce58-2658-46b5-b733-7a0f418703f2`. To get the router ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Cloud routers** tab ⟶ copy the ID in the card of the required router.
 
