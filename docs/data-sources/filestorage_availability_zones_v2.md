@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_filestorage_availability_zones_v2"
 description: |-
-  Provides a list of file storage availability zones of a pool in File Storage. For more information about file storage availability, see the official Selectel documentation https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage.
+  Provides a list of the file storage availability zones in a pool in File Storage.
 ---
 
 # selectel_filestorage_availability_zones_v2
 
-Provides a list of file storage availability zones of a pool in File Storage. For more information about file storage availability, see the [official Selectel documentation](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage).
+Provides a list of the file storage availability zones in a pool in File Storage. For more information about file storage availability, see the [official Selectel documentation](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage).
 
 ## Example Usage
 
@@ -22,8 +22,8 @@ data "selectel_filestorage_availability_zones_v2" "availability_zones_1" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
-- `region` (String) Pool where the file storage availability zone list is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `region` (String) Pool in which the file storage availability zones are located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage).
 
 ### Read-Only
 

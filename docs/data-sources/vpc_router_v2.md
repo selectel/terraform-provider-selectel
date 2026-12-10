@@ -1,13 +1,12 @@
 ---
 page_title: "Selectel: selectel_vpc_router_v2"
 description: |-
-  Provides a cloud router. For more information about cloud routers, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/cloud-networks/cloud-routers/.
-  If you are upgrading from a version earlier than 9.1.0, follow the upgrade guide https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1 to migrate your resources from the OpenStack provider.
+  Provides information about a cloud router in Cloud Servers.
 ---
 
 # selectel_vpc_router_v2
 
-Provides a cloud router. For more information about cloud routers, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/cloud-routers/).
+Provides information about a cloud router in Cloud Servers. For more information about cloud routers, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/cloud-routers/).
 
 If you are upgrading from a version earlier than 9.1.0, follow the [upgrade guide](https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1) to migrate your resources from the OpenStack provider.
 
@@ -26,7 +25,7 @@ data "selectel_vpc_router_v2" "router_1" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the router is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 
 ### Optional

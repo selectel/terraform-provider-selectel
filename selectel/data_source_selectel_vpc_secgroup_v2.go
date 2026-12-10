@@ -18,7 +18,7 @@ var vpcSecGroupDataSourceDocs = dataSourceDocs{Name: "security group"}
 func dataSourceVPCSecGroupV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCSecGroupV2Read,
-		Description: "Provides a security group. " +
+		Description: "Provides information about a security group in Cloud Servers. " +
 			securityGroupsMoreInfo + "\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{

@@ -20,7 +20,7 @@ var vpcRouterDataSourceDocs = dataSourceDocs{Name: "router"}
 func dataSourceVPCRouterV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCRouterV2Read,
-		Description: "Provides a cloud router. " +
+		Description: "Provides information about a cloud router in Cloud Servers. " +
 			cloudRoutersMoreInfo + "\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{

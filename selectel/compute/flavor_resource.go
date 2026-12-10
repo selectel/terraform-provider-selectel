@@ -33,7 +33,7 @@ func flavorIDValidator() validator.String {
 		stringvalidator.RegexMatches(flavorIDPattern,
 			"must have from 1 to 255 Latin letters, digits, spaces and the characters . _ -, and cannot start or end with a space"),
 		notOnlyDigits{},
-	), "The ID has from `1` to `255` characters: Latin letters, digits, spaces, and `.`, `_`, `-`. It cannot start or end with a space or consist only of digits.")
+	), "The ID has from 1 to 255 characters: Latin letters, digits, spaces, and `.`, `_`, `-`. It cannot start or end with a space or consist only of digits.")
 }
 
 // notOnlyDigits rejects the numeric IDs that the cloud keeps for its own flavors.

@@ -50,7 +50,7 @@ func (r *accessResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			"To revoke access, destroy the resource before you change the image visibility. To manage hidden access after the image is shared again, import it: creating it fails because the access already exists.",
 		Attributes: map[string]schema.Attribute{
 			"id":         accessDocs.ComputedStable(accessID),
-			"project_id": accessDocs.ProjectID(),
+			"project_id": accessDocs.ProjectIDOf("project that owns the image"),
 			"region":     accessDocs.Region(),
 			"image_id": accessDocs.String(schema.StringAttribute{
 				Required:      true,

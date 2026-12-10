@@ -1,8 +1,7 @@
 ---
 page_title: "Selectel: selectel_vpc_secgroup_rule_v2"
 description: |-
-  Creates and manages a rule of a security group using the v2 public API. For more information about security groups, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/security-groups/.
-  If you are upgrading from a version earlier than 9.1.0, follow the upgrade guide https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1 to migrate your resources from the OpenStack provider.
+  Creates and manages a rule of a security group using the v2 public API.
 ---
 
 # selectel_vpc_secgroup_rule_v2
@@ -49,7 +48,7 @@ resource "selectel_vpc_secgroup_rule_v2" "rule_2" {
 
 - `direction` (String) Direction of the traffic. Available values are `ingress` or `egress`. Changing this creates a new security group rule.
 - `ethertype` (String) Internet protocol version of the rule. Available values are `IPv4` or `IPv6`. Changing this creates a new security group rule.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new security group rule.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new security group rule.
 - `region` (String) Pool where the security group rule is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new security group rule.
 - `security_group_id` (String) Unique identifier of the security group the rule belongs to. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource. Changing this creates a new security group rule.
 
@@ -89,7 +88,7 @@ import {
 #### Required
 
 - `id` (String) Unique identifier of the security group rule, for example, `b311ce58-2658-46b5-b733-7a0f418703f2`. To get the security group rule ID, use [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack security group rule list` and copy the `ID` field.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the security group rule is located, for example, `ru-6`. To get the pool, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Security groups**. The pool is in the card of the security group, before the ID. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 
 ### In Terraform 1.5.0 and later

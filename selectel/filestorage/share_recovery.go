@@ -14,6 +14,18 @@ import (
 
 const pendingPrefix = "pending:"
 
+// uncertainCreation describes the ID of an object whose creation got no
+// definite answer from the API: it stays pending:<token> until the object
+// is found by the token.
+func uncertainCreation(noun string) string {
+	return "If the API gives no definite answer to the create request, the resource looks for the " + noun + " by the `selectel_tf_create_token` metadata key. " +
+		"If the " + noun + " is not found, the apply operation fails, and the ID remains `pending:<token>` in the state. " +
+		"Refresh and destroy fail until the " + noun + " appears. " +
+		"When it appears, the next refresh replaces the temporary ID with its UUID, and the next apply replaces the " + noun + ". " +
+		"To keep it, run `terraform untaint` for the resource. " +
+		"If it does not appear, run `terraform state rm` for the resource, and the next apply creates it again."
+}
+
 // createRejected reports whether the API refused the create request, so no
 // share exists. Only a 4xx with a structured API fault is a refusal: a
 // proxy page, a rate limit, a server error or a lost answer may hide a share

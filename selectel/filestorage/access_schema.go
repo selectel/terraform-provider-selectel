@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -71,7 +72,7 @@ func (r *shareAccessResource) Configure(
 func (r *shareAccessResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	replace := []planmodifier.String{schemadoc.RequiresReplace()}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Creates and manages an access rule of a file storage for an IP address or a subnet in File Storage using the v2 public API. Any change replaces the rule. " +
+		MarkdownDescription: "Creates and manages an access rule to a file storage for an IP address or a subnet in File Storage using the v2 public API. Any change replaces the rule. " +
 			"For an NFS file storage, the service applies the new list of rules within 15 minutes after a rule is added or deleted. " +
 			"For more information about access rules, see the [official Selectel documentation](" + accessRulesDocs + ").",
 		Attributes: map[string]schema.Attribute{
@@ -80,7 +81,7 @@ func (r *shareAccessResource) Schema(ctx context.Context, _ resource.SchemaReque
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
 				Definition: "Unique identifier of the access rule.",
-				Behavior:   "Import uses it together with the file storage ID.",
+				Behavior:   "Import uses it together with the file storage ID. " + uncertainCreation("access rule"),
 				Source:     schemadoc.FromOpenStackCLI("access rule ID", "openstack share access list <share_id>", "ID"),
 			}),
 			"project_id": accessDocs.ProjectID(),
@@ -90,7 +91,6 @@ func (r *shareAccessResource) Schema(ctx context.Context, _ resource.SchemaReque
 				PlanModifiers: replace,
 			}, schemadoc.Field{
 				Definition: "Pool of the file storage, for example, `ru-6`.",
-				Behavior:   "It must match the pool of the file storage.",
 			}),
 			"share_id": accessDocs.String(schema.StringAttribute{
 				Required:      true,
@@ -110,11 +110,14 @@ func (r *shareAccessResource) Schema(ctx context.Context, _ resource.SchemaReque
 					"Addresses of other private subnets are allowed when they are routed to the subnet of the file storage, for example, through a global router.",
 			}),
 			"access_level": accessDocs.String(schema.StringAttribute{
-				Required:      true,
-				Validators:    []validator.String{schemadoc.OneOf(levelRW, levelRO)},
+				Required: true,
+				Validators: []validator.String{schemadoc.DescribeString(
+					stringvalidator.OneOf(levelRW, levelRO),
+					"Available values are `rw` for read and write, and `ro` for read only.",
+				)},
 				PlanModifiers: replace,
 			}, schemadoc.Field{
-				Definition: "Access level: `rw` for read and write, `ro` for read only.",
+				Definition: "Access level to the file storage.",
 				Behavior:   "A CIFS file storage supports only `rw`.",
 			}),
 			"state": schema.StringAttribute{

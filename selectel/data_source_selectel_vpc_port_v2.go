@@ -21,7 +21,7 @@ var vpcPortDataSourceDocs = dataSourceDocs{Name: "port"}
 func dataSourceVPCPortV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCPortV2Read,
-		Description: "Provides a port. " +
+		Description: "Provides information about a port in Cloud Servers. " +
 			portsMoreInfo + "\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{

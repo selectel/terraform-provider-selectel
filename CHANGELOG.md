@@ -1,3 +1,9 @@
+## 9.12.2 (December 28, 2026)
+
+IMPROVEMENTS:
+
+* Improve documentation for the Cloud Servers, image, File Storage, Managed Kubernetes `_v2`, and VPC resources and data sources: shorter page summaries, clearer argument descriptions, and import notes moved to the arguments they apply to.
+
 ## 9.12.1 (December 25, 2026)
 
 BUG FIXES:

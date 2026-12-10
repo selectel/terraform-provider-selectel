@@ -1,7 +1,7 @@
 ---
 page_title: "Selectel: selectel_compute_volume_attach_v2"
 description: |-
-  Creates and manages a network volume attachment to a cloud server in Cloud Servers using the v2 public API. A cloud server supports up to 255 network volumes on the virtio-scsi bus, up to 26 on virtio-blk, and up to 4 on IDE. Changing any argument creates a new volume attachment. For more information about network volumes, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/.
+  Creates and manages a network volume attachment to a cloud server in Cloud Servers using the v2 public API.
 ---
 
 # selectel_compute_volume_attach_v2
@@ -27,7 +27,7 @@ resource "selectel_compute_volume_attach_v2" "volume_attach_1" {
 ### Required
 
 - `instance_id` (String) Unique identifier of the cloud server. The format is a lowercase UUID. You can retrieve the cloud server ID from the [selectel_compute_instance_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_instance_v2) resource. Changing this creates a new volume attachment.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new volume attachment.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new volume attachment.
 - `region` (String) Pool where the volume attachment is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers). Changing this creates a new volume attachment.
 - `volume_id` (String) Unique identifier of the network volume. The format is a lowercase UUID. A network volume can be attached to only one cloud server at a time. You can retrieve the network volume ID from the [selectel_compute_volume_v3](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_volume_v3) resource. Changing this creates a new volume attachment.
 

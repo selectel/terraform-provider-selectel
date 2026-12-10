@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_filestorage_share_v2"
 description: |-
-  Creates and manages a file storage in File Storage using the v2 public API. The file storage is placed in a private network and is created without access rules, so no client can mount it until you add selectel_filestorage_share_access_v2. The size can only increase. For more information about file storage, see the official Selectel documentation https://docs.selectel.ru/en/file-storage/about/about-file-storage/.
+  Creates and manages a file storage in File Storage using the v2 public API.
 ---
 
 # selectel_filestorage_share_v2
 
-Creates and manages a file storage in File Storage using the v2 public API. The file storage is placed in a private network and is created without access rules, so no client can mount it until you add `selectel_filestorage_share_access_v2`. The size can only increase. For more information about file storage, see the [official Selectel documentation](https://docs.selectel.ru/en/file-storage/about/about-file-storage/).
+Creates and manages a file storage in File Storage using the v2 public API. The file storage is placed in a private network and is created without access rules, so no client can mount it until you add `selectel_filestorage_share_access_v2`. The size of the file storage can only be increased. For more information about file storage, see the [official Selectel documentation](https://docs.selectel.ru/en/file-storage/about/about-file-storage/).
 
 ## Example Usage
 
@@ -29,7 +29,7 @@ output "share_1_mount_path" {
 }
 ```
 
-### Create a file storage in a pool segment from the list of availability zones
+### Create an NFS file storage in a pool segment from the list of availability zones
 
 ```terraform
 data "selectel_filestorage_availability_zones_v2" "availability_zones_1" {
@@ -75,19 +75,25 @@ resource "selectel_filestorage_share_v2" "share_1" {
 ### Required
 
 - `network_id` (String) Unique identifier of the private network of the file storage. The format is a lowercase UUID. You can retrieve the network ID from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) resource. Changing this creates a new file storage.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new file storage.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new file storage.
 - `region` (String) Pool where the file storage is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage). Changing this creates a new file storage.
 - `share_proto` (String) File storage protocol. Available values are `NFS` and `CIFS`. Changing this creates a new file storage.
 - `share_type` (String) Name of the file storage type. The value cannot be empty or start or end with whitespace. The name format is `<type>.<pool_segment>`, where `<type>` is `basic` for HDD Basic, `universal` for SSD Universal, or `fast` for SSD Fast, for example, `basic.ru-6a` for HDD Basic in the `ru-6a` pool segment. The type also sets the pool segment of the file storage. Not every type is available in every pool segment: see [File Storage availability](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage). A UUID is rejected: use the type name. You can retrieve the pool segments with the [selectel_filestorage_availability_zones_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/filestorage_availability_zones_v2) data source. Learn more about [File storage types](https://docs.selectel.ru/en/file-storage/about/about-file-storage/#file-storage-types). Changing this creates a new file storage.
-- `size` (Number) Size of the file storage in GB. The minimum value is `50`. Only increases are supported. Unmount the file storage from all clients before increasing the size and mount it again after.
+- `size` (Number) Size of the file storage in GB. The minimum value is `50`. The size can only be increased. Unmount the file storage from all clients before increasing its size, then mount it again.
 - `subnet_id` (String) Unique identifier of the private subnet of the file storage. The format is a lowercase UUID. A subnet of a cloud network gives access to cloud servers and Managed Kubernetes clusters in the same pool. To connect dedicated servers or servers in other pools, use a subnet connected to a global router: see [Connect a File Storage](https://docs.selectel.ru/en/file-storage/add/). You can retrieve the subnet ID from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource. Changing this creates a new file storage.
 
 ### Optional
 
-- `description` (String) Description of the file storage. The maximum length is `255` characters. When omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.
+- `description` (String) Description of the file storage. The maximum length is 255 characters. When omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.
 - `ip` (String) IP address of the file storage in the subnet. The format is an IPv4 address, for example, `192.168.199.10`. When omitted, the first free address of the subnet is used. Changing this creates a new file storage.
-- `metadata` (Map of String) Key-value pairs of the file storage. The resource manages only the keys set here; other keys are available in `all_metadata`. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set: `delete_empty_share_network`, `neutron_subnet_id`, `volume_type`, `access_list_allow_all`, `ip`, and `selectel_tf_create_token`.
-- `name` (String) Name of the file storage. The maximum length is `255` characters. When omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.
+- `metadata` (Map of String) Key-value pairs of the file storage. The resource manages only the keys set here; other keys are available in `all_metadata`. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set:
+  - `delete_empty_share_network`
+  - `neutron_subnet_id`
+  - `volume_type`
+  - `access_list_allow_all`
+  - `ip`
+  - `selectel_tf_create_token`
+- `name` (String) Name of the file storage. The maximum length is 255 characters. When omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.
 - `timeouts` (Block, Optional) Timeouts for file storage operations. (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only
@@ -95,7 +101,7 @@ resource "selectel_filestorage_share_v2" "share_1" {
 - `all_metadata` (Map of String) All metadata of the file storage, including the keys added by the service.
 - `availability_zone` (String) Pool segment of the file storage.
 - `export_locations` (Attributes List) Paths to mount the file storage. (see [below for nested schema](#nestedatt--export_locations))
-- `id` (String) Unique identifier of the file storage.
+- `id` (String) Unique identifier of the file storage. If the API gives no definite answer to the create request, the resource looks for the file storage by the `selectel_tf_create_token` metadata key. If the file storage is not found, the apply operation fails, and the ID remains `pending:<token>` in the state. Refresh and destroy fail until the file storage appears. When it appears, the next refresh replaces the temporary ID with its UUID, and the next apply replaces the file storage. To keep it, run `terraform untaint` for the resource. If it does not appear, run `terraform state rm` for the resource, and the next apply creates it again.
 - `status` (String) Status of the file storage.
 
 <a id="nestedblock--timeouts"></a>
@@ -154,7 +160,3 @@ terraform import selectel_filestorage_share_v2.share_1 <share_uuid>
 ```
 
 `<domain_name>`, `<username>`, and `<password>` are the arguments of the [provider configuration](https://registry.terraform.io/providers/selectel/selectel/latest/docs).
-
-## Uncertain creation
-
-If the API gives no definite answer to the create request, the resource looks for the file storage by the `selectel_tf_create_token` metadata key. When none appears, the apply fails, and the resource stays in state as `pending:<token>`. Refresh and destroy fail until the file storage appears. When it appears, the next refresh replaces the temporary ID with its UUID, and the next apply replaces the file storage; to keep it, run `terraform untaint` for the resource. If it does not appear, run `terraform state rm` for the resource, and the next apply creates it again.

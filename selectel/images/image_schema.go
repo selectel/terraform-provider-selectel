@@ -72,7 +72,7 @@ func sourceAttribute(other string, a schema.StringAttribute, field schemadoc.Fie
 			resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 			resp.RequiresReplace = !resp.Diagnostics.HasError() && sourceReplaced(prior, plan)
 		},
-		"Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image.",
+		"Setting `local_file_path` or `image_source_url` when neither was set before, for example, after import, does not replace the image. Removing both arguments does not replace the image either.",
 	))
 	field.Behavior += " When Terraform creates or replaces the image, one of `local_file_path` and `image_source_url` is required. Import does not restore this argument."
 
@@ -160,7 +160,7 @@ func (r *imageResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				Computed: true,
 				Default:  schemadoc.StaticBool(false),
 			}, schemadoc.Field{
-				Definition: "Specifies if the image is hidden from the default image list.",
+				Definition: "Specifies if the image is hidden from the available images list.",
 			}),
 			"visibility": imageDocs.String(schema.StringAttribute{
 				Optional:   true,

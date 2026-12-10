@@ -1,7 +1,7 @@
 ---
 page_title: "Selectel: selectel_mks_feature_gates_v2"
 description: |-
-  Provides a list of available feature gates in Managed Kubernetes. For more information about feature gates in Managed Kubernetes, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/feature-gates/.
+  Provides a list of available feature gates in Managed Kubernetes.
 ---
 
 # selectel_mks_feature_gates_v2
@@ -28,7 +28,7 @@ data "selectel_mks_feature_gates_v2" "feature_gates_1" {
 ### Optional
 
 - `kube_version` (String) Kubernetes version for which you get available feature gates. The format is `x.y` or `x.y.z`, optionally prefixed with `v`. If omitted, the feature gates of all versions are returned. You can retrieve the available versions with the [selectel_mks_kube_versions_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/mks_kube_versions_v2) data source.
-- `project_id` (String) Unique identifier of the associated project. The minimum length is `1` character. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project. The minimum length is one character. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 
 ### Read-Only
 

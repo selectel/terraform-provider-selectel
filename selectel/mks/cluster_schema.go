@@ -24,7 +24,7 @@ var projectIDField = schemadoc.Field{
 	Behavior:   "If omitted, the `project_id` of the provider configuration is used.",
 	Source:     schemadoc.FromResource("selectel_vpc_project_v2", "project ID"),
 	Concept: schemadoc.Link{
-		Title: "Projects",
+		Title: "projects",
 		URL:   "https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/",
 	},
 }

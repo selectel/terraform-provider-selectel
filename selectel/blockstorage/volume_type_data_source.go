@@ -49,7 +49,7 @@ func (d *volumeTypeDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 	docs := schemadoc.DataSource{Name: "volume type", Location: volumeLocation}
 	selectors := schemadoc.ExactlyOneOf("volume_type_id", "name")
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a network volume type in Cloud Servers. The data source finds exactly one type by UUID, `default`, or exact name. For more information about volume types, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/#network-volume-types).",
+		MarkdownDescription: "Provides information about a network volume type in Cloud Servers. The data source finds exactly one type by UUID, `default`, or exact name. For more information about volume types, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/#network-volume-types).",
 		Attributes: map[string]schema.Attribute{
 			"id":         docs.ID(),
 			"project_id": docs.ProjectID(),
