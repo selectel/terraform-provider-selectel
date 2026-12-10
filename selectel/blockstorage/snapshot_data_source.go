@@ -41,7 +41,7 @@ type snapshotDataModel struct {
 func (d *snapshotDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	docs := schemadoc.DataSource{Name: "snapshot", Location: volumeLocation}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a network volume snapshot in Cloud Servers. The data source filters snapshots by name, status, or source volume. Multiple matches cause an error unless `most_recent` is `true`. For more information about snapshots, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/snapshots/).",
+		MarkdownDescription: "Provides information about a network volume snapshot in Cloud Servers. The data source filters snapshots by name, status, or source volume. Multiple matches cause an error unless `most_recent` is `true`. For more information about snapshots, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/snapshots/).",
 		Attributes: map[string]schema.Attribute{
 			"id":         docs.ID(),
 			"project_id": docs.ProjectID(),

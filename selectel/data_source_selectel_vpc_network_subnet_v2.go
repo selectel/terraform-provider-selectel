@@ -20,7 +20,7 @@ var vpcNetworkSubnetDataSourceDocs = dataSourceDocs{Name: "subnet"}
 func dataSourceVPCNetworkSubnetV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCNetworkSubnetV2Read,
-		Description: "Provides a subnet of a private network. " +
+		Description: "Provides information about a subnet of a private network in Cloud Servers. " +
 			"For more information about private network subnets, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/private-networks-and-subnets/).\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{

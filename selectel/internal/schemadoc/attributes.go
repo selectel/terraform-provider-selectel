@@ -17,12 +17,16 @@ import (
 // with the same noun get identical descriptions.
 
 var projectIDField = Field{
-	Definition: "Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`.",
+	Definition: projectIDDefinition("associated project"),
 	Source:     FromResource("selectel_vpc_project_v2", "project ID"),
 	Concept: Link{
-		Title: "Projects",
+		Title: "projects",
 		URL:   "https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/",
 	},
+}
+
+func projectIDDefinition(project string) string {
+	return "Unique identifier of the " + project + ", for example, `a07abc12310546f1b9291ab3013a7d75`."
 }
 
 func idField(noun string) Field {
@@ -56,7 +60,17 @@ func (r Resource) ID() schema.StringAttribute {
 }
 
 // ProjectID is the project of the object. Changing it replaces the object.
-func (r Resource) ProjectID() schema.StringAttribute { return r.scope(projectIDField) }
+func (r Resource) ProjectID() schema.StringAttribute { return r.ProjectIDOf("associated project") }
+
+// ProjectIDOf is ProjectID for a project with a particular role, such as
+// "project that owns the image". Use it when the resource has another project
+// argument and "associated project" does not tell them apart.
+func (r Resource) ProjectIDOf(project string) schema.StringAttribute {
+	field := projectIDField
+	field.Definition = projectIDDefinition(project)
+
+	return r.scope(field)
+}
 
 // Region is the pool of the object. Changing it replaces the object.
 func (r Resource) Region() schema.StringAttribute { return r.scope(regionField(r.Name, r.Location)) }

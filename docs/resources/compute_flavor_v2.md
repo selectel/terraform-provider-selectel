@@ -1,7 +1,7 @@
 ---
 page_title: "Selectel: selectel_compute_flavor_v2"
 description: |-
-  Creates and manages a private flavor in Cloud Servers using the v2 public API. Private flavors are available to all projects in the account and must have a unique name. Changing any argument creates a new flavor. For more information about flavors, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/create/create-flavor/.
+  Creates and manages a private flavor in Cloud Servers using the v2 public API.
 ---
 
 # selectel_compute_flavor_v2
@@ -44,8 +44,8 @@ resource "selectel_compute_flavor_v2" "flavor_1" {
 ### Required
 
 - `disk` (Number) Size of the local disk in GB. The minimum value is `0`. Set to `0` to create a flavor without a local disk for cloud servers that boot from a network volume. Changing this creates a new flavor.
-- `name` (String) Name of the flavor. The value cannot be empty or start or end with whitespace. The maximum length is `255` characters. Changing this creates a new flavor.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new flavor.
+- `name` (String) Name of the flavor. The value cannot be empty or start or end with whitespace. The maximum length is 255 characters. Changing this creates a new flavor.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new flavor.
 - `ram` (Number) Amount of RAM in MB. The minimum value is `1`. Changing this creates a new flavor.
 - `region` (String) Pool where the flavor is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers). Changing this creates a new flavor.
 - `vcpus` (Number) Number of vCPUs. The minimum value is `1`. Changing this creates a new flavor.
@@ -55,7 +55,7 @@ resource "selectel_compute_flavor_v2" "flavor_1" {
 - `availability_zone` (String) Target pool segment for the flavor, for example, `ru-9a`. The value cannot be empty or start or end with whitespace. The resulting pool segments in `availability_zones` may differ. This argument is not returned by the API or restored on import. Its effect is reflected in `extra_specs` and `availability_zones`. You can retrieve the available pool segments with the [selectel_compute_availability_zones_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/compute_availability_zones_v2) data source. Changing this creates a new flavor.
 - `dedicated_cpus` (Boolean) Specifies if the flavor uses dedicated cores. This argument is not returned by the API or restored on import. Its effect is reflected in `extra_specs` and `availability_zones`. Changing this creates a new flavor.
 - `description` (String) Description of the flavor. If omitted, a new flavor has an empty description, and an imported flavor keeps its existing description. Changing this creates a new flavor.
-- `flavor_id` (String) Custom unique identifier for the flavor. The ID has from `1` to `255` characters: Latin letters, digits, spaces, and `.`, `_`, `-`. It cannot start or end with a space or consist only of digits. The ID must be unused in the pool. If omitted, the API generates an ID automatically. Changing this creates a new flavor.
+- `flavor_id` (String) Custom unique identifier for the flavor. The ID has from 1 to 255 characters: Latin letters, digits, spaces, and `.`, `_`, `-`. It cannot start or end with a space or consist only of digits. The ID must be unused in the pool. If omitted, the API generates an ID automatically. Changing this creates a new flavor.
 - `gpu` (String) GPU model and count. The format is `<model>:<count>`. This argument is not returned by the API or restored on import. Its effect is reflected in `extra_specs` and `availability_zones`. Changing this creates a new flavor.
 - `highfreq` (Boolean) Specifies if the flavor uses high-frequency CPUs. This argument is not returned by the API or restored on import. Its effect is reflected in `extra_specs` and `availability_zones`. Changing this creates a new flavor.
 - `network_qos` (Number) Network bandwidth class of the flavor. The minimum value is `1`. This argument is not returned by the API or restored on import. Its effect is reflected in `extra_specs` and `availability_zones`. Changing this creates a new flavor.
@@ -102,5 +102,3 @@ terraform import selectel_compute_flavor_v2.flavor_1 <flavor_id>
 ```
 
 `<domain_name>`, `<username>`, and `<password>` are the arguments of the [provider configuration](https://registry.terraform.io/providers/selectel/selectel/latest/docs).
-
-After import, leave `gpu`, `dedicated_cpus`, `highfreq`, `ultra_highfreq`, `network_qos`, `availability_zone`, and `vcpus_vendor` unset in the resource configuration. The API does not return these arguments, so setting any of them plans replacement of the flavor.

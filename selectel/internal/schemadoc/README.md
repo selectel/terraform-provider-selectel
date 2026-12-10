@@ -41,6 +41,8 @@ Blocks: map[string]schema.Block{
    `Location` — якорь раздела продукта на странице Product availability by location,
    на него ведёт ссылка в описании `region`.
 2. Общие атрибуты берите готовыми: `ID()`, `ProjectID()`, `Region()`, `Timeouts()`.
+   - Если у ресурса есть ещё один аргумент-проект и «associated project» их не различает,
+     уточните роль проекта: `ProjectIDOf("project that owns the image")`.
    - Вычисляемая строка: `Computed(definition)`; у ресурса для значения, которое
      не меняется до пересоздания, — `ComputedStable(definition)` с `UseStateForUnknown`.
    - Время создания и изменения в RFC 3339: `Created()` и `Updated()`.

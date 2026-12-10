@@ -1,7 +1,7 @@
 ---
 page_title: "Selectel: selectel_compute_availability_zones_v2"
 description: |-
-  Provides a list of availability zones (pool segments) for a pool in Cloud Servers. For more information about cloud server availability, see the official Selectel documentation https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers.
+  Provides a list of availability zones (pool segments) for a pool in Cloud Servers.
 ---
 
 # selectel_compute_availability_zones_v2
@@ -22,7 +22,7 @@ data "selectel_compute_availability_zones_v2" "availability_zones_1" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool to list availability zones for, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
 
 ### Optional

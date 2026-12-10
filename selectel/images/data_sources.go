@@ -82,7 +82,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 			Computed:   returnsSelected,
 			Validators: []validator.String{schemadoc.OneOf("public", "private", "shared", "community")},
 		}, schemadoc.Field{
-			Definition: "Visibility of the image to search for.",
+			Definition: "Visibility of an image to search for.",
 			Behavior: selected(
 				"If omitted, the data source searches public images, images of the project, and shared images that the project accepted. Community images of other projects are found only with `visibility = \"community\"`.",
 				"The data source returns the visibility of the selected image.",
@@ -121,7 +121,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 			Optional:   true,
 			Validators: []validator.String{schemadoc.LengthAtLeast(1)},
 		}, schemadoc.Field{
-			Definition: "Tag that the image must have.",
+			Definition: "Tag that an image must have.",
 			Behavior:   "Use `tags` to search by several tags. Both arguments can be set.",
 		}),
 		"tags": docs.Set(schema.SetAttribute{
@@ -144,7 +144,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 			Optional: true,
 			Computed: returnsSelected,
 		}, schemadoc.Field{
-			Definition: "Specifies if the data source searches hidden images.",
+			Definition: "Specifies if the data source searches for hidden images.",
 			Behavior: selected(
 				"If omitted or `false`, only images that are not hidden are found. If `true`, only hidden images are found.",
 				"The data source returns whether the selected image is hidden.",

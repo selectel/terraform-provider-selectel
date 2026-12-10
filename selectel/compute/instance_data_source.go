@@ -63,7 +63,7 @@ func (d *instanceDataSource) Metadata(_ context.Context, req datasource.Metadata
 func (d *instanceDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	docs := schemadoc.DataSource{Name: "cloud server", Location: serverLocation}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a cloud server in Cloud Servers. This data source finds a cloud server in the project by its ID. " +
+		MarkdownDescription: "Provides information about a cloud server in Cloud Servers. This data source finds a cloud server in the project by its ID. " +
 			"For more information about cloud servers, see the [official Selectel documentation](" + serverDocsURL + ").",
 		Attributes: map[string]schema.Attribute{
 			"id": docs.String(schema.StringAttribute{

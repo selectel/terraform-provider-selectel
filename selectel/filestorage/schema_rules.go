@@ -2,6 +2,7 @@ package filestorage
 
 import (
 	"regexp"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -58,4 +59,14 @@ var reservedMetadataKeys = []string{
 	"access_list_allow_all",
 	"ip",
 	createTokenKey,
+}
+
+// reservedMetadataList renders the reserved keys as a nested Markdown list.
+func reservedMetadataList() string {
+	var list strings.Builder
+	for _, key := range reservedMetadataKeys {
+		list.WriteString("\n  - `" + key + "`")
+	}
+
+	return list.String()
 }
