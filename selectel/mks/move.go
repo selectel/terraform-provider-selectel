@@ -56,6 +56,7 @@ type nodegroupV1State struct {
 	ID               *string           `json:"id"`
 	ClusterID        *string           `json:"cluster_id"`
 	ProjectID        *string           `json:"project_id"`
+	Region           *string           `json:"region"`
 	Status           *string           `json:"status"`
 	AvailabilityZone *string           `json:"availability_zone"`
 	NodesCount       *int64            `json:"nodes_count"`
@@ -254,6 +255,7 @@ func moveNodegroupV1State(ctx context.Context, req resource.MoveStateRequest, re
 		ID:                        types.StringPointerValue(v1.ID),
 		ClusterID:                 types.StringPointerValue(v1.ClusterID),
 		ProjectID:                 types.StringPointerValue(v1.ProjectID),
+		Pool:                      types.StringPointerValue(v1.Region),
 		Segment:                   types.StringPointerValue(v1.AvailabilityZone),
 		NodesCount:                types.Int64PointerValue(v1.NodesCount),
 		Labels:                    labels,
@@ -265,6 +267,8 @@ func moveNodegroupV1State(ctx context.Context, req resource.MoveStateRequest, re
 		InstallNvidiaDevicePlugin: types.BoolPointerValue(v1.InstallNvidiaDevicePlugin),
 		Preemptible:               types.BoolPointerValue(v1.Preemptible),
 		CloudNodegroupConfig:      cloud,
+		DedicatedNodegroupConfig:  types.ObjectNull(nodegroupDedicatedConfigAttrTypes),
+		Cidr:                      types.StringNull(),
 		NodegroupType:             types.StringPointerValue(v1.NodegroupType),
 		Status:                    types.StringPointerValue(v1.Status),
 		Nodes:                     nodesList,

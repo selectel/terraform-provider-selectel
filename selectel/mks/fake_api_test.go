@@ -539,6 +539,7 @@ func (f *fakeAPI) listNodegroups(w http.ResponseWriter, r *http.Request) {
 			list = append(list, mksclient.NodegroupListItem{
 				Id: ng.Id, ClusterId: ng.ClusterId, Segment: ng.Segment, Labels: ng.Labels, Taints: ng.Taints,
 				CloudNodegroupConfig: ng.CloudNodegroupConfig, Nodes: ng.Nodes, EnableAutoscale: ng.EnableAutoscale,
+				DedicatedNodegroupConfig: ng.DedicatedNodegroupConfig, Cidr: ng.Cidr,
 				AutoscaleMinNodes: ng.AutoscaleMinNodes, AutoscaleMaxNodes: ng.AutoscaleMaxNodes,
 				Status: mksclient.NodegroupListItemStatus(ng.Status),
 			})
@@ -607,6 +608,16 @@ func (f *fakeAPI) createNodegroups(w http.ResponseWriter, r *http.Request) {
 			NodegroupType:             mksclient.NodegroupDetailedNodegroupTypeSTANDARD,
 			CloudNodegroupConfig:      config,
 			Status:                    "PENDING_CREATE",
+		}
+		if opts.DedicatedNodegroupConfig != nil {
+			dedicated := *opts.DedicatedNodegroupConfig
+			dedicated.RootSizeGb = new(valueOrT(dedicated.RootSizeGb, 100))
+			dedicated.CreateStoragePartition = new(valueOrT(dedicated.CreateStoragePartition, true))
+			dedicated.Currency = nil
+			ng.DedicatedNodegroupConfig = &dedicated
+			ng.CloudNodegroupConfig = nil
+			ng.NodegroupType = mksclient.NodegroupDetailedNodegroupTypeDEDICATED
+			ng.Cidr = new(cmp.Or(opts.Cidr, "10.0.0.0/24"))
 		}
 		setFakeNodes(&ng, opts.Count)
 		f.nodegroups[ng.Id] = ng
