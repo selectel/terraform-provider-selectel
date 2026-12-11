@@ -7,8 +7,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/identityschema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/selectel/mks-go/v2/pkg/mksclient"
 	"github.com/selectel/mks-go/v2/pkg/nodegroup"
@@ -30,8 +34,10 @@ var nodegroupLocks = mutexkv.NewMutexKV()
 
 var (
 	_ resource.ResourceWithConfigure      = &nodegroupResource{}
+	_ resource.ResourceWithIdentity       = &nodegroupResource{}
 	_ resource.ResourceWithImportState    = &nodegroupResource{}
 	_ resource.ResourceWithModifyPlan     = &nodegroupResource{}
+	_ resource.ResourceWithMoveState      = &nodegroupResource{}
 	_ resource.ResourceWithValidateConfig = &nodegroupResource{}
 )
 
@@ -124,6 +130,7 @@ func (r *nodegroupResource) Create(ctx context.Context, req resource.CreateReque
 	state := plan
 	resp.Diagnostics.Append(state.fromAPI(ctx, got, plan, true)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
+	resp.Diagnostics.Append(state.setIdentity(ctx, resp.Identity, state.pool())...)
 	if waitErr != nil {
 		resp.Diagnostics.AddError("Error waiting for the node group to become ready", waitErr.Error())
 	}
@@ -138,8 +145,13 @@ func (r *nodegroupResource) Read(ctx context.Context, req resource.ReadRequest, 
 	}
 
 	pool := state.pool()
-	if pool == "" {
+	if pool == "" && !req.Identity.Raw.IsNull() {
 		// The read of an import, which knows no segment yet.
+		var identity nodegroupIdentityModel
+		resp.Diagnostics.Append(req.Identity.Get(ctx, &identity)...)
+		pool = identity.Pool.ValueString()
+	}
+	if pool == "" {
 		_, pool, _ = r.importScope()
 	}
 	client, _, diags := r.client(ctx, state.ProjectID, pool)
@@ -150,6 +162,8 @@ func (r *nodegroupResource) Read(ctx context.Context, req resource.ReadRequest, 
 
 	got, err := nodegroup.Get(ctx, client, state.ClusterID.ValueString(), state.nodegroupID())
 	if isNotFound(err) {
+		// The framework wants an identity even for a removed resource, and a state moved from _v1 has none yet.
+		resp.Diagnostics.Append(state.setIdentity(ctx, resp.Identity, pool)...)
 		resp.State.RemoveResource(ctx)
 
 		return
@@ -163,6 +177,7 @@ func (r *nodegroupResource) Read(ctx context.Context, req resource.ReadRequest, 
 	prior := state
 	resp.Diagnostics.Append(state.fromAPI(ctx, got, prior, false)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
+	resp.Diagnostics.Append(state.setIdentity(ctx, resp.Identity, state.pool())...)
 }
 
 func (r *nodegroupResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -216,6 +231,7 @@ func (r *nodegroupResource) Update(ctx context.Context, req resource.UpdateReque
 	}
 	resp.Diagnostics.Append(plan.fromAPI(ctx, got, plan, true)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
+	resp.Diagnostics.Append(plan.setIdentity(ctx, resp.Identity, plan.pool())...)
 }
 
 func (r *nodegroupResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -256,16 +272,95 @@ func (r *nodegroupResource) Delete(ctx context.Context, req resource.DeleteReque
 	}
 }
 
-// ImportState takes the project and the pool from the provider configuration,
-// because the ID carries neither, like selectel_mks_nodegroup_v1.
+type nodegroupIdentityModel struct {
+	ClusterID types.String `tfsdk:"cluster_id"`
+	ID        types.String `tfsdk:"id"`
+	ProjectID types.String `tfsdk:"project_id"`
+	Pool      types.String `tfsdk:"pool"`
+}
+
+func (r *nodegroupResource) IdentitySchema(_ context.Context, _ resource.IdentitySchemaRequest, resp *resource.IdentitySchemaResponse) {
+	resp.IdentitySchema = identityschema.Schema{
+		Attributes: map[string]identityschema.Attribute{
+			"cluster_id": identityschema.StringAttribute{
+				RequiredForImport: true,
+				Description: nodegroupDocs.String(schema.StringAttribute{}, schemadoc.Field{
+					Definition: "Unique identifier of the cluster.",
+					Source:     schemadoc.FromResource("selectel_mks_cluster_v2", "cluster ID"),
+				}).MarkdownDescription,
+			},
+			"id": identityschema.StringAttribute{
+				RequiredForImport: true,
+				Description: nodegroupDocs.String(schema.StringAttribute{}, schemadoc.Field{
+					Definition: "Unique identifier of the node group without the cluster ID, the part of `id` after the slash.",
+				}).MarkdownDescription,
+			},
+			"project_id": identityProjectID,
+			"pool": identityschema.StringAttribute{
+				RequiredForImport: true,
+				Description: nodegroupDocs.String(schema.StringAttribute{}, schemadoc.Field{
+					Definition: "Pool of the node group segment, for example, `ru-7` for the `ru-7a` segment.",
+					Concept:    schemadoc.LocationLink("available pools", nodegroupDocs.Location),
+				}).MarkdownDescription,
+			},
+		},
+	}
+}
+
+// setIdentity takes the pool apart, because the state has none: it is the one the node group operations use.
+func (m *nodegroupModel) setIdentity(ctx context.Context, identity *tfsdk.ResourceIdentity, pool string) diag.Diagnostics {
+	return identity.Set(ctx, nodegroupIdentityModel{
+		ClusterID: m.ClusterID,
+		ID:        types.StringValue(m.nodegroupID()),
+		ProjectID: types.StringValue(keystoneProjectID(m.ProjectID.ValueString())),
+		Pool:      types.StringValue(pool),
+	})
+}
+
+// ImportState takes the node group from the identity, or takes the project and the pool from the provider
+// configuration for an import by ID, because the ID carries neither, like selectel_mks_nodegroup_v1.
 func (r *nodegroupResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	if req.ID == "" {
+		var identity nodegroupIdentityModel
+		resp.Diagnostics.Append(req.Identity.Get(ctx, &identity)...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		for _, part := range []struct {
+			name  string
+			value types.String
+		}{{"cluster_id", identity.ClusterID}, {"id", identity.ID}, {"project_id", identity.ProjectID}, {"pool", identity.Pool}} {
+			if part.value.ValueString() == "" {
+				resp.Diagnostics.AddError("Invalid import identity", part.name+" is empty")
+			}
+		}
+		if strings.Contains(identity.ID.ValueString(), "/") {
+			resp.Diagnostics.AddError("Invalid import identity",
+				fmt.Sprintf("got id %q, want the node group ID only, without <cluster_id>/", identity.ID.ValueString()))
+		}
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		imported := nodegroupModel{
+			ID:        types.StringValue(identity.ClusterID.ValueString() + "/" + identity.ID.ValueString()),
+			ClusterID: identity.ClusterID,
+			ProjectID: types.StringValue(keystoneProjectID(identity.ProjectID.ValueString())),
+		}
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), imported.ID)...)
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("cluster_id"), imported.ClusterID)...)
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("project_id"), imported.ProjectID)...)
+		resp.Diagnostics.Append(imported.setIdentity(ctx, resp.Identity, identity.Pool.ValueString())...)
+
+		return
+	}
+
 	clusterID, nodegroupID, _ := strings.Cut(req.ID, "/")
 	if clusterID == "" || nodegroupID == "" {
 		resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("got %q, want <cluster_id>/<nodegroup_id>", req.ID))
 
 		return
 	}
-	projectID, _, diags := r.importScope()
+	projectID, pool, diags := r.importScope()
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -274,4 +369,6 @@ func (r *nodegroupResource) ImportState(ctx context.Context, req resource.Import
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("cluster_id"), clusterID)...)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("project_id"), projectID)...)
+	imported := nodegroupModel{ID: types.StringValue(req.ID), ClusterID: types.StringValue(clusterID), ProjectID: types.StringValue(projectID)}
+	resp.Diagnostics.Append(imported.setIdentity(ctx, resp.Identity, pool)...)
 }

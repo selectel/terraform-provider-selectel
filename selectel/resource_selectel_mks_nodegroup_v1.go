@@ -34,6 +34,7 @@ func resourceMKSNodegroupV1() *schema.Resource {
 			Update: schema.DefaultTimeout(60 * time.Minute),
 			Delete: schema.DefaultTimeout(60 * time.Minute),
 		},
+		// A new attribute needs a decision in selectel/mks/move.go too.
 		Schema: map[string]*schema.Schema{
 			"cluster_id": {
 				Type:     schema.TypeString,
