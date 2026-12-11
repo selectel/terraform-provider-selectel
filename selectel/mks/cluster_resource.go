@@ -6,8 +6,12 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/identityschema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	mksv2 "github.com/selectel/mks-go/v2/pkg"
 	"github.com/selectel/mks-go/v2/pkg/cluster"
@@ -23,8 +27,10 @@ var clusterTimeouts = schemadoc.Timeouts{
 
 var (
 	_ resource.ResourceWithConfigure      = &clusterResource{}
+	_ resource.ResourceWithIdentity       = &clusterResource{}
 	_ resource.ResourceWithImportState    = &clusterResource{}
 	_ resource.ResourceWithModifyPlan     = &clusterResource{}
+	_ resource.ResourceWithMoveState      = &clusterResource{}
 	_ resource.ResourceWithValidateConfig = &clusterResource{}
 )
 
@@ -99,6 +105,7 @@ func (r *clusterResource) Create(ctx context.Context, req resource.CreateRequest
 	state := plan
 	resp.Diagnostics.Append(state.fromAPI(ctx, got, plan, true)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
+	resp.Diagnostics.Append(state.setIdentity(ctx, resp.Identity)...)
 	if waitErr != nil {
 		resp.Diagnostics.AddError("Error waiting for the cluster to become ready", waitErr.Error())
 	}
@@ -119,6 +126,8 @@ func (r *clusterResource) Read(ctx context.Context, req resource.ReadRequest, re
 
 	got, err := cluster.Get(ctx, client, state.ID.ValueString())
 	if isNotFound(err) {
+		// The framework wants an identity even for a removed resource, and a state moved from _v1 has none yet.
+		resp.Diagnostics.Append(state.setIdentity(ctx, resp.Identity)...)
 		resp.State.RemoveResource(ctx)
 
 		return
@@ -132,6 +141,7 @@ func (r *clusterResource) Read(ctx context.Context, req resource.ReadRequest, re
 	prior := state
 	resp.Diagnostics.Append(state.fromAPI(ctx, got, prior, false)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
+	resp.Diagnostics.Append(state.setIdentity(ctx, resp.Identity)...)
 }
 
 func (r *clusterResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -192,6 +202,7 @@ func (r *clusterResource) Update(ctx context.Context, req resource.UpdateRequest
 	}
 	resp.Diagnostics.Append(plan.fromAPI(ctx, got, plan, true)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
+	resp.Diagnostics.Append(plan.setIdentity(ctx, resp.Identity)...)
 }
 
 func (r *clusterResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -228,9 +239,81 @@ func (r *clusterResource) Delete(ctx context.Context, req resource.DeleteRequest
 	}
 }
 
-// ImportState takes the project and the pool from the provider configuration,
-// because the cluster ID carries neither, like selectel_mks_cluster_v1.
+type clusterIdentityModel struct {
+	ID        types.String `tfsdk:"id"`
+	ProjectID types.String `tfsdk:"project_id"`
+	Pool      types.String `tfsdk:"pool"`
+}
+
+var identityProjectID = identityschema.StringAttribute{
+	RequiredForImport: true,
+	Description: clusterDocs.String(schema.StringAttribute{}, schemadoc.Field{
+		Definition: projectIDField.Definition,
+		Source:     projectIDField.Source,
+		Concept:    projectIDField.Concept,
+	}).MarkdownDescription,
+}
+
+func (r *clusterResource) IdentitySchema(_ context.Context, _ resource.IdentitySchemaRequest, resp *resource.IdentitySchemaResponse) {
+	resp.IdentitySchema = identityschema.Schema{
+		Attributes: map[string]identityschema.Attribute{
+			"id": identityschema.StringAttribute{
+				RequiredForImport: true,
+				Description:       clusterDocs.ID().MarkdownDescription,
+			},
+			"project_id": identityProjectID,
+			"pool": identityschema.StringAttribute{
+				RequiredForImport: true,
+				Description: clusterDocs.String(schema.StringAttribute{}, schemadoc.Field{
+					Definition: "Pool where the cluster is located, for example, `ru-7`.",
+					Concept:    schemadoc.LocationLink("available pools", clusterDocs.Location),
+				}).MarkdownDescription,
+			},
+		},
+	}
+}
+
+func (m *clusterModel) setIdentity(ctx context.Context, identity *tfsdk.ResourceIdentity) diag.Diagnostics {
+	return identity.Set(ctx, clusterIdentityModel{
+		ID:        m.ID,
+		ProjectID: types.StringValue(keystoneProjectID(m.ProjectID.ValueString())),
+		Pool:      m.Pool,
+	})
+}
+
+// ImportState takes the cluster from the identity, or takes the project and the pool from the provider
+// configuration for an import by ID, because the cluster ID carries neither, like selectel_mks_cluster_v1.
 func (r *clusterResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	if req.ID == "" {
+		var identity clusterIdentityModel
+		resp.Diagnostics.Append(req.Identity.Get(ctx, &identity)...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		for _, part := range []struct {
+			name  string
+			value types.String
+		}{{"id", identity.ID}, {"project_id", identity.ProjectID}, {"pool", identity.Pool}} {
+			if part.value.ValueString() == "" {
+				resp.Diagnostics.AddError("Invalid import identity", part.name+" is empty")
+			}
+		}
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		imported := clusterModel{
+			ID:        identity.ID,
+			ProjectID: types.StringValue(keystoneProjectID(identity.ProjectID.ValueString())),
+			Pool:      identity.Pool,
+		}
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), imported.ID)...)
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("project_id"), imported.ProjectID)...)
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("pool"), imported.Pool)...)
+		resp.Diagnostics.Append(imported.setIdentity(ctx, resp.Identity)...)
+
+		return
+	}
+
 	projectID, pool, diags := r.importScope()
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -240,6 +323,8 @@ func (r *clusterResource) ImportState(ctx context.Context, req resource.ImportSt
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("project_id"), projectID)...)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("pool"), pool)...)
+	imported := clusterModel{ID: types.StringValue(req.ID), ProjectID: types.StringValue(projectID), Pool: types.StringValue(pool)}
+	resp.Diagnostics.Append(imported.setIdentity(ctx, resp.Identity)...)
 }
 
 // upgradeKubeVersion starts from the version the cluster runs, which patch

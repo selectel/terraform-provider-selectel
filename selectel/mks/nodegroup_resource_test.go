@@ -206,7 +206,7 @@ func TestNodegroupCreatesOfOneClusterTakeTurns(t *testing.T) {
 		plan := nodegroupPlan()
 		plan.Segment = types.StringValue(segment)
 		req := resource.CreateRequest{Plan: tfsdk.Plan(nodegroupStateOf(t, r, plan))}
-		resp := resource.CreateResponse{State: emptyNodegroupState(t, r)}
+		resp := resource.CreateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, nil)}
 
 		return func() {
 			r.Create(context.Background(), req, &resp)
@@ -477,7 +477,7 @@ func TestNodegroupDelete(t *testing.T) {
 func TestNodegroupImport(t *testing.T) {
 	importNodegroup := func(t *testing.T, r *nodegroupResource, id string) resource.ImportStateResponse {
 		t.Helper()
-		resp := resource.ImportStateResponse{State: emptyNodegroupState(t, r)}
+		resp := resource.ImportStateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, nil)}
 		r.ImportState(context.Background(), resource.ImportStateRequest{ID: id}, &resp)
 
 		return resp
@@ -514,6 +514,141 @@ func TestNodegroupImport(t *testing.T) {
 		resp := importNodegroup(t, r, testNodegroupID)
 		assertErrorContains(t, resp.Diagnostics, "Missing project ID")
 	})
+}
+
+func TestNodegroupWritesIdentity(t *testing.T) {
+	ctx := context.Background()
+	want := nodegroupIdentityModel{
+		ClusterID: types.StringValue(testClusterID), ID: types.StringValue("nodegroup-1"),
+		ProjectID: types.StringValue(keystoneProject), Pool: types.StringValue("ru-7"),
+	}
+	for _, tt := range []struct {
+		name string
+		call func(t *testing.T, fake *fakeAPI, r *nodegroupResource) (*tfsdk.ResourceIdentity, diag.Diagnostics)
+	}{
+		{name: "create", call: func(t *testing.T, _ *fakeAPI, r *nodegroupResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
+			plan := nodegroupPlan()
+			plan.ProjectID = types.StringValue(apiProject)
+			resp := resource.CreateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, nil)}
+			r.Create(ctx, resource.CreateRequest{Plan: tfsdk.Plan(nodegroupStateOf(t, r, plan))}, &resp)
+
+			return resp.Identity, resp.Diagnostics
+		}},
+		{name: "read", call: func(t *testing.T, _ *fakeAPI, r *nodegroupResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
+			prior := mustCreateNodegroup(t, r, nodegroupPlan())
+			prior.ProjectID = types.StringValue(apiProject)
+			state := nodegroupStateOf(t, r, prior)
+			resp := resource.ReadResponse{State: state, Identity: identityOf(t, r, nil)}
+			r.Read(ctx, resource.ReadRequest{State: state, Identity: identityOf(t, r, nil)}, &resp)
+
+			return resp.Identity, resp.Diagnostics
+		}},
+		{name: "read of a removed node group", call: func(t *testing.T, _ *fakeAPI, r *nodegroupResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
+			state := nodegroupStateOf(t, r, nodegroupState())
+			resp := resource.ReadResponse{State: state, Identity: identityOf(t, r, nil)}
+			r.Read(ctx, resource.ReadRequest{State: state, Identity: identityOf(t, r, nil)}, &resp)
+			assert.True(t, resp.State.Raw.IsNull())
+
+			return resp.Identity, resp.Diagnostics
+		}},
+		{name: "update", call: func(t *testing.T, _ *fakeAPI, r *nodegroupResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
+			prior := mustCreateNodegroup(t, r, nodegroupPlan())
+			prior.ProjectID = types.StringValue(apiProject)
+			plan := prior
+			plan.Labels = labelsMap(map[string]string{"role": "db"})
+			resp := resource.UpdateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, nil)}
+			r.Update(ctx, resource.UpdateRequest{
+				State: nodegroupStateOf(t, r, prior), Plan: tfsdk.Plan(nodegroupStateOf(t, r, plan)),
+			}, &resp)
+
+			return resp.Identity, resp.Diagnostics
+		}},
+		{name: "import by ID", call: func(t *testing.T, _ *fakeAPI, r *nodegroupResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
+			r.config.(*testProviderConfig).pool = "ru-7"
+			resp := resource.ImportStateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, nil)}
+			r.ImportState(ctx, resource.ImportStateRequest{ID: testNodegroupID}, &resp)
+
+			return resp.Identity, resp.Diagnostics
+		}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			fake, r := fakeNodegroupResource(t)
+
+			identity, diags := tt.call(t, fake, r)
+			require.False(t, diags.HasError(), "%v", diags)
+			var got nodegroupIdentityModel
+			require.False(t, identity.Get(ctx, &got).HasError())
+			assert.Equal(t, want, got)
+		})
+	}
+}
+
+func TestNodegroupImportByIdentity(t *testing.T) {
+	const identityProject = "0123456789abcdef0123456789abcdef"
+	ctx := context.Background()
+	_, r := fakeNodegroupResource(t)
+	created := mustCreateNodegroup(t, r, nodegroupPlan())
+	config := r.config.(*testProviderConfig)
+
+	given := nodegroupIdentityModel{
+		ClusterID: types.StringValue(testClusterID), ID: types.StringValue("nodegroup-1"),
+		ProjectID: types.StringValue(fakeAPIProjectID(identityProject)), Pool: types.StringValue("ru-7"),
+	}
+	resp := resource.ImportStateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, given)}
+	r.ImportState(ctx, resource.ImportStateRequest{Identity: identityOf(t, r, given)}, &resp)
+	require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+	imported := readNodegroupModel(t, resp.State)
+	assert.Equal(t, types.StringValue(testNodegroupID), imported.ID)
+	assert.Equal(t, types.StringValue(testClusterID), imported.ClusterID)
+	assert.Equal(t, types.StringValue(identityProject), imported.ProjectID)
+	assert.True(t, imported.Segment.IsNull())
+	var stored nodegroupIdentityModel
+	require.False(t, resp.Identity.Get(ctx, &stored).HasError())
+	assert.Equal(t, types.StringValue(identityProject), stored.ProjectID)
+
+	state := nodegroupStateOf(t, r, imported)
+	readResp := resource.ReadResponse{State: state, Identity: identityOf(t, r, stored)}
+	r.Read(ctx, resource.ReadRequest{State: state, Identity: resp.Identity}, &readResp)
+	require.False(t, readResp.Diagnostics.HasError(), "%v", readResp.Diagnostics)
+	assert.Equal(t, "ru-7", config.gotPool[len(config.gotPool)-1])
+	assert.Equal(t, identityProject, config.gotProject[len(config.gotProject)-1])
+	assert.Equal(t, created.Segment, readNodegroupModel(t, readResp.State).Segment)
+}
+
+func TestNodegroupImportRejectsAnIncompleteIdentity(t *testing.T) {
+	valid := func(edit func(m *nodegroupIdentityModel)) nodegroupIdentityModel {
+		m := nodegroupIdentityModel{
+			ClusterID: types.StringValue(testClusterID), ID: types.StringValue("nodegroup-1"),
+			ProjectID: types.StringValue(apiProject), Pool: types.StringValue("ru-7"),
+		}
+		edit(&m)
+
+		return m
+	}
+	for _, tt := range []struct {
+		name     string
+		identity nodegroupIdentityModel
+		want     string
+	}{
+		{name: "cluster_id", identity: valid(func(m *nodegroupIdentityModel) { m.ClusterID = types.StringValue("") }), want: "cluster_id is empty"},
+		{name: "id", identity: valid(func(m *nodegroupIdentityModel) { m.ID = types.StringValue("") }), want: "id is empty"},
+		{name: "project_id", identity: valid(func(m *nodegroupIdentityModel) { m.ProjectID = types.StringValue("") }), want: "project_id is empty"},
+		{name: "pool", identity: valid(func(m *nodegroupIdentityModel) { m.Pool = types.StringValue("") }), want: "pool is empty"},
+		{
+			name:     "id with the cluster",
+			identity: valid(func(m *nodegroupIdentityModel) { m.ID = types.StringValue(testNodegroupID) }),
+			want:     `got id "` + testNodegroupID + `", want the node group ID only, without <cluster_id>/`,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			_, r := fakeNodegroupResource(t)
+
+			resp := resource.ImportStateResponse{State: emptyNodegroupState(t, r), Identity: identityOf(t, r, tt.identity)}
+			r.ImportState(context.Background(), resource.ImportStateRequest{Identity: identityOf(t, r, tt.identity)}, &resp)
+			assertErrorContains(t, resp.Diagnostics, "Invalid import identity", tt.want)
+			assert.True(t, resp.State.Raw.IsNull())
+		})
+	}
 }
 
 func TestNodegroupCreateRejectsASegmentWithoutAZone(t *testing.T) {
