@@ -8,11 +8,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	dsschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -196,6 +198,61 @@ func TestBoolRequiresReplace(t *testing.T) {
 	}
 }
 
+func TestInt64RequiresReplace(t *testing.T) {
+	attribute := schemadoc.Resource{Name: "node group"}.Int64(schema.Int64Attribute{
+		Optional:      true,
+		PlanModifiers: []planmodifier.Int64{schemadoc.RequiresReplaceInt64()},
+	}, schemadoc.Field{Definition: "Number of vCPUs of each node."})
+	assert.Equal(t, "Number of vCPUs of each node. Changing this creates a new node group.", attribute.MarkdownDescription)
+
+	raw := tftypes.NewValue(tftypes.Object{AttributeTypes: map[string]tftypes.Type{}}, map[string]tftypes.Value{})
+	for _, value := range []int64{2, 4} {
+		var response planmodifier.Int64Response
+		attribute.PlanModifiers[0].PlanModifyInt64(context.Background(), planmodifier.Int64Request{
+			State: tfsdk.State{Raw: raw}, Plan: tfsdk.Plan{Raw: raw},
+			StateValue: types.Int64Value(2), PlanValue: types.Int64Value(value),
+		}, &response)
+		require.False(t, response.Diagnostics.HasError())
+		assert.Equal(t, value != 2, response.RequiresReplace)
+	}
+}
+
+func TestNestedExactlyOneOf(t *testing.T) {
+	docs := schemadoc.Resource{Name: "node group"}
+	flavor := docs.String(schema.StringAttribute{
+		Optional:   true,
+		Validators: []validator.String{schemadoc.ExactlyOneOf("config.flavor_id", "config.cpus")},
+	}, schemadoc.Field{Definition: "Flavor of the nodes."})
+	assert.Equal(t, "Flavor of the nodes. Set exactly one of `config.flavor_id` and `config.cpus`.", flavor.MarkdownDescription)
+
+	s := schema.Schema{Attributes: map[string]schema.Attribute{
+		"config": schema.SingleNestedAttribute{Optional: true, Attributes: map[string]schema.Attribute{
+			"flavor_id": flavor,
+			"cpus":      schema.Int64Attribute{Optional: true},
+		}},
+	}}
+	configType := tftypes.Object{AttributeTypes: map[string]tftypes.Type{"flavor_id": tftypes.String, "cpus": tftypes.Number}}
+	for _, cpus := range []*int64{nil, new(int64(2))} {
+		var cpusValue tftypes.Value
+		if cpus == nil {
+			cpusValue = tftypes.NewValue(tftypes.Number, nil)
+		} else {
+			cpusValue = tftypes.NewValue(tftypes.Number, *cpus)
+		}
+		raw := tftypes.NewValue(tftypes.Object{AttributeTypes: map[string]tftypes.Type{"config": configType}}, map[string]tftypes.Value{
+			"config": tftypes.NewValue(configType, map[string]tftypes.Value{
+				"flavor_id": tftypes.NewValue(tftypes.String, "flavor-1"), "cpus": cpusValue,
+			}),
+		})
+		var response validator.StringResponse
+		flavor.Validators[0].ValidateString(context.Background(), validator.StringRequest{
+			Path: path.Root("config").AtName("flavor_id"), PathExpression: path.MatchRoot("config").AtName("flavor_id"),
+			ConfigValue: types.StringValue("flavor-1"), Config: tfsdk.Config{Schema: s, Raw: raw},
+		}, &response)
+		assert.Equal(t, cpus != nil, response.Diagnostics.HasError(), "%v", response.Diagnostics)
+	}
+}
+
 func TestEnumInDataSource(t *testing.T) {
 	// Adding a format changes both the accepted configuration and its documentation.
 	for _, formats := range [][]string{{"raw"}, {"raw", "qcow2"}, {"raw", "qcow2", "vmdk"}} {
@@ -234,6 +291,51 @@ func TestTimeoutsDocumentDefaults(t *testing.T) {
 	assert.Contains(t, block.Attributes["create"].GetMarkdownDescription(), "If omitted, the timeout is `10m`.")
 	assert.Contains(t, block.Attributes["delete"].GetMarkdownDescription(), "If omitted, the timeout is `1h30m`.")
 	assert.Empty(t, schemadoc.Lint(schema.Schema{Blocks: map[string]schema.Block{"timeouts": block}}))
+}
+
+func TestComputedAndTimestamps(t *testing.T) {
+	resource := schemadoc.Resource{Name: "cloud server"}
+	dataSource := schemadoc.DataSource{Name: "cloud server"}
+
+	// Only a value that stays until replacement keeps the state in the plan.
+	changing := resource.Computed("Address.")
+	assert.True(t, changing.Computed && !changing.Optional)
+	assert.Empty(t, changing.PlanModifiers)
+	assert.Equal(t, "Address.", changing.MarkdownDescription)
+	stable := resource.ComputedStable("MAC address.")
+	assert.Len(t, stable.PlanModifiers, 1)
+	assert.Equal(t, "MAC address.", stable.MarkdownDescription)
+	found := dataSource.Computed("Address.")
+	assert.True(t, found.Computed && !found.Optional)
+
+	created := "Time when the cloud server was created in the RFC 3339 format."
+	updated := "Time when the cloud server was last updated in the RFC 3339 format."
+	assert.Equal(t, created, resource.Created().MarkdownDescription)
+	assert.Len(t, resource.Created().PlanModifiers, 1)
+	assert.Equal(t, updated, resource.Updated().MarkdownDescription)
+	assert.Empty(t, resource.Updated().PlanModifiers)
+	assert.Equal(t, created, dataSource.Created().MarkdownDescription)
+	assert.Equal(t, updated, dataSource.Updated().MarkdownDescription)
+}
+
+func TestFilter(t *testing.T) {
+	docs := schemadoc.DataSource{Name: "network volume"}
+	attribute := docs.Filter("status", schemadoc.Field{
+		Definition: "Exact status to search for.",
+		Behavior:   "Use a lowercase value.",
+		Source:     "Source.",
+	}, schemadoc.LengthAtLeast(1))
+	assert.True(t, attribute.Optional && attribute.Computed)
+	assert.Len(t, attribute.Validators, 1)
+	assert.Equal(t, "Exact status to search for. The minimum length is `1` character. Use a lowercase value. "+
+		"If omitted, the data source returns the status of the selected network volume. Source.",
+		attribute.MarkdownDescription)
+	assert.Empty(t, schemadoc.Lint(dsschema.Schema{Attributes: map[string]dsschema.Attribute{"status": attribute}}))
+
+	bare := docs.Filter("name", schemadoc.Field{Definition: "Exact name."})
+	assert.Nil(t, bare.Validators)
+	assert.Equal(t, "Exact name. If omitted, the data source returns the name of the selected network volume.",
+		bare.MarkdownDescription)
 }
 
 func TestLint(t *testing.T) {
@@ -282,4 +384,65 @@ func TestLintSkipsSchemaWithoutSchemadoc(t *testing.T) {
 			PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 		},
 	}}))
+}
+
+func TestReplacementOfEveryAttributeKind(t *testing.T) {
+	docs := schemadoc.Resource{Name: "server group"}
+	const replacement = "Changing this creates a new server group."
+	field := schemadoc.Field{Definition: "Value."}
+	for kind, description := range map[string]string{
+		"int64": docs.Int64(schema.Int64Attribute{
+			PlanModifiers: []planmodifier.Int64{schemadoc.RequiresReplaceInt64()},
+		}, field).MarkdownDescription,
+		"bool": docs.Bool(schema.BoolAttribute{
+			PlanModifiers: []planmodifier.Bool{schemadoc.BoolRequiresReplace()},
+		}, field).MarkdownDescription,
+		"list": docs.List(schema.ListAttribute{
+			ElementType:   types.StringType,
+			PlanModifiers: []planmodifier.List{schemadoc.RequiresReplaceList()},
+		}, field).MarkdownDescription,
+		"set": docs.Set(schema.SetAttribute{
+			ElementType:   types.StringType,
+			PlanModifiers: []planmodifier.Set{schemadoc.RequiresReplaceSet()},
+		}, field).MarkdownDescription,
+		"map": docs.Map(schema.MapAttribute{
+			ElementType:   types.StringType,
+			PlanModifiers: []planmodifier.Map{schemadoc.RequiresReplaceMap()},
+		}, field).MarkdownDescription,
+		"object": docs.Object(schema.SingleNestedAttribute{
+			PlanModifiers: []planmodifier.Object{schemadoc.RequiresReplaceObject()},
+		}, field).MarkdownDescription,
+	} {
+		assert.Equal(t, "Value. "+replacement, description, kind)
+	}
+}
+
+func TestListRuleIsDocumentedAndLinted(t *testing.T) {
+	docs := schemadoc.Resource{Name: "server group"}
+	rule := schemadoc.DescribeList(listvalidator.SizeBetween(1, 1), "The list has exactly one item.")
+	attribute := docs.List(schema.ListAttribute{
+		Required: true, ElementType: types.StringType, Validators: []validator.List{rule},
+	}, schemadoc.Field{Definition: "Policies."})
+	assert.Equal(t, "Policies. The list has exactly one item.", attribute.MarkdownDescription)
+	assert.Empty(t, schemadoc.Lint(schema.Schema{Attributes: map[string]schema.Attribute{"policies": attribute}}))
+
+	attribute.MarkdownDescription = "Policies."
+	assert.NotEmpty(t, schemadoc.Lint(schema.Schema{Attributes: map[string]schema.Attribute{"policies": attribute}}))
+}
+
+func TestIPAddressAcceptsTheStoredForm(t *testing.T) {
+	check := func(rule validator.String, value string) bool {
+		var resp validator.StringResponse
+		rule.ValidateString(context.Background(), validator.StringRequest{ConfigValue: types.StringValue(value)}, &resp)
+
+		return !resp.Diagnostics.HasError()
+	}
+	for value, valid := range map[string]bool{
+		"10.0.0.5": true, "2001:db8::5": true,
+		"2001:DB8::5": false, "2001:db8:0:0::5": false, "010.0.0.5": false, "fe80::1%eth0": false, "": false, "host": false,
+	} {
+		assert.Equal(t, valid, check(schemadoc.IPAddress(), value), value)
+	}
+	assert.True(t, check(schemadoc.IPv4Address(), "10.0.0.5"))
+	assert.False(t, check(schemadoc.IPv4Address(), "2001:db8::5"))
 }

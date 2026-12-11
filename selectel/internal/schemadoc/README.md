@@ -41,6 +41,12 @@ Blocks: map[string]schema.Block{
    `Location` — якорь раздела продукта на странице Product availability by location,
    на него ведёт ссылка в описании `region`.
 2. Общие атрибуты берите готовыми: `ID()`, `ProjectID()`, `Region()`, `Timeouts()`.
+   - Вычисляемая строка: `Computed(definition)`; у ресурса для значения, которое
+     не меняется до пересоздания, — `ComputedStable(definition)` с `UseStateForUnknown`.
+   - Время создания и изменения в RFC 3339: `Created()` и `Updated()`.
+   - Фильтр data source: `Filter(what, field, validators...)` — Optional и Computed,
+     с предложением «If omitted, the data source returns the <what> of the selected …».
+     Для фильтра другого вида это предложение даёт `IfOmitted(what)`.
    У ресурса и data source с одним существительным описания совпадают дословно.
 3. Остальные атрибуты оборачивайте в `String`, `Int64`, `Bool`, `Map`, `Set` или `List`
    **после** того, как заданы validators, default и plan modifiers.
@@ -69,10 +75,10 @@ Describer'ы пишут текст в `MarkdownDescription`. Для атрибу
 | --- | --- |
 | `LengthAtMost`, `LengthAtLeast`, `Between`, `AtLeast` | лимит |
 | `OneOf` | допустимые значения |
-| `UUID`, `Trimmed`, `NonEmptyTrimmed` | формат |
-| `ConflictsWith`, `ExactlyOneOf`, `AlsoRequires` | зависимость; подходят для атрибута любого вида |
+| `UUID`, `IPAddress`, `IPv4Address`, `Trimmed`, `NonEmptyTrimmed` | формат |
+| `ConflictsWith`, `ExactlyOneOf`, `AlsoRequires` | зависимость; подходят для атрибута любого вида, вложенный атрибут называется путём через точку: `cloud_nodegroup_config.cpus` |
 | `StaticString`, `StaticBool`, `StaticInt64` | default |
-| `RequiresReplace`, `BoolRequiresReplace` | «Changing this creates a new …» |
+| `RequiresReplace`, `BoolRequiresReplace`, `RequiresReplaceInt64` | «Changing this creates a new …» |
 | `RequiresReplaceIf` | исключение отдельным предложением и «Changing this creates a new …» последним |
 
 `UseStateForUnknown` ничего не меняет для пользователя и используется как есть.

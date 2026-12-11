@@ -173,3 +173,28 @@ func TestImageDataSourceSelectsOne(t *testing.T) {
 		})
 	}
 }
+
+func TestFindByNameMatchesExactly(t *testing.T) {
+	var query url.Values
+	c := listing(t, &query,
+		apiImage(map[string]any{"id": "1", "name": "Ubuntu"}),
+		apiImage(map[string]any{"id": "2", "name": "ubuntu"}),
+	)
+	client, err := c.client(context.Background(), projectID, "ru-6")
+	require.NoError(t, err)
+
+	found, err := FindByName(context.Background(), client, "Ubuntu")
+	require.NoError(t, err)
+	require.Len(t, found, 1)
+	assert.Equal(t, "1", found[0].ID)
+	assert.Equal(t, "Ubuntu", query.Get("name"))
+	assert.Equal(t, "active", query.Get("status"))
+
+	failing := testConnection(t, func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(t, w, http.StatusForbidden, map[string]any{})
+	})
+	client, err = failing.client(context.Background(), projectID, "ru-6")
+	require.NoError(t, err)
+	_, err = FindByName(context.Background(), client, "Ubuntu")
+	require.Error(t, err)
+}
