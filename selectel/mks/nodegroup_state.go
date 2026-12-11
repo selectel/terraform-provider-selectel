@@ -293,9 +293,14 @@ func (m *nodegroupModel) fromAPI(ctx context.Context, ng *mksclient.NodegroupDet
 		if !prior.DedicatedNodegroupConfig.IsNull() {
 			diags.Append(prior.DedicatedNodegroupConfig.As(ctx, &priorDedicated, basetypes.ObjectAsOptions{UnhandledUnknownAsEmpty: true})...)
 		}
+		pricePlanUUID := ng.DedicatedNodegroupConfig.PricePlanUuid
+		// The API returns the UUID in lowercase, so the configured spelling of the same UUID is kept.
+		if strings.EqualFold(priorDedicated.PricePlanUUID.ValueString(), pricePlanUUID) {
+			pricePlanUUID = priorDedicated.PricePlanUUID.ValueString()
+		}
 		m.DedicatedNodegroupConfig, d = types.ObjectValueFrom(ctx, nodegroupDedicatedConfigAttrTypes, nodegroupDedicatedConfigModel{
 			ServiceUUID:            types.StringValue(ng.DedicatedNodegroupConfig.ServiceUuid),
-			PricePlanUUID:          types.StringValue(ng.DedicatedNodegroupConfig.PricePlanUuid),
+			PricePlanUUID:          types.StringValue(pricePlanUUID),
 			RootSizeGB:             types.Int64PointerValue(ng.DedicatedNodegroupConfig.RootSizeGb),
 			CreateStoragePartition: types.BoolPointerValue(ng.DedicatedNodegroupConfig.CreateStoragePartition),
 			Currency:               priorDedicated.Currency,

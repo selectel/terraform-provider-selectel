@@ -82,6 +82,14 @@ func TestNodegroupModifyPlanSegmentInPool(t *testing.T) {
 			diag.NewAttributeErrorDiagnostic(path.Root("segment"), "Segment not in pool",
 				`segment "ru-3a" is not in pool "ru-7": want a segment of the pool, for example, ru-7a.`),
 		}},
+		{name: "ru-10a is not in ru-1", pool: types.StringValue("ru-1"), segment: types.StringValue("ru-10a"), want: diag.Diagnostics{
+			diag.NewAttributeErrorDiagnostic(path.Root("segment"), "Segment not in pool",
+				`segment "ru-10a" is not in pool "ru-1": want a segment of the pool, for example, ru-1a.`),
+		}},
+		{name: "a bare pool is not a segment", pool: types.StringValue("ru-1"), segment: types.StringValue("ru-1"), want: diag.Diagnostics{
+			diag.NewAttributeErrorDiagnostic(path.Root("segment"), "Segment not in pool",
+				`segment "ru-1" is not in pool "ru-1": want a segment of the pool, for example, ru-1a.`),
+		}},
 		{name: "unknown segment", pool: types.StringValue("ru-7"), segment: types.StringUnknown()},
 		{name: "a dedicated segment is not checked against the pool", pool: types.StringValue("ru-7"), segment: types.StringValue("MSK-1"), dedicated: true},
 	} {
@@ -287,6 +295,10 @@ func TestNodegroupConfigBlockRules(t *testing.T) {
 			name: "a dedicated block with cidr is accepted", cloud: types.ObjectNull(nodegroupCloudConfigAttrTypes), dedicated: dedicated,
 			cidr: types.StringValue("10.2.0.0/24"),
 		},
+		{
+			name: "an empty cidr is rejected", cloud: types.ObjectNull(nodegroupCloudConfigAttrTypes), dedicated: dedicated,
+			cidr: types.StringValue(""), want: "character count must be at least 1",
+		},
 		{name: "both blocks are rejected", cloud: cloudConfigObject(nil), dedicated: dedicated, want: "2 attributes specified"},
 		{
 			name: "neither block is rejected", cloud: types.ObjectNull(nodegroupCloudConfigAttrTypes),
@@ -341,4 +353,21 @@ func TestNodegroupTimeoutsDocumentDedicatedDefaults(t *testing.T) {
 			"If omitted, the timeout is `1h`. For a dedicated node group, it is `2h40m`.", name)
 	}
 	assert.NotContains(t, block.Attributes["delete"].GetMarkdownDescription(), "dedicated")
+}
+
+func TestNodegroupModifyPlanRejectsResolvedDedicatedInputs(t *testing.T) {
+	r := &nodegroupResource{}
+	config := nodegroupConfig()
+	config.Segment = types.StringValue("MSK-1")
+	config.CloudNodegroupConfig = types.ObjectNull(nodegroupCloudConfigAttrTypes)
+	config.DedicatedNodegroupConfig = dedicatedConfigObject(nil)
+	config.Preemptible = types.BoolValue(true)
+	req := resource.ModifyPlanRequest{
+		Config: tfsdk.Config(nodegroupStateOf(t, r, config)), Plan: tfsdk.Plan(nodegroupStateOf(t, r, config)),
+		State: emptyNodegroupState(t, r),
+	}
+	resp := resource.ModifyPlanResponse{Plan: req.Plan}
+	r.ModifyPlan(context.Background(), req, &resp)
+	assert.Contains(t, resp.Diagnostics, diag.NewAttributeErrorDiagnostic(path.Root("preemptible"), "Preemptible dedicated node group",
+		"Dedicated node groups cannot be preemptible: remove preemptible."))
 }

@@ -81,7 +81,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			"the plan replaces the node group unless they are in `lifecycle.ignore_changes`. " +
 			"The API does not return `currency` either, so after an import the plan replaces a dedicated node group configured with it " +
 			"unless it is in `lifecycle.ignore_changes`.\n\n" +
-			"Dedicated node groups of one cluster are created one at a time. " +
+			"Dedicated node groups of one cluster that one Terraform run creates are created one at a time. " +
 			"Each of them waits until the other node groups of the cluster are `ACTIVE`, and the wait counts toward the create timeout. " +
 			"A node group in the `ERROR` status stops the create. " +
 			"The default create and update timeouts of a dedicated node group are 160 minutes.\n\n" +
@@ -314,7 +314,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			"cidr": nodegroupDocs.String(schema.StringAttribute{
 				Optional:      true,
 				Computed:      true,
-				Validators:    []validator.String{schemadoc.AlsoRequires("dedicated_nodegroup_config")},
+				Validators:    []validator.String{schemadoc.LengthAtLeast(1), schemadoc.AlsoRequires("dedicated_nodegroup_config")},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Subnet of the nodes of a dedicated node group in CIDR notation, for example, `10.2.0.0/24`.",

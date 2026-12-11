@@ -741,6 +741,18 @@ func TestNodegroupDedicated(t *testing.T) {
 		assert.Equal(t, plan.DedicatedNodegroupConfig.Attributes()["currency"],
 			readNodegroupModel(t, state).DedicatedNodegroupConfig.Attributes()["currency"])
 	})
+	t.Run("the configured spelling of the price plan UUID is kept", func(t *testing.T) {
+		fake, r := fakeNodegroupResource(t)
+
+		plan := dedicatedPlan()
+		plan.DedicatedNodegroupConfig = dedicatedConfigObject(map[string]attr.Value{"price_plan_uuid": types.StringValue("PLAN-1")})
+		got := mustCreateNodegroup(t, r, plan)
+		fake.nodegroups["nodegroup-1"].DedicatedNodegroupConfig.PricePlanUuid = "plan-1"
+
+		state, diags := readNodegroup(t, r, got)
+		require.False(t, diags.HasError(), "%v", diags)
+		assert.Equal(t, types.StringValue("PLAN-1"), readNodegroupModel(t, state).DedicatedNodegroupConfig.Attributes()["price_plan_uuid"])
+	})
 	t.Run("labels and taints change with one patch without autoscaling fields", func(t *testing.T) {
 		fake, r := fakeNodegroupResource(t)
 		prior := mustCreateNodegroup(t, r, dedicatedPlan())
@@ -748,8 +760,10 @@ func TestNodegroupDedicated(t *testing.T) {
 		plan := prior
 		plan.Labels = labelsMap(map[string]string{"role": "db"})
 		plan.Taints = taintsList("NoSchedule")
-		_, diags := updateNodegroup(t, r, prior, plan)
+		got, diags := updateNodegroup(t, r, prior, plan)
 		require.False(t, diags.HasError(), "%v", diags)
+		assert.Equal(t, plan.Labels, got.Labels)
+		assert.Equal(t, plan.Taints, got.Taints)
 		assert.Equal(t, 1, fake.callCount(routePatchNodegroup))
 		assert.Equal(t, map[string]any{"nodegroup": map[string]any{
 			"labels": map[string]any{"role": "db"},
