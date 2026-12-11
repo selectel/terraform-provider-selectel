@@ -331,3 +331,14 @@ func TestNodegroupConfigBlockRules(t *testing.T) {
 		})
 	}
 }
+
+func TestNodegroupTimeoutsDocumentDedicatedDefaults(t *testing.T) {
+	var s resource.SchemaResponse
+	(&nodegroupResource{}).Schema(context.Background(), resource.SchemaRequest{}, &s)
+	block := s.Schema.Blocks["timeouts"].(schema.SingleNestedBlock)
+	for _, name := range []string{"create", "update"} {
+		assert.Contains(t, block.Attributes[name].GetMarkdownDescription(),
+			"If omitted, the timeout is `1h`. For a dedicated node group, it is `2h40m`.", name)
+	}
+	assert.NotContains(t, block.Attributes["delete"].GetMarkdownDescription(), "dedicated")
+}

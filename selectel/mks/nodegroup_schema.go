@@ -2,6 +2,7 @@ package mks
 
 import (
 	"context"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -345,7 +346,20 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			},
 		},
 		Blocks: map[string]schema.Block{
-			"timeouts": nodegroupDocs.Timeouts(ctx, nodegroupTimeouts),
+			"timeouts": nodegroupTimeoutsBlock(ctx),
 		},
 	}
+}
+
+// nodegroupTimeoutsBlock adds the longer dedicated defaults to the create and update timeouts.
+func nodegroupTimeoutsBlock(ctx context.Context) schema.Block {
+	block := nodegroupDocs.Timeouts(ctx, nodegroupTimeouts).(schema.SingleNestedBlock)
+	dedicatedDefault := strings.TrimSuffix(dedicatedNodegroupTimeout.String(), "0s")
+	for _, name := range []string{"create", "update"} {
+		attribute := block.Attributes[name].(schema.StringAttribute)
+		attribute.MarkdownDescription += " For a dedicated node group, it is `" + dedicatedDefault + "`."
+		block.Attributes[name] = attribute
+	}
+
+	return block
 }
