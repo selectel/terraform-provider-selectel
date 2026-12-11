@@ -445,13 +445,25 @@ func TestComputedValuesOfAMovedStateStayUnknownInThePlan(t *testing.T) {
 	var cluster resource.SchemaResponse
 	(&clusterResource{}).Schema(ctx, resource.SchemaRequest{}, &cluster)
 	moved := tfsdk.State{Raw: tftypes.NewValue(tftypes.Object{}, map[string]tftypes.Value{})}
-
-	for _, name := range []string{"kube_pods_cidr", "kube_service_cidr", "router_id"} {
-		req := planmodifier.StringRequest{State: moved, StateValue: types.StringNull(), PlanValue: types.StringUnknown()}
-		resp := planmodifier.StringResponse{PlanValue: req.PlanValue}
+	plan := tfsdk.Plan{Raw: tftypes.NewValue(tftypes.Object{}, map[string]tftypes.Value{})}
+	modify := func(name string, config, planned types.String) planmodifier.StringResponse {
+		resp := planmodifier.StringResponse{PlanValue: planned}
 		for _, m := range cluster.Schema.Attributes[name].(schema.StringAttribute).PlanModifiers {
+			req := planmodifier.StringRequest{
+				State: moved, StateValue: types.StringNull(), Plan: plan, PlanValue: resp.PlanValue, ConfigValue: config,
+			}
 			m.PlanModifyString(ctx, req, &resp)
 		}
+
+		return resp
+	}
+
+	for _, name := range []string{"kube_pods_cidr", "kube_service_cidr", "router_id"} {
+		resp := modify(name, types.StringNull(), types.StringUnknown())
 		assert.True(t, resp.PlanValue.IsUnknown(), name)
+		assert.False(t, resp.RequiresReplace, name)
+	}
+	for _, name := range []string{"kube_pods_cidr", "kube_service_cidr"} {
+		assert.True(t, modify(name, types.StringValue("10.20.0.0/16"), types.StringValue("10.20.0.0/16")).RequiresReplace, name)
 	}
 }

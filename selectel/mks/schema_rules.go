@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
@@ -182,4 +183,15 @@ func (v ipv4CIDR) ValidateString(ctx context.Context, req validator.StringReques
 		resp.Diagnostics.AddAttributeError(req.Path, "Invalid CIDR",
 			fmt.Sprintf("%q %s.", req.ConfigValue.ValueString(), v.Description(ctx)))
 	}
+}
+
+// replaceIfConfigured replaces the cluster only for a configured range, so an omitted
+// range that a state moved from _v1 left null does not replace it.
+func replaceIfConfigured() planmodifier.String {
+	return schemadoc.RequiresReplaceIf(
+		func(_ context.Context, req planmodifier.StringRequest, resp *stringplanmodifier.RequiresReplaceIfFuncResponse) {
+			resp.RequiresReplace = !req.ConfigValue.IsNull()
+		},
+		"Removing it from the configuration keeps the current range.",
+	)
 }

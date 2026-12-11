@@ -269,7 +269,7 @@ func (f *fakeAPI) createCluster(w http.ResponseWriter, r *http.Request) {
 		KubeServiceCidr:               new(valueOrT(opts.KubeServiceCidr, "10.96.0.0/12")),
 		Status:                        "PENDING_CREATE",
 	}
-	if opts.NetworkId == "" {
+	if opts.NetworkId == "" && opts.NetworkType != "L3VPN" {
 		c.RouterId = "fake-router"
 	}
 	f.setWindow(&c, cmp.Or(opts.MaintenanceWindowStart, "01:00:00"))
