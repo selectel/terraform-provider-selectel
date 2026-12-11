@@ -38,6 +38,13 @@ var (
 		"volume_type":  types.StringType,
 		"local_volume": types.BoolType,
 	}
+	nodegroupDedicatedConfigAttrTypes = map[string]attr.Type{
+		"service_uuid":             types.StringType,
+		"price_plan_uuid":          types.StringType,
+		"root_size_gb":             types.Int64Type,
+		"create_storage_partition": types.BoolType,
+		"currency":                 types.StringType,
+	}
 )
 
 func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
@@ -63,13 +70,20 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 	}
 	autoscaleLimit := schema.Int64Attribute{Optional: true}
 	flavorOrCPUs := schemadoc.ExactlyOneOf("cloud_nodegroup_config.flavor_id", "cloud_nodegroup_config.cpus")
+	blockChoice := schemadoc.ExactlyOneOf("cloud_nodegroup_config", "dedicated_nodegroup_config")
 
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Creates and manages a node group of cloud servers in a Managed Kubernetes cluster using the v2 public API. " +
-			"Create the node group only in a cluster with `workers_type = \"CLOUD\"`: the API rejects a cloud node group in a cluster with `DEDICATED` workers. " +
+		MarkdownDescription: "Creates and manages a node group of cloud or dedicated servers in a Managed Kubernetes cluster using the v2 public API. " +
+			"A cluster with `workers_type = \"CLOUD\"` takes only cloud node groups, and a cluster with `workers_type = \"DEDICATED\"` takes only dedicated node groups. " +
 			"For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).\n\n" +
 			"The API does not return `cpus` and `ram_mb`, so after an import of a node group created with them " +
-			"the plan replaces the node group unless they are in `lifecycle.ignore_changes`.\n\n" +
+			"the plan replaces the node group unless they are in `lifecycle.ignore_changes`. " +
+			"The API does not return `currency` either, so after an import the plan replaces a dedicated node group configured with it " +
+			"unless it is in `lifecycle.ignore_changes`.\n\n" +
+			"Dedicated node groups of one cluster are created one at a time. " +
+			"Each of them waits until the other node groups of the cluster are `ACTIVE`, and the wait counts toward the create timeout. " +
+			"A node group in the `ERROR` status stops the create. " +
+			"The default create and update timeouts of a dedicated node group are 160 minutes.\n\n" +
 			"A cluster created inside its maintenance window can enter the `MAINTENANCE` status at once. " +
 			"A node group created in the same apply then fails with a conflict error, and a later apply creates it. " +
 			"Learn more about [" + maintenanceWindowLink.Title + "](" + maintenanceWindowLink.URL + ").",
@@ -95,13 +109,15 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 					schemadoc.RequiresReplace(),
 				},
 			}, projectIDField),
+			"pool": nodegroupDocs.Region(),
 			"segment": nodegroupDocs.String(schema.StringAttribute{
 				Required:      true,
 				Validators:    []validator.String{schemadoc.LengthAtLeast(1)},
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Pool segment where the nodes of the node group are located. The node group is in the pool of the segment.",
-				Concept:    schemadoc.LocationLink("available pool segments", "managed-kubernetes"),
+				Definition: "Location of the nodes of the node group: for a cloud node group, a segment of `pool`, for example, `ru-7a`; " +
+					"for a dedicated node group, the location of the dedicated servers, for example, `SPB-2`, as returned by the `selectel_dedicated_location_v1` data source.",
+				Concept: schemadoc.LocationLink("available pool segments", "managed-kubernetes"),
 			}),
 			"nodes_count": nodegroupDocs.Int64(schema.Int64Attribute{
 				Optional:      true,
@@ -153,7 +169,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Default:  schemadoc.StaticBool(false),
 			}, schemadoc.Field{
 				Definition: "Enables or disables autoscaling of the node group between `autoscale_min_nodes` and `autoscale_max_nodes`.",
-				Behavior:   "If `true`, set `autoscale_min_nodes` and `autoscale_max_nodes`.",
+				Behavior:   "If `true`, set `autoscale_min_nodes` and `autoscale_max_nodes`. Dedicated node groups do not support autoscaling.",
 				Concept: schemadoc.Link{
 					Title: "Autoscaling",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/autoscaling/",
@@ -161,11 +177,11 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"autoscale_min_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
 				Definition: "Minimum number of nodes while autoscaling is enabled.",
-				Behavior:   "Required when `enable_autoscale` is `true`.",
+				Behavior:   "Required when `enable_autoscale` is `true`. Dedicated node groups do not support autoscaling.",
 			}),
 			"autoscale_max_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
 				Definition: "Maximum number of nodes while autoscaling is enabled.",
-				Behavior:   "Required when `enable_autoscale` is `true`.",
+				Behavior:   "Required when `enable_autoscale` is `true`. Dedicated node groups do not support autoscaling.",
 			}),
 			"user_data": nodegroupDocs.String(replacedString(), schemadoc.Field{
 				Definition: "Script in Base64 that the nodes run on their first boot.",
@@ -176,8 +192,8 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"install_nvidia_device_plugin": nodegroupDocs.Bool(replacedBool(), schemadoc.Field{
 				Definition: "Enables or disables the installation of the NVIDIA Device Plugin and GPU drivers on the nodes.",
-				Behavior: "If omitted, the API enables it for a GPU flavor. " +
-					"If `true`, set `cloud_nodegroup_config.flavor_id` to a GPU flavor instead of `cpus` and `ram_mb`.",
+				Behavior: "If omitted, the API enables it for a GPU flavor or a dedicated server with a GPU. " +
+					"For a cloud node group, if `true`, set `cloud_nodegroup_config.flavor_id` to a GPU flavor instead of `cpus` and `ram_mb`.",
 			}),
 			"preemptible": nodegroupDocs.Bool(schema.BoolAttribute{
 				Optional:      true,
@@ -186,14 +202,15 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				PlanModifiers: []planmodifier.Bool{schemadoc.BoolRequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Whether the nodes are preemptible.",
+				Behavior:   "Dedicated node groups cannot be preemptible.",
 				Concept: schemadoc.Link{
 					Title: "Preemptible node groups",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/preemptible-node-groups/",
 				},
 			}),
-			"cloud_nodegroup_config": schema.SingleNestedAttribute{
-				Required:            true,
-				MarkdownDescription: "Configuration of the cloud servers of the nodes. Changing any of its arguments creates a new node group.",
+			"cloud_nodegroup_config": nodegroupDocs.Object(schema.SingleNestedAttribute{
+				Optional:   true,
+				Validators: []validator.Object{blockChoice},
 				Attributes: map[string]schema.Attribute{
 					"flavor_id": nodegroupDocs.String(schema.StringAttribute{
 						Optional:      true,
@@ -246,9 +263,64 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 							"a different value fails the apply after the node group is created.",
 					}),
 				},
-			},
+			}, schemadoc.Field{
+				Definition: "Configuration of the cloud servers of the nodes.",
+				Behavior:   "Changing any of its arguments creates a new node group.",
+			}),
+			"dedicated_nodegroup_config": nodegroupDocs.Object(schema.SingleNestedAttribute{
+				Optional:   true,
+				Validators: []validator.Object{blockChoice},
+				Attributes: map[string]schema.Attribute{
+					"service_uuid": nodegroupDocs.String(schema.StringAttribute{
+						Required:      true,
+						PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
+					}, schemadoc.Field{
+						Definition: "Unique identifier of the dedicated server configuration of the nodes.",
+						Source:     schemadoc.FromDataSource("selectel_dedicated_configuration_v1", "configuration ID"),
+					}),
+					"price_plan_uuid": nodegroupDocs.String(schema.StringAttribute{
+						Required:      true,
+						PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
+					}, schemadoc.Field{
+						Definition: "Unique identifier of the price plan of the dedicated servers.",
+						Source:     schemadoc.FromDataSource("selectel_dedicated_price_plan_v1", "price plan ID"),
+					}),
+					"root_size_gb": nodegroupDocs.Int64(schema.Int64Attribute{
+						Optional:      true,
+						Computed:      true,
+						PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown(), schemadoc.RequiresReplaceInt64()},
+					}, schemadoc.Field{
+						Definition: "Size of the root partition of each node in GB.",
+						Behavior:   "If omitted, the API sets 100.",
+					}),
+					"create_storage_partition": nodegroupDocs.Bool(replacedBool(), schemadoc.Field{
+						Definition: "Specifies if the disk space left after the root partition becomes a storage partition on each node.",
+						Behavior:   "If omitted, the API sets `true`.",
+					}),
+					"currency": nodegroupDocs.String(schema.StringAttribute{
+						Optional:      true,
+						Validators:    []validator.String{schemadoc.OneOf(string(mksclient.Main), string(mksclient.Bonus))},
+						PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
+					}, schemadoc.Field{
+						Definition: "Balance that pays for the dedicated servers.",
+						Behavior:   "If omitted, the API uses `main`.",
+					}),
+				},
+			}, schemadoc.Field{
+				Definition: "Configuration of the dedicated servers of the nodes.",
+				Behavior:   "Changing any of its arguments creates a new node group.",
+			}),
+			"cidr": nodegroupDocs.String(schema.StringAttribute{
+				Optional:      true,
+				Computed:      true,
+				Validators:    []validator.String{schemadoc.AlsoRequires("dedicated_nodegroup_config")},
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
+			}, schemadoc.Field{
+				Definition: "Subnet of the nodes of a dedicated node group in CIDR notation, for example, `10.2.0.0/24`.",
+				Behavior:   "If omitted, the API picks a free `/24` subnet.",
+			}),
 			"nodegroup_type": nodegroupDocs.String(computedString(), schemadoc.Field{
-				Definition: "Type of the node group: `STANDARD` or `GPU`.",
+				Definition: "Type of the node group: `STANDARD`, `GPU`, `DEDICATED` or `DEDICATED_GPU`.",
 			}),
 			"status": nodegroupDocs.String(computedString(), schemadoc.Field{
 				Definition: "Node group status.",
