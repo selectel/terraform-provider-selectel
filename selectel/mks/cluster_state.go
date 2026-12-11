@@ -266,11 +266,7 @@ func (m *clusterModel) fromAPI(ctx context.Context, c *mksclient.ClusterDetailed
 	m.CNIType = types.StringValue(string(c.CniType))
 	m.Status = types.StringValue(string(c.Status))
 	m.KubeAPIIP = types.StringValue(c.KubeApiIp)
-	m.RouterID = types.StringNull()
-	if c.RouterId != "" {
-		// The API omits the router of a pre-created network.
-		m.RouterID = types.StringValue(c.RouterId)
-	}
+	m.RouterID = types.StringValue(c.RouterId)
 
 	m.CNICiliumSettings = types.ObjectNull(ciliumAttrTypes)
 	if c.CniCiliumSettings != nil {

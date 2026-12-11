@@ -86,8 +86,8 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			"For more information about Managed Kubernetes, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/).\n\n" +
 			"When a `kube_version`, `kubernetes_options`, or `cni_cilium_settings` task fails, the API has already recorded the new values, " +
 			"so the next plan shows no change. Check `status`.\n\n" +
-			"The API does not return `subnet_cidr`, so after an import of a cluster created with it " +
-			"the plan replaces the cluster unless it is in `lifecycle.ignore_changes`.",
+			"The API does not return `subnet_cidr`, so adding it to the configuration of an imported cluster " +
+			"or of a cluster created without it replaces the cluster, unless it is in `lifecycle.ignore_changes`.",
 		Attributes: map[string]schema.Attribute{
 			"id": clusterDocs.ID(),
 			"name": clusterDocs.String(schema.StringAttribute{
@@ -196,24 +196,36 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Definition: "Private IPv4 range of the node subnet that the API creates for the cluster. " +
 					"Applicable only if `workers_type` is `CLOUD`.",
 				Behavior: "If omitted, the API uses `10.222.0.0/16`. The range must not overlap the other cluster ranges.",
+				Concept: schemadoc.Link{
+					Title: "Cluster networks",
+					URL:   "https://docs.selectel.ru/en/managed-kubernetes/networks/about-networks/",
+				},
 			}),
 			"kube_pods_cidr": clusterDocs.String(schema.StringAttribute{
 				Optional:      true,
 				Computed:      true,
 				Validators:    []validator.String{ipv4CIDRBetween(12, 16)},
-				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Private IPv4 range from which the pods receive their IP addresses.",
 				Behavior:   "If omitted, the API uses `10.10.0.0/16`. The range must not overlap the other cluster ranges.",
+				Concept: schemadoc.Link{
+					Title: "Cluster networks",
+					URL:   "https://docs.selectel.ru/en/managed-kubernetes/networks/about-networks/",
+				},
 			}),
 			"kube_service_cidr": clusterDocs.String(schema.StringAttribute{
 				Optional:      true,
 				Computed:      true,
 				Validators:    []validator.String{ipv4CIDRBetween(12, 24)},
-				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Private IPv4 range from which the Kubernetes services receive their cluster IP addresses.",
 				Behavior:   "If omitted, the API uses `10.96.0.0/12`. The range must not overlap the other cluster ranges.",
+				Concept: schemadoc.Link{
+					Title: "Cluster networks",
+					URL:   "https://docs.selectel.ru/en/managed-kubernetes/networks/about-networks/",
+				},
 			}),
 			"private_kube_api": clusterDocs.Bool(schema.BoolAttribute{
 				Optional:      true,
@@ -406,7 +418,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			}),
 			"router_id": clusterDocs.String(schema.StringAttribute{
 				Computed:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown()},
 			}, schemadoc.Field{
 				Definition: "Unique identifier of the router that the API created for the cluster subnet.",
 				Behavior:   "Empty if the cluster uses a pre-created network and subnet.",

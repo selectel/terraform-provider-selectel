@@ -170,6 +170,7 @@ func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp
 	resp.Diagnostics.Append(d...)
 
 	// _v1 has no workers_type: Read sets it, but plan -refresh=false skips Read, and a null would replace the cluster.
+	// The CIDRs are null for the same reason: with plan -refresh=false a configured CIDR replaces the cluster.
 	state := clusterModel{
 		ID:                            types.StringPointerValue(v1.ID),
 		Name:                          types.StringPointerValue(v1.Name),

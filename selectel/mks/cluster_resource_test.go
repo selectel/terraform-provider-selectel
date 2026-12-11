@@ -1119,15 +1119,17 @@ func TestClusterCIDRs(t *testing.T) {
 	require.False(t, diags.HasError(), "%v", diags)
 	got := readClusterModel(t, state)
 	assert.Equal(t, types.StringValue("10.20.0.0/16"), got.KubePodsCIDR)
+	assert.Equal(t, types.StringValue("10.100.0.0/16"), got.KubeServiceCIDR)
+	assert.Equal(t, types.StringValue("fake-router"), got.RouterID)
 	assert.True(t, got.SubnetCIDR.IsNull())
 }
 
-func TestClusterRouterIDOfAPreCreatedNetworkIsNull(t *testing.T) {
+func TestClusterRouterIDOfAPreCreatedNetworkIsEmpty(t *testing.T) {
 	_, r := fakeResource(t)
 
 	plan := clusterPlan()
 	plan.NetworkID = types.StringValue(testClusterID)
-	assert.True(t, mustCreate(t, r, plan).RouterID.IsNull())
+	assert.Equal(t, types.StringValue(""), mustCreate(t, r, plan).RouterID)
 }
 
 func TestClusterSchemaDefaults(t *testing.T) {
