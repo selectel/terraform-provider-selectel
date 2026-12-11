@@ -4,7 +4,6 @@
 IMPROVEMENTS:
 
 * Update dbaas docs: add PGVector type, fix syntax errors, set the latest versions in the examples ([#455](https://github.com/selectel/terraform-provider-selectel/pull/455))
-* Update golang.org/x/* dependencies ([#461](https://github.com/selectel/terraform-provider-selectel/pull/461))
 
 ## 9.10.0 (December 7, 2026)
 
