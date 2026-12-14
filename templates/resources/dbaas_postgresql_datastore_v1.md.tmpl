@@ -10,7 +10,7 @@ For example, the {{ .SchemaMarkdown }} template can be used to replace manual sc
 
 # selectel\_dbaas\_postgresql\_datastore\_v1
 
-Creates and manages a PostgreSQL cluster using public API v1. Applicable to PostgreSQL, PostgreSQL for 1C, and PostgreSQL TimescaleDB clusters. For more information about Managed Databases, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/), [PostgreSQL for 1C](https://docs.selectel.ru/en/cloud/managed-databases/postgresql-for-1c/), and [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/).
+Creates and manages a PostgreSQL cluster using public API v1. Applicable to PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, and PostgreSQL PGVector clusters. For more information about Managed Databases, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/), [PostgreSQL for 1C](https://docs.selectel.ru/en/cloud/managed-databases/postgresql-for-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/), and [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/).
 
 ## Example usage
 
@@ -38,7 +38,7 @@ Creates and manages a PostgreSQL cluster using public API v1. Applicable to Post
 
 * `flavor_id` - (Optional) Unique identifier of the flavor for the cluster. Can be skipped when `flavor` is set. You can retrieve information about available flavors with the [selectel_dbaas_flavor_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/dbaas_flavor_v1) data source.
 
-* `flavor` - (Optional) Flavor configuration for the cluster. You can retrieve information about available flavors with the [selectel_dbaas_flavor_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/dbaas_flavor_v1) data source. Learn more about available configurations for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/configurations/), [PostgreSQL for 1C](https://docs.selectel.ru/en/cloud/managed-databases/postgresql-for-1c/configurations-1c/), and [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/configurations/).
+* `flavor` - (Optional) Flavor configuration for the cluster. You can retrieve information about available flavors with the [selectel_dbaas_flavor_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/dbaas_flavor_v1) data source. Learn more about available configurations for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/configurations/), [PostgreSQL for 1C](https://docs.selectel.ru/en/cloud/managed-databases/postgresql-for-1c/configurations-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/configurations/), and [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/configurations/).
 
   * `vcpus` - (Required) Number of vCPUs.
 
@@ -46,9 +46,9 @@ Creates and manages a PostgreSQL cluster using public API v1. Applicable to Post
 
   * `disk` - (Required) Volume size in GB.
 
-  * `disk_type` - (Optional) Volume type. Available values are `local` and `network-ultra`. The default value is `local.` Learn more about volumes for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/volumes/), [PostgreSQL for 1C](https://docs.selectel.ru/en/cloud/managed-databases/postgresql-for-1c/volumes/) and [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/volumes).
+  * `disk_type` - (Optional) Volume type. Available values are `local` and `network-ultra`. The default value is `local.` Learn more about volumes for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/volumes/), [PostgreSQL for 1C](https://docs.selectel.ru/en/cloud/managed-databases/postgresql-for-1c/volumes/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/volumes/), and [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/volumes/).
 
-* `pooler` - (Optional) Configures a connection pooler for the cluster. Applicable to PostgreSQL and PostgreSQL TimescaleDB.
+* `pooler` - (Optional) Configures a connection pooler for the cluster. Applicable to PostgreSQL, PostgreSQL TimescaleDB, and PostgreSQL PGVector.
 
   * `mode` - (Required) Pooling mode. Available values are `session`, `transaction`, and `statement`. The default value is `transaction.` Learn more about pooling modes for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/connection-pooler/#pooling-modes) and [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/connection-pooler/#pooling-modes).
 
@@ -72,9 +72,9 @@ Creates and manages a PostgreSQL cluster using public API v1. Applicable to Post
 
 * `backup_retention_days` - (Optional) Number of days to retain backups.
 
-* `logs` - (Optional) Name of an existing or a new log group in the [Logs](https://docs.selectel.ru/en/logs/about-logs/) service. The name must start with the prefix 's/dbaas/'. It can contain uppercase and lowercase letters, digits and symbols (underscore, hyphen, forward slash, period and hash). The name cannot exceed 512 symbols. For example, s/dbaas/My-first-group. Learn more about logs for [PostgreSQL](https://docs.selectel.ru/en/managed-databases/postgresql/logs/), [PostgreSQL for 1C](https://docs.selectel.ru/en/managed-databases/postgresql-for-1c/logs/) and [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/managed-databases/timescaledb/logs/).
+* `logs` - (Optional) Name of an existing or a new log group in the [Logs](https://docs.selectel.ru/en/logs/about-logs/) service. The name must start with the prefix 's/dbaas/'. It can contain uppercase and lowercase letters, digits, and symbols (underscore, hyphen, forward slash, period, and hash). The name cannot exceed 512 characters. For example, s/dbaas/My-first-group. Learn more about logs for [PostgreSQL](https://docs.selectel.ru/en/managed-databases/postgresql/logs/), [PostgreSQL for 1C](https://docs.selectel.ru/en/managed-databases/postgresql-for-1c/logs/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/managed-databases/timescaledb/logs/), and [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/logs/).
 
-* `security_groups` - (Optional) List of security groups. If no security group UUIDs are specified when creating the cluster, a default security group will be created and its UUID will be assigned automatically. A cluster must have at least one security group. Learn more about security groups for [PostgreSQL](https://docs.selectel.ru/en/managed-databases/postgresql/network-access-control/#security-groups-in-managed-databases), [PostgreSQL for 1C](https://docs.selectel.ru/en/managed-databases/postgresql-for-1c/network-access-control-1c/#security-groups-in-managed-databases) and [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/managed-databases/timescaledb/network-access-control/#security-groups-in-managed-databases).
+* `security_groups` - (Optional) List of security groups. If no security group UUIDs are specified when creating the cluster, a default security group will be created and its UUID will be assigned automatically. A cluster must have at least one security group. Learn more about security groups for [PostgreSQL](https://docs.selectel.ru/en/managed-databases/postgresql/network-access-control/#security-groups-in-managed-databases), [PostgreSQL for 1C](https://docs.selectel.ru/en/managed-databases/postgresql-for-1c/network-access-control-1c/#security-groups-in-managed-databases), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/managed-databases/timescaledb/network-access-control/#security-groups-in-managed-databases), and [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/network-access-control/#security-groups-in-managed-databases).
 
 ## Attributes Reference
 
@@ -92,7 +92,7 @@ export OS_USERNAME=<username>
 export OS_PASSWORD=<password>
 export INFRA_PROJECT_ID=<selectel_project_id>
 export INFRA_REGION=<selectel_pool>
-terraform import selectel_dbaas_mysql_datastore_v1.cluster_1 <datastore_id>
+terraform import selectel_dbaas_postgresql_datastore_v1.cluster_1 <datastore_id>
 ```
 
 where:

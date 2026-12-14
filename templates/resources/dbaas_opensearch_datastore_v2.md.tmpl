@@ -6,7 +6,7 @@ description: |-
 
 # selectel\_dbaas\_opensearch\_datastore\_v2
 
-Creates and manages a OpenSearch cluster using public API v2. For more information about Managed Databases, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-databases/opensearch/).
+Creates and manages an OpenSearch cluster using public API v2. For more information about Managed Databases, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-databases/opensearch/).
 
 ## Example usage
 
@@ -106,7 +106,7 @@ resource "selectel_dbaas_opensearch_datastore_v2" "cluster_1" {
 
 * `security_groups` - (Optional) List of security group UUIDs. If no security group UUIDs are specified when creating the cluster, the cluster is created without security groups — no default security group is assigned automatically. Changing this updates the security groups of the cluster. Learn more about security groups for [OpenSearch](https://docs.selectel.ru/en/managed-databases/opensearch/network-access-control/#security-groups-in-managed-databases).
 
-* `log_platform` - (Optional) Name of an existing or a new log group in the [Logs](https://docs.selectel.ru/en/logs/about-logs/) service. The name must start with the prefix `s/dbaas/`. It can contain uppercase and lowercase letters, digits and symbols (underscore, hyphen, forward slash, period and hash). The name cannot exceed 512 symbols. For example, `s/dbaas/My-first-group`. Learn more about [Logs](https://docs.selectel.ru/en/managed-databases/opensearch/logs/).
+* `log_platform` - (Optional) Name of an existing or a new log group in the [Logs](https://docs.selectel.ru/en/logs/about-logs/) service. The name must start with the prefix `s/dbaas/`. It can contain uppercase and lowercase letters, digits, and symbols (underscore, hyphen, forward slash, period, and hash). The name cannot exceed 512 characters. For example, `s/dbaas/My-first-group`. Learn more about [Logs](https://docs.selectel.ru/en/managed-databases/opensearch/logs/).
 
   * `log_group` - (Required) Name of the log group.
 

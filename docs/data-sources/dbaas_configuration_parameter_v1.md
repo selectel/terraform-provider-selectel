@@ -6,7 +6,7 @@ description: |-
 
 # selectel\_dbaas\_configuration_parameter_v1
 
-Provides a list of configuration parameters available for Managed Databases. For more information about configuration parameters, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/settings/), [PostgreSQL for 1C](https://docs.selectel.ru/en/cloud/managed-databases/postgresql-for-1c/settings-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/settings/), [MySQL semi-sync](https://docs.selectel.ru/en/cloud/managed-databases/mysql-semi-sync/settings/), [MySQL sync](https://docs.selectel.ru/en/cloud/managed-databases/mysql-sync/settings/), [Redis](https://docs.selectel.ru/en/cloud/managed-databases/redis/eviction-policy/), and [Kafka](https://docs.selectel.ru/en/cloud/managed-databases/kafka/settings/).
+Provides a list of configuration parameters available for Managed Databases. Applicable to PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, PostgreSQL PGVector, MySQL semi-sync, MySQL sync, Redis, and Kafka clusters. To get configuration parameters for ClickHouse clusters, use the [selectel_dbaas_clickhouse_configuration_parameter_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/dbaas_clickhouse_configuration_parameter_v2) data source. For more information about configuration parameters, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/settings/), [PostgreSQL for 1C](https://docs.selectel.ru/en/cloud/managed-databases/postgresql-for-1c/settings-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/settings/), [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/settings/), [MySQL semi-sync](https://docs.selectel.ru/en/cloud/managed-databases/mysql-semi-sync/settings/), [MySQL sync](https://docs.selectel.ru/en/cloud/managed-databases/mysql-sync/settings/), [Redis](https://docs.selectel.ru/en/cloud/managed-databases/redis/eviction-policy/), and [Kafka](https://docs.selectel.ru/en/cloud/managed-databases/kafka/settings/).
 
 ## Example Usage
 
@@ -23,7 +23,7 @@ data "selectel_dbaas_configuration_parameter_v1" "configuration_parameter_1" {
 
 * `region` - (Required) Pool where the database is located, for example, `ru-3`. Learn more about available pools in the [Availability matrix](https://docs.selectel.ru/en/control-panel-actions/availability-matrix/#managed-databases).
 
-* `filter` - (Optional) Values to filter available extensions.
+* `filter` - (Optional) Values to filter available extensions:
 
   * `datastore_type_id` - (Optional) Unique identifier of the cluster type for which you get configuration parameters. You can retrieve information about available cluster types with the [selectel_dbaas_datastore_type_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/dbaas_datastore_type_v1) data source.
 

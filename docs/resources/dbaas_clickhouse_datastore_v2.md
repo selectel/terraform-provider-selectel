@@ -85,7 +85,7 @@ resource "selectel_dbaas_clickhouse_datastore_v2" "cluster_1" {
 
   * `node_count` - (Required) Number of nodes in the group. Must be at least `1` for `DATA` role and `3` for `KEEPER` role.
 
-  * `weight` - (Optional) Weight of the node group. Used for `DATA` role groups to distribute data across shards. Must be greater than `0` for `DATA` role. Not applicable for `KEEPER` role. The default value is `0`.
+  * `weight` - (Optional) Weight of the node group. Used for `DATA` role groups to distribute data across shards. Must be greater than `0` for `DATA` role. Not applicable for `KEEPER` role.
 
   * `has_public_ips` - (Optional) Assigns public IP addresses to the nodes in the group. The network configuration must meet the requirements. Not applicable for `KEEPER` role. Learn more about [public IP addresses and the required network configuration](https://docs.selectel.ru/en/managed-databases/clickhouse/public-ip/).
 
@@ -107,7 +107,7 @@ resource "selectel_dbaas_clickhouse_datastore_v2" "cluster_1" {
 
 * `security_groups` - (Optional) List of security groups. If no security group UUIDs are specified when creating the cluster, a default security group will be created and its UUID will be assigned automatically. A cluster must have at least one security group. Learn more about security groups for [ClickHouse](https://docs.selectel.ru/en/managed-databases/clickhouse/network-access-control/#security-groups-in-managed-databases).
 
-* `log_platform` - (Optional) Name of an existing or a new log group in the [Logs](https://docs.selectel.ru/en/logs/about-logs/) service. The name must start with the prefix `s/dbaas/`. It can contain uppercase and lowercase letters, digits and symbols (underscore, hyphen, forward slash, period and hash). The name cannot exceed 512 symbols. For example, `s/dbaas/My-first-group`. Learn more about [Logs](https://docs.selectel.ru/en/managed-databases/clickhouse/logs/).
+* `log_platform` - (Optional) Name of an existing or a new log group in the [Logs](https://docs.selectel.ru/en/logs/about-logs/) service. The name must start with the prefix `s/dbaas/`. It can contain uppercase and lowercase letters, digits, and symbols (underscore, hyphen, forward slash, period, and hash). The name cannot exceed 512 characters. For example, `s/dbaas/My-first-group`. Learn more about [Logs](https://docs.selectel.ru/en/managed-databases/clickhouse/logs/).
 
   * `log_group` - (Required) Name of the log group.
 
