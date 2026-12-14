@@ -104,6 +104,9 @@ func clusterPlan() clusterModel {
 	m.NetworkID = types.StringUnknown()
 	m.SubnetID = types.StringUnknown()
 	m.CloudSubnetCIDR = types.StringUnknown()
+	m.KubePodsCIDR = types.StringUnknown()
+	m.KubeServiceCIDR = types.StringUnknown()
+	m.RouterID = types.StringUnknown()
 	m.MaintenanceWindowEnd = types.StringUnknown()
 
 	return m
