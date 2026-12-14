@@ -1,3 +1,13 @@
+## 9.10.2 (Unreleased)
+
+BUG FIXES:
+
+* Update github.com/selectel/secretsmanager-go to v0.4.0: clearing `description` of a `selectel_secretsmanager_secret_v1` secret now actually removes it ([#464](https://github.com/selectel/terraform-provider-selectel/pull/464)).
+
+IMPROVEMENTS:
+
+* Update github.com/selectel/secretsmanager-go to v0.4.0 with clearer API errors: a plain-text 404 is now reported as `NOT_FOUND` instead of `INTERNAL_APP_ERROR`, and `UNAUTHORIZED` is no longer reported as `INTERNAL_SERVER_ERROR` ([#464](https://github.com/selectel/terraform-provider-selectel/pull/464)).
+
 ## 9.10.1 (December 11, 2026)
 
 IMPROVEMENTS:
