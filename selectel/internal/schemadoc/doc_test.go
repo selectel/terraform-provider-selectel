@@ -253,6 +253,50 @@ func TestNestedExactlyOneOf(t *testing.T) {
 	}
 }
 
+func TestObjectExactlyOneOf(t *testing.T) {
+	docs := schemadoc.Resource{Name: "node group"}
+	choice := schemadoc.ExactlyOneOf("cloud", "dedicated")
+	block := func(definition string) schema.SingleNestedAttribute {
+		return docs.Object(schema.SingleNestedAttribute{
+			Optional:   true,
+			Validators: []validator.Object{choice},
+			Attributes: map[string]schema.Attribute{"size": schema.Int64Attribute{Optional: true}},
+		}, schemadoc.Field{Definition: definition})
+	}
+	cloud := block("Configuration of the cloud servers.")
+	assert.Equal(t, "Configuration of the cloud servers. Set exactly one of `cloud` and `dedicated`.", cloud.MarkdownDescription)
+
+	s := schema.Schema{Attributes: map[string]schema.Attribute{"cloud": cloud, "dedicated": block("Configuration of the dedicated servers.")}}
+	blockType := tftypes.Object{AttributeTypes: map[string]tftypes.Type{"size": tftypes.Number}}
+	objectType := types.ObjectType{AttrTypes: map[string]attr.Type{"size": types.Int64Type}}
+	set := tftypes.NewValue(blockType, map[string]tftypes.Value{"size": tftypes.NewValue(tftypes.Number, 1)})
+	unset := tftypes.NewValue(blockType, nil)
+	for _, tt := range []struct {
+		name      string
+		cloud     tftypes.Value
+		dedicated tftypes.Value
+		wantErr   bool
+	}{
+		{name: "one block is accepted", cloud: set, dedicated: unset},
+		{name: "both blocks are rejected", cloud: set, dedicated: set, wantErr: true},
+		{name: "neither block is rejected", cloud: unset, dedicated: unset, wantErr: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			raw := tftypes.NewValue(tftypes.Object{AttributeTypes: map[string]tftypes.Type{"cloud": blockType, "dedicated": blockType}},
+				map[string]tftypes.Value{"cloud": tt.cloud, "dedicated": tt.dedicated})
+			value := types.ObjectNull(objectType.AttrTypes)
+			if !tt.cloud.IsNull() {
+				value = types.ObjectValueMust(objectType.AttrTypes, map[string]attr.Value{"size": types.Int64Value(1)})
+			}
+			var response validator.ObjectResponse
+			cloud.Validators[0].ValidateObject(context.Background(), validator.ObjectRequest{
+				Path: path.Root("cloud"), PathExpression: path.MatchRoot("cloud"), ConfigValue: value, Config: tfsdk.Config{Schema: s, Raw: raw},
+			}, &response)
+			assert.Equal(t, tt.wantErr, response.Diagnostics.HasError(), "%v", response.Diagnostics)
+		})
+	}
+}
+
 func TestEnumInDataSource(t *testing.T) {
 	// Adding a format changes both the accepted configuration and its documentation.
 	for _, formats := range [][]string{{"raw"}, {"raw", "qcow2"}, {"raw", "qcow2", "vmdk"}} {
