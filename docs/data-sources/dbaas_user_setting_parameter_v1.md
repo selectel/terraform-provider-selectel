@@ -6,9 +6,11 @@ description: |-
 
 # selectel\_dbaas\_user\_setting\_parameter\_v1
 
-Provides a list of per-user setting parameters available for Managed Databases. Supported only for PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, and PGVector. For more information about user settings, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/managed-databases/postgresql/manage-users/), [PostgreSQL for 1C](https://docs.selectel.ru/en/managed-databases/postgresql-for-1c/manage-users-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/managed-databases/timescaledb/manage-users/), and [PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/manage-users/).
+Provides a list of per-user setting parameters available for Managed Databases. Supported only for PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, and PostgreSQL PGVector. For more information about user settings, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/managed-databases/postgresql/manage-users/), [PostgreSQL for 1C](https://docs.selectel.ru/en/managed-databases/postgresql-for-1c/manage-users-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/managed-databases/timescaledb/manage-users/), and [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/manage-users/).
 
 ## Example Usage
+
+### Filter by name
 
 ```terraform
 data "selectel_dbaas_user_setting_parameter_v1" "user_setting_parameter_1" {
@@ -21,7 +23,9 @@ data "selectel_dbaas_user_setting_parameter_v1" "user_setting_parameter_1" {
 }
 ```
 
-Filter by `datastore_id` to list only the parameters that are relevant to the type of a specific cluster. Without this filter, the same parameter is returned multiple times, once per each supported cluster type (PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, and PGVector):
+### Filter by a specific cluster
+
+Filter by `datastore_id` to list only the parameters that are relevant to the type of a specific cluster. Without this filter, the same parameter is returned multiple times, once per each supported cluster type (PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, and PostgreSQL PGVector):
 
 ```terraform
 data "selectel_dbaas_user_setting_parameter_v1" "user_setting_parameter_2" {

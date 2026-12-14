@@ -6,7 +6,7 @@ description: |-
 
 # selectel\_dbaas\_clickhouse\_configuration\_parameter\_v2
 
-Provides a list of configuration parameters available for Managed ClickHouse clusters. For more information about configuration parameters, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-databases/clickhouse/settings/).
+Provides a list of configuration parameters available for ClickHouse clusters. For more information about ClickHouse configuration parameters, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-databases/clickhouse/settings/).
 
 ## Example Usage
 
@@ -23,7 +23,7 @@ data "selectel_dbaas_clickhouse_configuration_parameter_v2" "configuration_param
 
 * `region` - (Required) Pool where the database is located, for example, `ru-3`. Learn more about available pools in the [Availability matrix](https://docs.selectel.ru/en/control-panel-actions/availability-matrix/#managed-databases).
 
-* `filter` - (Optional) Values to filter available configuration parameters.
+* `filter` - (Optional) Values to filter available configuration parameters:
 
   * `datastore_type_id` - (Optional) Unique identifier of the cluster type for which you get configuration parameters. You can retrieve information about available cluster types with the [selectel_dbaas_datastore_type_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/dbaas_datastore_type_v2) data source.
 
