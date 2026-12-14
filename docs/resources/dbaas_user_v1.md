@@ -6,11 +6,11 @@ description: |-
 
 # selectel\_dbaas\_user\_v1
 
-Creates and manages a user in Managed Databases using public API v1. Not applicable to Redis. For more information about managing users in Managed Databases, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/managed-databases/postgresql/manage-users/), [PostgreSQL for 1C](https://docs.selectel.ru/en/managed-databases/postgresql-for-1c/manage-users-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/managed-databases/timescaledb/manage-users/), [PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/manage-users/), [MySQL semi-sync](https://docs.selectel.ru/en/managed-databases/mysql-semi-sync/manage-users/), [MySQL sync](https://docs.selectel.ru/en/managed-databases/mysql-sync/manage-users/), and [Kafka](https://docs.selectel.ru/en/managed-databases/kafka/manage-users/).
+Creates and manages a user in Managed Databases using public API v1. Not applicable to Redis. For more information about managing users in Managed Databases, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/managed-databases/postgresql/manage-users/), [PostgreSQL for 1C](https://docs.selectel.ru/en/managed-databases/postgresql-for-1c/manage-users-1c/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/managed-databases/timescaledb/manage-users/), [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/manage-users/), [MySQL semi-sync](https://docs.selectel.ru/en/managed-databases/mysql-semi-sync/manage-users/), [MySQL sync](https://docs.selectel.ru/en/managed-databases/mysql-sync/manage-users/), and [Kafka](https://docs.selectel.ru/en/managed-databases/kafka/manage-users/).
 
 ## Example usage
 
-### PostgreSQL, PostgreSQL for 1C, and PostgreSQL TimescaleDB
+### PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, and PostgreSQL PGVector
 
 ```terraform
 resource "selectel_dbaas_user_v1" "user_1" {
@@ -55,7 +55,7 @@ resource "selectel_dbaas_user_v1" "user_1" {
 
 ## Argument Reference
 
-* `name` - (Required, Sensitive) User name. Changing this creates a new user.
+* `name` - (Required) User name. Changing this creates a new user.
 
 * `password` - (Required, Sensitive) User password.
 
@@ -63,9 +63,9 @@ resource "selectel_dbaas_user_v1" "user_1" {
 
 * `region` - (Required) Pool where the database is located, for example, `ru-3`. Changing this creates a new user. Learn more about available pools in the [Availability matrix](https://docs.selectel.ru/en/control-panel-actions/availability-matrix/#managed-databases).
 
-* `datastore_id` - (Required) Unique identifier of the associated cluster. Changing this creates a new user. Retrieved from the [selectel_dbaas_postgresql_datastore_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/dbaas_postgresql_datastore_v1) or [selectel_dbaas_mysql_datastore_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/dbaas_mysql_datastore_v1) resource depending on the cluster type you use.
+* `datastore_id` - (Required) Unique identifier of the associated cluster. Changing this creates a new user. Retrieved from the [selectel_dbaas_postgresql_datastore_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/dbaas_postgresql_datastore_v1), [selectel_dbaas_mysql_datastore_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/dbaas_mysql_datastore_v1), or [selectel_dbaas_kafka_datastore_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/dbaas_kafka_datastore_v1) resource depending on the cluster type you use.
 
-* `settings` - (Optional) Map of PostgreSQL role settings. Supported only for PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, and PGVector. You can set settings on create. Changing settings updates only this map (password is updated separately). All values are specified as strings and are converted to the appropriate types automatically, for example, `conn_limit = "20"` or `login = "true"`. Remove a key from the map to unset the setting (it returns to its default value). The set of available parameters depends on the cluster type and version. To retrieve available parameters and their constraints, use the [selectel_dbaas_user_setting_parameter_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/dbaas_user_setting_parameter_v1) data source.
+* `settings` - (Optional) Map of PostgreSQL role settings. Supported only for PostgreSQL, PostgreSQL for 1C, PostgreSQL TimescaleDB, and PostgreSQL PGVector. You can set settings on create. Changing settings updates only this map (password is updated separately). All values are specified as strings and are converted to the appropriate types automatically, for example, `conn_limit = "20"` or `login = "true"`. Remove a key from the map to unset the setting (it returns to its default value). The set of available parameters depends on the cluster type and version. To retrieve available parameters and their constraints, use the [selectel_dbaas_user_setting_parameter_v1](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/dbaas_user_setting_parameter_v1) data source.
 
   * `conn_limit` - Maximum number of concurrent connections. Use `-1` for unlimited.
 

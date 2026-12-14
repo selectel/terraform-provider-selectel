@@ -6,7 +6,7 @@ description: |-
 
 # selectel\_dbaas\_postgresql\_logical\_replication\_slot\_v1
 
-Creates and manages a logical replication slot for Managed Databases using public API v1. Applicable to PostgreSQL and PostgreSQL TimescaleDB clusters. For more information about replication slots in Managed Databases, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/replication-slots/) and [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/replication-slots/).
+Creates and manages a logical replication slot for Managed Databases using public API v1. Applicable to PostgreSQL, PostgreSQL TimescaleDB, and PostgreSQL PGVector clusters. For more information about replication slots in Managed Databases, see the official Selectel documentation for [PostgreSQL](https://docs.selectel.ru/en/cloud/managed-databases/postgresql/replication-slots/), [PostgreSQL TimescaleDB](https://docs.selectel.ru/en/cloud/managed-databases/timescaledb/replication-slots/), and [PostgreSQL PGVector](https://docs.selectel.ru/en/managed-databases/pgvector/replication-slots/).
 
 ## Example usage
 
