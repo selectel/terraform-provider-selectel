@@ -55,6 +55,7 @@ resource "selectel_mks_nodegroup_v2" "nodegroup_1" {
 ### Create a dedicated node group
 
 ```terraform
+# cluster_1 has workers_type = "DEDICATED"
 resource "selectel_mks_nodegroup_v2" "nodegroup_1" {
   cluster_id  = selectel_mks_cluster_v2.cluster_1.id
   project_id  = selectel_mks_cluster_v2.cluster_1.project_id
@@ -86,15 +87,15 @@ resource "selectel_mks_nodegroup_v2" "nodegroup_1" {
 
 ### Optional
 
-- `autoscale_max_nodes` (Number) Maximum number of worker nodes in the node group.
-- `autoscale_min_nodes` (Number) Minimum number of worker nodes in the node group.
+- `autoscale_max_nodes` (Number) Maximum number of worker nodes in the node group. Cannot be set for a dedicated node group.
+- `autoscale_min_nodes` (Number) Minimum number of worker nodes in the node group. Cannot be set for a dedicated node group.
 - `cidr` (String) Subnet of the nodes of a dedicated node group in CIDR notation, for example, `10.2.0.0/24`. The minimum length is `1` character. This argument requires `dedicated_nodegroup_config`. If omitted, the API picks a free `/24` subnet. Changing this creates a new node group.
 - `cloud_nodegroup_config` (Attributes) Configuration of the cloud servers of the nodes. Set exactly one of `cloud_nodegroup_config` and `dedicated_nodegroup_config`. Changing any of its arguments creates a new node group. (see [below for nested schema](#nestedatt--cloud_nodegroup_config))
 - `dedicated_nodegroup_config` (Attributes) Configuration of the dedicated servers of the nodes. Set exactly one of `cloud_nodegroup_config` and `dedicated_nodegroup_config`. Changing any of its arguments creates a new node group. (see [below for nested schema](#nestedatt--dedicated_nodegroup_config))
-- `enable_autoscale` (Boolean) Enables or disables autoscaling of the node group. `autoscale_min_nodes` and `autoscale_max_nodes` must be specified. Dedicated node groups do not support autoscaling. The default value is `false`. Learn more about [Autoscaling](https://docs.selectel.ru/en/managed-kubernetes/node-groups/autoscaling/).
+- `enable_autoscale` (Boolean) Enables or disables autoscaling of the node group. If `true`, `autoscale_min_nodes` and `autoscale_max_nodes` must be specified. Dedicated node groups do not support autoscaling. The default value is `false`. Learn more about [Autoscaling](https://docs.selectel.ru/en/managed-kubernetes/node-groups/autoscaling/).
 - `install_nvidia_device_plugin` (Boolean) Enables or disables installation of the NVIDIA Device Plugin and GPU drivers. Boolean flag: `true` - for flavors and dedicated servers with GPU enables installation of the NVIDIA Device Plugin and GPU drivers; `false` - disables installation of the NVIDIA Device Plugin and GPU drivers. If omitted, the API enables it for a GPU flavor or a dedicated server with a GPU. For a cloud node group, if `true`, set `cloud_nodegroup_config.flavor_id` to a GPU flavor instead of `cpus` and `ram_mb`. Learn more about [manual installation of GPU drivers](https://docs.selectel.ru/en/managed-kubernetes/node-groups/install-gpu-drivers/). Changing this creates a new node group.
 - `labels` (Map of String) List of Kubernetes labels applied to each node in the node group. Removing the argument removes the labels from the nodes.
-- `nodes_count` (Number) Number of worker nodes in the node group. Changing this resizes the node group if `enable_autoscale` is false. Required unless `enable_autoscale` is `true`.
+- `nodes_count` (Number) Number of worker nodes in the node group. Changing this resizes the node group if `enable_autoscale` is `false`. Required unless `enable_autoscale` is `true`. If omitted with autoscaling, the node group starts with `autoscale_min_nodes` nodes.
 - `preemptible` (Boolean) Enables or disables the use of preemptible nodes for the node group. Dedicated node groups cannot be preemptible. The default value is `false`. Learn more about [Preemptible node groups](https://docs.selectel.ru/en/managed-kubernetes/node-groups/preemptible-node-groups/). Changing this creates a new node group.
 - `project_id` (String) Unique identifier of the associated project. The minimum length is `1` character. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new node group.
 - `taints` (Attributes List) List of Kubernetes taints applied to each node in the node group. Contains a key-value pair and an effect applied for the taint. Available effects are `NoSchedule`, `PreferNoSchedule`, and `NoExecute`. Removing the argument removes the taints from the nodes. Learn more about [Taints](https://docs.selectel.ru/en/managed-kubernetes/node-groups/add-taints/). (see [below for nested schema](#nestedatt--taints))
@@ -115,9 +116,9 @@ Optional:
 
 - `cpus` (Number) Number of vCPUs for each node. Set exactly one of `cloud_nodegroup_config.flavor_id` and `cloud_nodegroup_config.cpus`. This argument requires `cloud_nodegroup_config.ram_mb`. Learn more about [Configurations](https://docs.selectel.ru/en/managed-kubernetes/node-groups/configurations/). Changing this creates a new node group.
 - `flavor_id` (String) Unique identifier of an OpenStack flavor for all nodes in the node group. Set exactly one of `cloud_nodegroup_config.flavor_id` and `cloud_nodegroup_config.cpus`. You can retrieve the flavor ID with the [selectel_compute_flavor_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/compute_flavor_v2) data source. Learn more about [Flavors](https://docs.selectel.ru/en/managed-kubernetes/node-groups/configurations/). Changing this creates a new node group.
-- `local_volume` (Boolean) Specifies if nodes use a local volume. Cannot be used with the flavors that have specifications for a local volume. Changing this creates a new node group.
+- `local_volume` (Boolean) Specifies if nodes use a local volume. A flavor with a local disk sets it, so omit this argument with such a flavor. Changing this creates a new node group.
 - `ram_mb` (Number) Amount of RAM in MB for each node. This argument requires `cloud_nodegroup_config.cpus`. Learn more about [Configurations](https://docs.selectel.ru/en/managed-kubernetes/node-groups/configurations/). Changing this creates a new node group.
-- `volume_gb` (Number) Volume size in GB for each node. Can be skipped only when `flavor_id` is set and `local_volume` is `true`. Learn more about [Configurations](https://docs.selectel.ru/en/managed-kubernetes/node-groups/configurations/). Changing this creates a new node group.
+- `volume_gb` (Number) Volume size in GB for each node. A flavor with a local disk defines the size, so omit this argument with such a flavor. Learn more about [Configurations](https://docs.selectel.ru/en/managed-kubernetes/node-groups/configurations/). Changing this creates a new node group.
 - `volume_type` (String) Type of an OpenStack Block Storage volume for each node. Can be skipped only when `flavor_id` is set and the flavor properties contain additional specifications for a local volume. Available volume types are `fast`, `basic`, and `universal`. The format is `<volume_type>.<segment>`, for example, `fast.ru-7a`. Learn more about [Network volumes](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/#network-volume-types). Changing this creates a new node group.
 
 

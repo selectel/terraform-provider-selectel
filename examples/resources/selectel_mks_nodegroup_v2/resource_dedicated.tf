@@ -1,4 +1,5 @@
 # Create a dedicated node group
+# cluster_1 has workers_type = "DEDICATED"
 resource "selectel_mks_nodegroup_v2" "nodegroup_1" {
   cluster_id  = selectel_mks_cluster_v2.cluster_1.id
   project_id  = selectel_mks_cluster_v2.cluster_1.project_id

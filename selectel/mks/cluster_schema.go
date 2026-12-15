@@ -123,7 +123,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			}, schemadoc.Field{
 				Definition: "Kubernetes version of the cluster. Changing this upgrades the cluster version.",
 				Behavior: "To upgrade a patch version, the desired version should match the latest available patch version for the current minor release. " +
-					"To upgrade a minor version, the desired version should match the next available minor release with the latest patch version. " +
+					"To upgrade a minor version, the desired version should match the next available minor release; the API picks its patch version. " +
 					"If the patch version is omitted, the API uses the latest one.",
 				Source: schemadoc.FromDataSource("selectel_mks_kube_versions_v2", "information about the Kubernetes versions"),
 			}),
@@ -231,7 +231,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Default:       schemadoc.StaticBool(false),
 				PlanModifiers: []planmodifier.Bool{schemadoc.BoolRequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Specifies if Kube API is available from the Internet. " +
+				Definition: "Specifies if Kube API is available only from the cluster network. " +
 					"Boolean flag: `false` - Kube API is available from the Internet; `true` - Kube API is available only from the cluster network.",
 			}),
 			"maintenance_window_start": clusterDocs.String(schema.StringAttribute{
@@ -244,14 +244,14 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
 				Definition: "Time in UTC when maintenance in the cluster starts.",
-				Behavior:   "The default value is `01:00:00`.",
+				Behavior:   "If omitted when the cluster is created, the API uses `01:00:00`.",
 				Concept:    maintenanceWindowLink,
 			}),
 			"enable_autorepair": clusterDocs.Bool(optionalBool(), schemadoc.Field{
-				Definition: "Enables or disables node auto-repairing (worker nodes are automatically restarted). " +
+				Definition: "Enables or disables node auto-repairing (worker nodes are automatically reinstalled). " +
 					"Auto-repairing is not available if you have one worker node or dedicated servers. " +
 					"After auto-repairing, all data on the boot volumes are deleted.",
-				Behavior: "Boolean flag, the default value is `true`, or `false` if `workers_type` is `DEDICATED`.",
+				Behavior: "Boolean flag, the default value is `true`. Must be `false` or omitted if `workers_type` is `DEDICATED`.",
 				Concept: schemadoc.Link{
 					Title: "Nodes auto-repairing",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/reinstall-nodes/",
@@ -336,7 +336,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 							"enabled": clusterDocs.Bool(optionalBool(), schemadoc.Field{
 								Definition: "Enables or disables collection of audit logs. " +
 									"Learn how to [configure export of audit logs to a logging system](https://docs.selectel.ru/en/managed-kubernetes/clusters/logs/#configure-export-of-audit-logs). " +
-									"Boolean flag: `false` (default) - audit logs are not collected and are not available for export; " +
+									"Boolean flag: `false` (default when the cluster is created) - audit logs are not collected and are not available for export; " +
 									"`true` - audit logs are collected and available for export.",
 							}),
 						},
@@ -368,10 +368,10 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 							}),
 							"username_claim": clusterDocs.String(oidcParam(oidcUsernameClaim), schemadoc.Field{
 								Definition: "JWT claim to use as the username. The default value is `sub`. " +
-									"The content of the claim must be a unique identifier of the end user.",
+									"The content of the claim must be a unique identifier of the end user. When OIDC is enabled, the value cannot be empty.",
 							}),
 							"groups_claim": clusterDocs.String(oidcParam(oidcGroupsClaim), schemadoc.Field{
-								Definition: "JWT claim to use as the user's group. The default value is `groups`.",
+								Definition: "JWT claim to use as the user's group. The default value is `groups`. When OIDC is enabled, the value cannot be empty.",
 							}),
 							"ca_certs": clusterDocs.String(schema.StringAttribute{
 								Optional:      true,

@@ -126,8 +126,8 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Computed:      true,
 				PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
-				Definition: "Number of worker nodes in the node group. Changing this resizes the node group if `enable_autoscale` is false.",
-				Behavior:   "Required unless `enable_autoscale` is `true`.",
+				Definition: "Number of worker nodes in the node group. Changing this resizes the node group if `enable_autoscale` is `false`.",
+				Behavior:   "Required unless `enable_autoscale` is `true`. If omitted with autoscaling, the node group starts with `autoscale_min_nodes` nodes.",
 			}),
 			"labels": nodegroupDocs.Map(schema.MapAttribute{
 				Optional:    true,
@@ -166,7 +166,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Default:  schemadoc.StaticBool(false),
 			}, schemadoc.Field{
 				Definition: "Enables or disables autoscaling of the node group.",
-				Behavior:   "`autoscale_min_nodes` and `autoscale_max_nodes` must be specified. Dedicated node groups do not support autoscaling.",
+				Behavior:   "If `true`, `autoscale_min_nodes` and `autoscale_max_nodes` must be specified. Dedicated node groups do not support autoscaling.",
 				Concept: schemadoc.Link{
 					Title: "Autoscaling",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/autoscaling/",
@@ -174,9 +174,11 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"autoscale_min_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
 				Definition: "Minimum number of worker nodes in the node group.",
+				Behavior:   "Cannot be set for a dedicated node group.",
 			}),
 			"autoscale_max_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
 				Definition: "Maximum number of worker nodes in the node group.",
+				Behavior:   "Cannot be set for a dedicated node group.",
 			}),
 			"user_data": nodegroupDocs.String(replacedString(), schemadoc.Field{
 				Definition: "Base64-encoded script that worker nodes run on the first boot.",
@@ -247,7 +249,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 						Computed:      true,
 						PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown(), schemadoc.RequiresReplaceInt64()},
 					}, schemadoc.Field{
-						Definition: "Volume size in GB for each node. Can be skipped only when `flavor_id` is set and `local_volume` is `true`.",
+						Definition: "Volume size in GB for each node. A flavor with a local disk defines the size, so omit this argument with such a flavor.",
 						Concept:    configurationsLink,
 					}),
 					"volume_type": nodegroupDocs.String(replacedString(), schemadoc.Field{
@@ -261,7 +263,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 					}),
 					"local_volume": nodegroupDocs.Bool(replacedBool(), schemadoc.Field{
 						Definition: "Specifies if nodes use a local volume.",
-						Behavior:   "Cannot be used with the flavors that have specifications for a local volume.",
+						Behavior:   "A flavor with a local disk sets it, so omit this argument with such a flavor.",
 					}),
 				},
 			}, schemadoc.Field{
