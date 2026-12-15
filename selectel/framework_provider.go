@@ -16,6 +16,7 @@ import (
 	"github.com/terraform-providers/terraform-provider-selectel/selectel/compute"
 	"github.com/terraform-providers/terraform-provider-selectel/selectel/filestorage"
 	"github.com/terraform-providers/terraform-provider-selectel/selectel/images"
+	"github.com/terraform-providers/terraform-provider-selectel/selectel/mks"
 )
 
 // providerTypeName is the provider type name and the prefix of every
@@ -108,6 +109,8 @@ func (p *frameworkProvider) Resources(_ context.Context) []func() resource.Resou
 		images.NewImageResource,
 		images.NewAccessResource,
 		images.NewAccessAcceptResource,
+		mks.NewClusterResource,
+		mks.NewNodegroupResource,
 	}
 }
 
@@ -125,6 +128,10 @@ func (p *frameworkProvider) DataSources(_ context.Context) []func() datasource.D
 		filestorage.NewAvailabilityZonesDataSource,
 		images.NewImageDataSource,
 		images.NewImageIDsDataSource,
+		mks.NewAdmissionControllersDataSource,
+		mks.NewFeatureGatesDataSource,
+		mks.NewKubeVersionsDataSource,
+		mks.NewKubeconfigDataSource,
 	}
 }
 
