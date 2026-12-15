@@ -20,7 +20,7 @@ import (
 var clusterDocs = schemadoc.Resource{Name: "cluster", Location: "managed-kubernetes"}
 
 var projectIDField = schemadoc.Field{
-	Definition: "Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`.",
+	Definition: "Unique identifier of the associated project.",
 	Behavior:   "If omitted, the `project_id` of the provider configuration is used.",
 	Source:     schemadoc.FromResource("selectel_vpc_project_v2", "project ID"),
 	Concept: schemadoc.Link{
@@ -82,7 +82,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 	}
 
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Creates and manages a cluster in Managed Kubernetes using the v2 public API. " +
+		MarkdownDescription: "Creates and manages a Managed Kubernetes cluster using public API v2. " +
 			"For more information about Managed Kubernetes, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/).\n\n" +
 			"When a `kube_version`, `kubernetes_options`, or `cni_cilium_settings` task fails, the API has already recorded the new values, " +
 			"so the next plan shows no change. Check `status`.\n\n" +
@@ -101,8 +101,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				PlanModifiers: []planmodifier.String{nameCase, schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Cluster name. The cluster name is included in the names of the cluster entities: " +
-					"node groups, nodes, load balancers, networks, and volumes. " +
-					"The API stores the name in lower case, so a change of only the letter case is not a change.",
+					"node groups, nodes, load balancers, networks, and volumes.",
 			}),
 			"pool": clusterDocs.Region(),
 			"project_id": clusterDocs.String(schema.StringAttribute{
@@ -124,10 +123,8 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			}, schemadoc.Field{
 				Definition: "Kubernetes version of the cluster. Changing this to a later version upgrades the cluster. " +
 					"To upgrade a patch version, the desired version must match the latest available patch version of the current minor version. " +
-					"To upgrade a minor version, the desired version must match the next available minor version. The API picks its patch version. " +
-					"If the patch version is omitted, the API uses the latest one when it creates the cluster, and a later patch upgrade is not a change. " +
-					"The cluster may run a newer version than configured, for example after patch auto-upgrade: " +
-					"a configured version lower than the one in the state is accepted with no change and never downgrades the cluster.",
+					"To upgrade a minor version, the desired version must match the next available minor version; the API picks its patch version. " +
+					"If the patch version is omitted, the API uses the latest one.",
 				Source: schemadoc.FromDataSource("selectel_mks_kube_versions_v2", "available versions"),
 			}),
 			"cluster_type": clusterDocs.String(schema.StringAttribute{
@@ -260,7 +257,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				},
 			}),
 			"enable_patch_version_auto_upgrade": clusterDocs.Bool(optionalBool(), schemadoc.Field{
-				Definition: "Enables or disables automatic upgrade of the cluster to the latest patch version during the maintenance window. " +
+				Definition: "Enables or disables auto-upgrading of the cluster to the latest available Kubernetes patch version during the maintenance window. " +
 					"If omitted, the API enables it for all cluster types except `BASIC`. " +
 					"If `cluster_type` is `BASIC`, set this argument to `false` or omit it.",
 				Concept: schemadoc.Link{
@@ -305,11 +302,10 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				},
 			},
 			"kubernetes_options": schema.SingleNestedAttribute{
-				Optional: true,
-				Computed: true,
-				MarkdownDescription: "Kubernetes options of the cluster. The provider always sends the whole object, " +
-					"because the API replaces the options entirely.",
-				PlanModifiers: []planmodifier.Object{objectplanmodifier.UseStateForUnknown()},
+				Optional:            true,
+				Computed:            true,
+				MarkdownDescription: "Kubernetes options of the cluster.",
+				PlanModifiers:       []planmodifier.Object{objectplanmodifier.UseStateForUnknown()},
 				Attributes: map[string]schema.Attribute{
 					"feature_gates": clusterDocs.Set(schema.SetAttribute{
 						Optional:    true,
@@ -317,7 +313,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 						ElementType: types.StringType,
 						Default:     emptySet(),
 					}, schemadoc.Field{
-						Definition: "Set of feature gates enabled in the cluster.",
+						Definition: "Enables or disables feature gates for the cluster.",
 						Behavior: "A minor upgrade removes the feature gates that the new version does not have, " +
 							"so remove them from the configuration in the same change.",
 						Source: schemadoc.FromDataSource("selectel_mks_feature_gates_v2", "available feature gates"),
@@ -332,7 +328,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 						ElementType: types.StringType,
 						Default:     emptySet(),
 					}, schemadoc.Field{
-						Definition: "Set of admission controllers enabled in the cluster.",
+						Definition: "Enables or disables admission controllers for the cluster.",
 						Behavior: "A minor upgrade removes the admission controllers that the new version does not have, " +
 							"so remove them from the configuration in the same change.",
 						Source: schemadoc.FromDataSource("selectel_mks_admission_controllers_v2", "available admission controllers"),
@@ -357,37 +353,35 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 					"oidc": schema.SingleNestedAttribute{
 						Optional: true,
 						Computed: true,
-						MarkdownDescription: "Connection of an OpenID Connect (OIDC) provider to the cluster. " +
+						MarkdownDescription: "Connects an OpenID Connect (OIDC) provider to the cluster. " +
 							"Disabling OIDC clears its settings, so if `enabled` is `false`, the other arguments must be omitted. " +
 							"Learn more about [connecting an OIDC provider to the cluster](https://docs.selectel.ru/en/managed-kubernetes/clusters/access-to-cluster-with-oidc-provider/#connect-oidc-provider-to-cluster).",
 						PlanModifiers: []planmodifier.Object{objectplanmodifier.UseStateForUnknown()},
 						Attributes: map[string]schema.Attribute{
 							"enabled": clusterDocs.Bool(optionalBool(), schemadoc.Field{
-								Definition: "Enables or disables authentication with OIDC.",
-								Behavior:   "If `false`, omit the other arguments of `oidc`. If omitted when the cluster is created, the value is `false`.",
+								Definition: "Enables or disables authentication with OpenID Connect in the cluster.",
+								Behavior:   "If omitted when the cluster is created, the value is `false`.",
 							}),
 							"provider_name": clusterDocs.String(oidcParam(""), schemadoc.Field{
 								Definition: "Name of the connection that you create. The name is only for identification purposes.",
-								Behavior:   "Required if `enabled` is `true`. If `enabled` is `false`, omit this argument.",
+								Behavior:   "Required if `enabled` is `true`.",
 							}),
 							"issuer_url": clusterDocs.String(oidcParam(""), schemadoc.Field{
 								Definition: "URL of the OIDC provider used to authenticate users who request access to the cluster. " +
 									"The URL must start with `https://`. The host must not be `127.0.0.1`, `localhost`, or `0.0.0.0`.",
-								Behavior: "Required if `enabled` is `true`. If `enabled` is `false`, omit this argument.",
+								Behavior: "Required if `enabled` is `true`.",
 							}),
 							"client_id": clusterDocs.String(oidcParam(""), schemadoc.Field{
 								Definition: "Service identifier issued by the OIDC provider and used in authentication requests to the resources.",
-								Behavior:   "Required if `enabled` is `true`. If `enabled` is `false`, omit this argument.",
+								Behavior:   "Required if `enabled` is `true`.",
 							}),
 							"username_claim": clusterDocs.String(oidcParam(oidcUsernameClaim), schemadoc.Field{
 								Definition: "JWT claim to use as the username. The content of the claim must be a unique identifier of the end user. " +
 									"When OIDC is enabled, the value cannot be empty: omit it to get `sub`.",
-								Behavior: "If `enabled` is `false`, omit this argument.",
 							}),
 							"groups_claim": clusterDocs.String(oidcParam(oidcGroupsClaim), schemadoc.Field{
 								Definition: "JWT claim to use as the user's group. " +
 									"When OIDC is enabled, the value cannot be empty: omit it to get `groups`.",
-								Behavior: "If `enabled` is `false`, omit this argument.",
 							}),
 							"ca_certs": clusterDocs.String(schema.StringAttribute{
 								Optional:      true,
@@ -396,9 +390,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 								PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), trimmedStringKeep, oidcPlanModifier{}},
 							}, schemadoc.Field{
 								Definition: "Certificate in PEM format for the CA that signed your identity provider's web certificate. " +
-									"Optional if the certificate is issued by the public CA that Ubuntu by default considers trustworthy. " +
-									"Leading and trailing whitespace is ignored.",
-								Behavior: "If `enabled` is `false`, omit this argument.",
+									"Optional if the certificate is issued by the public CA that Ubuntu by default considers trustworthy.",
 							}),
 						},
 					},

@@ -74,7 +74,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 	blockChoice := schemadoc.ExactlyOneOf("cloud_nodegroup_config", "dedicated_nodegroup_config")
 
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Creates and manages a node group of cloud or dedicated servers in a Managed Kubernetes cluster using the v2 public API. " +
+		MarkdownDescription: "Creates and manages a Managed Kubernetes node group of cloud or dedicated servers using public API v2. " +
 			"A cluster with `workers_type = \"CLOUD\"` takes only cloud node groups, and a cluster with `workers_type = \"DEDICATED\"` takes only dedicated node groups. " +
 			"For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).\n\n" +
 			"The API does not return `cpus` and `ram_mb`, so after an import of a node group created with them " +
@@ -97,7 +97,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Validators:    []validator.String{schemadoc.UUID()},
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Unique identifier of the cluster.",
+				Definition: "Unique identifier of the associated Managed Kubernetes cluster.",
 				Source:     schemadoc.FromResource("selectel_mks_cluster_v2", "cluster ID"),
 			}),
 			"project_id": nodegroupDocs.String(schema.StringAttribute{
@@ -125,7 +125,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Computed:      true,
 				PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
-				Definition: "Number of nodes in the node group. Changing this resizes the node group.",
+				Definition: "Number of worker nodes in the node group. Changing this resizes the node group.",
 				Behavior: "Required unless `enable_autoscale` is `true`. If omitted with autoscaling, the node group starts with `autoscale_min_nodes` nodes. " +
 					"While autoscaling is enabled, the autoscaler owns the number of nodes, and a changed value is not a change.",
 			}),
@@ -133,7 +133,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Optional:    true,
 				ElementType: types.StringType,
 			}, schemadoc.Field{
-				Definition: "Kubernetes labels of the nodes in the node group.",
+				Definition: "List of Kubernetes labels applied to each node in the node group.",
 				Behavior:   "Removing the argument removes the labels from the nodes.",
 				Concept: schemadoc.Link{
 					Topic:  "labels",
@@ -143,7 +143,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"taints": schema.ListNestedAttribute{
 				Optional: true,
-				MarkdownDescription: "Kubernetes taints of the nodes in the node group. Removing the argument removes the taints from the nodes. " +
+				MarkdownDescription: "List of Kubernetes taints applied to each node in the node group. Removing the argument removes the taints from the nodes. " +
 					"Learn more about [Taints](https://docs.selectel.ru/en/managed-kubernetes/node-groups/add-taints/).",
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
@@ -169,7 +169,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Computed: true,
 				Default:  schemadoc.StaticBool(false),
 			}, schemadoc.Field{
-				Definition: "Enables or disables autoscaling of the node group between `autoscale_min_nodes` and `autoscale_max_nodes`.",
+				Definition: "Enables or disables autoscaling of the node group.",
 				Behavior:   "If `true`, set `autoscale_min_nodes` and `autoscale_max_nodes`. Dedicated node groups do not support autoscaling.",
 				Concept: schemadoc.Link{
 					Title: "Autoscaling",
@@ -177,15 +177,15 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				},
 			}),
 			"autoscale_min_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
-				Definition: "Minimum number of nodes while autoscaling is enabled.",
+				Definition: "Minimum number of worker nodes in the node group.",
 				Behavior:   "Required when `enable_autoscale` is `true`. Dedicated node groups do not support autoscaling.",
 			}),
 			"autoscale_max_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
-				Definition: "Maximum number of nodes while autoscaling is enabled.",
+				Definition: "Maximum number of worker nodes in the node group.",
 				Behavior:   "Required when `enable_autoscale` is `true`. Dedicated node groups do not support autoscaling.",
 			}),
 			"user_data": nodegroupDocs.String(replacedString(), schemadoc.Field{
-				Definition: "Script in Base64 that the nodes run on their first boot.",
+				Definition: "Base64-encoded script that worker nodes run on the first boot.",
 				Concept: schemadoc.Link{
 					Title: "User data",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/user-data/",
@@ -202,7 +202,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Default:       schemadoc.StaticBool(false),
 				PlanModifiers: []planmodifier.Bool{schemadoc.BoolRequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Whether the nodes are preemptible.",
+				Definition: "Enables or disables the use of preemptible nodes for the node group.",
 				Behavior:   "Dedicated node groups cannot be preemptible.",
 				Concept: schemadoc.Link{
 					Title: "Preemptible node groups",
@@ -220,7 +220,6 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 						PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 					}, schemadoc.Field{
 						Definition: "Unique identifier of the flavor of the nodes.",
-						Behavior:   "If omitted, the API creates a flavor from `cpus` and `ram_mb`.",
 						Source:     schemadoc.FromOpenStackCLI("flavor ID", "openstack flavor list", "ID"),
 						Concept: schemadoc.Link{
 							Title: "Node group configurations",
@@ -232,23 +231,22 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 						Validators:    []validator.Int64{flavorOrCPUs, schemadoc.AlsoRequires("cloud_nodegroup_config.ram_mb")},
 						PlanModifiers: []planmodifier.Int64{schemadoc.RequiresReplaceInt64()},
 					}, schemadoc.Field{
-						Definition: "Number of vCPUs of each node.",
+						Definition: "Number of vCPUs for each node.",
 					}),
 					"ram_mb": nodegroupDocs.Int64(schema.Int64Attribute{
 						Optional:      true,
 						Validators:    []validator.Int64{schemadoc.AlsoRequires("cloud_nodegroup_config.cpus")},
 						PlanModifiers: []planmodifier.Int64{schemadoc.RequiresReplaceInt64()},
 					}, schemadoc.Field{
-						Definition: "Amount of RAM of each node in MB.",
+						Definition: "Amount of RAM in MB for each node.",
 					}),
 					"volume_gb": nodegroupDocs.Int64(schema.Int64Attribute{
 						Optional:      true,
 						Computed:      true,
 						PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown(), schemadoc.RequiresReplaceInt64()},
 					}, schemadoc.Field{
-						Definition: "Size of the volume of each node in GB.",
-						Behavior: "A flavor with a local disk defines the size, so omit this argument with such a flavor: " +
-							"the API refuses a nonzero value and creates nothing, and `0` fails the apply after the node group is created.",
+						Definition: "Volume size in GB for each node.",
+						Behavior:   "A flavor with a local disk defines the size, so omit this argument with such a flavor.",
 					}),
 					"volume_type": nodegroupDocs.String(replacedString(), schemadoc.Field{
 						Definition: "Type of the network volume of each node in the `<type>.<segment>` format, for example, `fast.ru-7a`.",
@@ -259,9 +257,8 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 						},
 					}),
 					"local_volume": nodegroupDocs.Bool(replacedBool(), schemadoc.Field{
-						Definition: "Whether the nodes use a local volume instead of a network one.",
-						Behavior: "A flavor with a local disk sets it, so omit this argument with such a flavor: " +
-							"a different value fails the apply after the node group is created.",
+						Definition: "Specifies if nodes use a local volume.",
+						Behavior:   "A flavor with a local disk sets it, so omit this argument with such a flavor.",
 					}),
 				},
 			}, schemadoc.Field{
@@ -321,14 +318,14 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Behavior:   "If omitted, the API picks a free `/24` subnet.",
 			}),
 			"nodegroup_type": nodegroupDocs.String(computedString(), schemadoc.Field{
-				Definition: "Type of the node group: `STANDARD`, `GPU`, `DEDICATED` or `DEDICATED_GPU`.",
+				Definition: "Type of the node group. Available values are `STANDARD`, `GPU`, `DEDICATED`, and `DEDICATED_GPU`.",
 			}),
 			"status": nodegroupDocs.String(computedString(), schemadoc.Field{
-				Definition: "Node group status.",
+				Definition: "Status of the node group.",
 			}),
 			"nodes": schema.ListNestedAttribute{
 				Computed:            true,
-				MarkdownDescription: "Nodes of the node group.",
+				MarkdownDescription: "List of nodes in the node group.",
 				PlanModifiers:       []planmodifier.List{listplanmodifier.UseStateForUnknown()},
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
