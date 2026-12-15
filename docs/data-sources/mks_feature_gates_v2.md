@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_mks_feature_gates_v2"
 description: |-
-  Provides a list of available feature gates in Managed Kubernetes. For more information about feature gates, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/feature-gates/.
+  Provides a list of available feature gates. For more information about feature gates in Managed Kubernetes, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/feature-gates/.
 ---
 
 # selectel_mks_feature_gates_v2
 
-Provides a list of available feature gates in Managed Kubernetes. For more information about feature gates, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/clusters/feature-gates/).
+Provides a list of available feature gates. For more information about feature gates in Managed Kubernetes, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/clusters/feature-gates/).
 
 ## Example Usage
 
@@ -32,7 +32,7 @@ data "selectel_mks_feature_gates_v2" "feature_gates_1" {
 
 ### Read-Only
 
-- `feature_gates` (Attributes Set) Set of available feature gates. (see [below for nested schema](#nestedatt--feature_gates))
+- `feature_gates` (Attributes Set) List of available feature gates. (see [below for nested schema](#nestedatt--feature_gates))
 - `id` (String) Pool of the feature gates.
 
 <a id="nestedatt--feature_gates"></a>
@@ -41,4 +41,4 @@ data "selectel_mks_feature_gates_v2" "feature_gates_1" {
 Read-Only:
 
 - `kube_version` (String) Kubernetes version.
-- `names` (Set of String) Names of the feature gates available for the specified Kubernetes version.
+- `names` (Set of String) Names of the feature gates available for the specified version.

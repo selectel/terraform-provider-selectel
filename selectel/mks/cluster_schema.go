@@ -100,7 +100,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				},
 				PlanModifiers: []planmodifier.String{nameCase, schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Cluster name. The cluster name is included in the names of the cluster entities: " +
+				Definition: "Cluster name. The cluster name is included into the names of the cluster entities: " +
 					"node groups, nodes, load balancers, networks, and volumes.",
 			}),
 			"pool": clusterDocs.Region(),
@@ -121,11 +121,11 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 						"The format is `x.y` or `x.y.z`."),
 				},
 			}, schemadoc.Field{
-				Definition: "Kubernetes version of the cluster. Changing this to a later version upgrades the cluster. " +
-					"To upgrade a patch version, the desired version must match the latest available patch version of the current minor version. " +
-					"To upgrade a minor version, the desired version must match the next available minor version; the API picks its patch version. " +
+				Definition: "Kubernetes version of the cluster. Changing this upgrades the cluster version.",
+				Behavior: "To upgrade a patch version, the desired version should match the latest available patch version for the current minor release. " +
+					"To upgrade a minor version, the desired version should match the next available minor release with the latest patch version. " +
 					"If the patch version is omitted, the API uses the latest one.",
-				Source: schemadoc.FromDataSource("selectel_mks_kube_versions_v2", "available versions"),
+				Source: schemadoc.FromDataSource("selectel_mks_kube_versions_v2", "information about the Kubernetes versions"),
 			}),
 			"cluster_type": clusterDocs.String(schema.StringAttribute{
 				Optional: true,
@@ -137,10 +137,11 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				)},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Type of the cluster: `BASIC` has one master node, `HIGH_AVAILABILITY` has three master nodes " +
-					"in one availability zone, and `HIGH_AVAILABILITY_MULTI_AZ` has three master nodes in three availability zones.",
-				Behavior: "If omitted, the API creates a `HIGH_AVAILABILITY` cluster. If `cluster_type` is `BASIC`, " +
-					"set `enable_patch_version_auto_upgrade` to `false` or omit it.",
+				Definition: "Cluster type.",
+				Behavior: "`BASIC` is for a basic cluster with one master node. " +
+					"`HIGH_AVAILABILITY` is for a high availability cluster with three master nodes located in one availability zone. " +
+					"`HIGH_AVAILABILITY_MULTI_AZ` is for a high availability cluster with three master nodes located in three availability zones. " +
+					"The default value is `HIGH_AVAILABILITY`.",
 				Concept: schemadoc.Link{
 					Title: "Cluster types",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/about/about-managed-kubernetes/#cluster-types",
@@ -162,7 +163,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Validators:    []validator.String{schemadoc.UUID()},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Unique identifier of the associated network.",
+				Definition: "Unique identifier of the associated OpenStack network.",
 				Behavior:   "If omitted, the API creates a network.",
 				Source:     schemadoc.FromResource("selectel_vpc_network_v2", "network ID"),
 			}),
@@ -172,7 +173,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Validators:    []validator.String{schemadoc.UUID()},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Unique identifier of the associated subnet.",
+				Definition: "Unique identifier of the associated OpenStack subnet.",
 				Behavior:   "If omitted, the API creates a subnet.",
 				Source:     schemadoc.FromResource("selectel_vpc_network_subnet_v2", "subnet ID"),
 			}),
@@ -230,7 +231,8 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Default:       schemadoc.StaticBool(false),
 				PlanModifiers: []planmodifier.Bool{schemadoc.BoolRequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Whether the Kube API is available only from the cluster network instead of the Internet.",
+				Definition: "Specifies if Kube API is available from the Internet. " +
+					"Boolean flag: `false` - Kube API is available from the Internet; `true` - Kube API is available only from the cluster network.",
 			}),
 			"maintenance_window_start": clusterDocs.String(schema.StringAttribute{
 				Optional: true,
@@ -242,26 +244,25 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
 				Definition: "Time in UTC when maintenance in the cluster starts.",
-				Behavior: "If omitted when the cluster is created, the API uses `01:00:00`. " +
-					"During the window the cluster can have the `MAINTENANCE` status, in which the API rejects changes to the cluster.",
-				Concept: maintenanceWindowLink,
+				Behavior:   "The default value is `01:00:00`.",
+				Concept:    maintenanceWindowLink,
 			}),
 			"enable_autorepair": clusterDocs.Bool(optionalBool(), schemadoc.Field{
-				Definition: "Enables or disables automatic reinstallation of worker nodes that are unavailable or unhealthy. " +
-					"Auto-recovery is unavailable with a single worker node and on dedicated servers, " +
-					"and it deletes all data on the boot disk of the node.",
-				Behavior: "If omitted, the API enables it, except for `DEDICATED` clusters, where it is disabled.",
+				Definition: "Enables or disables node auto-repairing (worker nodes are automatically restarted). " +
+					"Auto-repairing is not available if you have one worker node or dedicated servers. " +
+					"After auto-repairing, all data on the boot volumes are deleted.",
+				Behavior: "Boolean flag, the default value is `true`, or `false` if `workers_type` is `DEDICATED`.",
 				Concept: schemadoc.Link{
-					Title: "node auto-recovery",
+					Title: "Nodes auto-repairing",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/reinstall-nodes/",
 				},
 			}),
 			"enable_patch_version_auto_upgrade": clusterDocs.Bool(optionalBool(), schemadoc.Field{
 				Definition: "Enables or disables auto-upgrading of the cluster to the latest available Kubernetes patch version during the maintenance window. " +
-					"If omitted, the API enables it for all cluster types except `BASIC`. " +
-					"If `cluster_type` is `BASIC`, set this argument to `false` or omit it.",
+					"Boolean flag, the default value is `true`, or `false` if `cluster_type` is `BASIC`. " +
+					"Must be set to `false` or omitted for basic clusters when `cluster_type` is `BASIC`.",
 				Concept: schemadoc.Link{
-					Title: "patch version auto-upgrade",
+					Title: "Patch versions auto-upgrading",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/clusters/upgrade-version/#enable-patch-release-update",
 				},
 			}),
@@ -274,30 +275,19 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Type of CNI used by the cluster.",
-				Behavior:   "If omitted, the API uses `CALICO`. To set `cni_cilium_settings`, set this argument to `CILIUM`.",
+				Behavior:   "The default value is `CALICO`.",
 			}),
 			"cni_cilium_settings": schema.SingleNestedAttribute{
-				Optional: true,
-				Computed: true,
-				MarkdownDescription: "Settings for the Cilium CNI. Can be set only when `cni_type` is `CILIUM`. " +
-					"If omitted when `cni_type` is `CILIUM`, the API uses `true` for `envoy_daemonset` and `false` for `hubble_relay`.",
-				PlanModifiers: []planmodifier.Object{objectplanmodifier.UseStateForUnknown()},
+				Optional:            true,
+				Computed:            true,
+				MarkdownDescription: "Settings for the Cilium CNI. Can be set only when `cni_type` is `CILIUM`.",
+				PlanModifiers:       []planmodifier.Object{objectplanmodifier.UseStateForUnknown()},
 				Attributes: map[string]schema.Attribute{
 					"envoy_daemonset": clusterDocs.Bool(optionalBool(), schemadoc.Field{
-						Definition: "Enables or disables the Envoy DaemonSet for Cilium. If omitted, the API uses `true`.",
-						Concept: schemadoc.Link{
-							Topic:  "the Envoy DaemonSet",
-							URL:    "https://docs.cilium.io/en/stable/security/network/proxy/envoy/#deployment-as-daemonset",
-							Vendor: "Cilium",
-						},
+						Definition: "Enables Envoy DaemonSet for Cilium CNI. Boolean flag. The default value is `true`.",
 					}),
 					"hubble_relay": clusterDocs.Bool(optionalBool(), schemadoc.Field{
-						Definition: "Enables or disables Hubble Relay for Cilium. If omitted, the API uses `false`.",
-						Concept: schemadoc.Link{
-							Topic:  "Hubble Relay",
-							URL:    "https://docs.cilium.io/en/stable/internals/hubble/#hubble-relay",
-							Vendor: "Cilium",
-						},
+						Definition: "Enables Hubble Relay for Cilium CNI. Boolean flag. The default value is `false`.",
 					}),
 				},
 			},
@@ -316,7 +306,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 						Definition: "Enables or disables feature gates for the cluster.",
 						Behavior: "A minor upgrade removes the feature gates that the new version does not have, " +
 							"so remove them from the configuration in the same change.",
-						Source: schemadoc.FromDataSource("selectel_mks_feature_gates_v2", "available feature gates"),
+						Source: schemadoc.FromDataSource("selectel_mks_feature_gates_v2", "list of available feature gates"),
 						Concept: schemadoc.Link{
 							Title: "Feature gates",
 							URL:   "https://docs.selectel.ru/en/managed-kubernetes/clusters/feature-gates/",
@@ -331,22 +321,23 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 						Definition: "Enables or disables admission controllers for the cluster.",
 						Behavior: "A minor upgrade removes the admission controllers that the new version does not have, " +
 							"so remove them from the configuration in the same change.",
-						Source: schemadoc.FromDataSource("selectel_mks_admission_controllers_v2", "available admission controllers"),
+						Source: schemadoc.FromDataSource("selectel_mks_admission_controllers_v2", "list of available admission controllers"),
 						Concept: schemadoc.Link{
 							Title: "Admission controllers",
 							URL:   "https://docs.selectel.ru/en/managed-kubernetes/clusters/admission-controllers/",
 						},
 					}),
 					"audit_logs": schema.SingleNestedAttribute{
-						Optional: true,
-						Computed: true,
-						MarkdownDescription: "Collection of Kubernetes audit logs. " +
-							"Learn more about [exporting audit logs to a logging system](https://docs.selectel.ru/en/managed-kubernetes/clusters/logs/#configure-export-of-audit-logs).",
-						PlanModifiers: []planmodifier.Object{objectplanmodifier.UseStateForUnknown()},
+						Optional:            true,
+						Computed:            true,
+						MarkdownDescription: "Collection of Kubernetes audit logs.",
+						PlanModifiers:       []planmodifier.Object{objectplanmodifier.UseStateForUnknown()},
 						Attributes: map[string]schema.Attribute{
 							"enabled": clusterDocs.Bool(optionalBool(), schemadoc.Field{
-								Definition: "Enables or disables collection of audit logs.",
-								Behavior:   "If omitted when the cluster is created, the value is `false`.",
+								Definition: "Enables or disables collection of audit logs. " +
+									"Learn how to [configure export of audit logs to a logging system](https://docs.selectel.ru/en/managed-kubernetes/clusters/logs/#configure-export-of-audit-logs). " +
+									"Boolean flag: `false` (default) - audit logs are not collected and are not available for export; " +
+									"`true` - audit logs are collected and available for export.",
 							}),
 						},
 					},
@@ -355,7 +346,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 						Computed: true,
 						MarkdownDescription: "Connects an OpenID Connect (OIDC) provider to the cluster. " +
 							"Disabling OIDC clears its settings, so if `enabled` is `false`, the other arguments must be omitted. " +
-							"Learn more about [connecting an OIDC provider to the cluster](https://docs.selectel.ru/en/managed-kubernetes/clusters/access-to-cluster-with-oidc-provider/#connect-oidc-provider-to-cluster).",
+							"Learn how to [configure the OIDC provider in the cluster](https://docs.selectel.ru/en/managed-kubernetes/clusters/access-to-cluster-with-oidc-provider/#connect-oidc-provider-to-cluster).",
 						PlanModifiers: []planmodifier.Object{objectplanmodifier.UseStateForUnknown()},
 						Attributes: map[string]schema.Attribute{
 							"enabled": clusterDocs.Bool(optionalBool(), schemadoc.Field{
@@ -368,7 +359,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 							}),
 							"issuer_url": clusterDocs.String(oidcParam(""), schemadoc.Field{
 								Definition: "URL of the OIDC provider used to authenticate users who request access to the cluster. " +
-									"The URL must start with `https://`. The host must not be `127.0.0.1`, `localhost`, or `0.0.0.0`.",
+									"The link must start with `https://` and cannot point to `127.0.0.1`, `localhost`, or `0.0.0.0`.",
 								Behavior: "Required if `enabled` is `true`.",
 							}),
 							"client_id": clusterDocs.String(oidcParam(""), schemadoc.Field{
@@ -376,12 +367,11 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 								Behavior:   "Required if `enabled` is `true`.",
 							}),
 							"username_claim": clusterDocs.String(oidcParam(oidcUsernameClaim), schemadoc.Field{
-								Definition: "JWT claim to use as the username. The content of the claim must be a unique identifier of the end user. " +
-									"When OIDC is enabled, the value cannot be empty: omit it to get `sub`.",
+								Definition: "JWT claim to use as the username. The default value is `sub`. " +
+									"The content of the claim must be a unique identifier of the end user.",
 							}),
 							"groups_claim": clusterDocs.String(oidcParam(oidcGroupsClaim), schemadoc.Field{
-								Definition: "JWT claim to use as the user's group. " +
-									"When OIDC is enabled, the value cannot be empty: omit it to get `groups`.",
+								Definition: "JWT claim to use as the user's group. The default value is `groups`.",
 							}),
 							"ca_certs": clusterDocs.String(schema.StringAttribute{
 								Optional:      true,
@@ -391,6 +381,10 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 							}, schemadoc.Field{
 								Definition: "Certificate in PEM format for the CA that signed your identity provider's web certificate. " +
 									"Optional if the certificate is issued by the public CA that Ubuntu by default considers trustworthy.",
+								Concept: schemadoc.Link{
+									Title: "Access to the cluster through an OIDC provider",
+									URL:   "https://docs.selectel.ru/en/managed-kubernetes/clusters/access-to-cluster-with-oidc-provider/",
+								},
 							}),
 						},
 					},

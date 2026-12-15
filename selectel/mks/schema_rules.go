@@ -28,7 +28,7 @@ var maintenanceWindowPattern = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d:[0-5
 var namePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*$`)
 
 var maintenanceWindowLink = schemadoc.Link{
-	Title: "Maintenance window",
+	Title: "the Maintenance window",
 	URL:   "https://docs.selectel.ru/en/managed-kubernetes/clusters/set-up-maintenance-window/",
 }
 

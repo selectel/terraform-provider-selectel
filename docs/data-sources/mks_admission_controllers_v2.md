@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_mks_admission_controllers_v2"
 description: |-
-  Provides a list of available admission controllers in Managed Kubernetes. For more information about admission controllers, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/admission-controllers/.
+  Provides a list of available admission controllers. For more information about admission controllers in Managed Kubernetes, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/admission-controllers/.
 ---
 
 # selectel_mks_admission_controllers_v2
 
-Provides a list of available admission controllers in Managed Kubernetes. For more information about admission controllers, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/clusters/admission-controllers/).
+Provides a list of available admission controllers. For more information about admission controllers in Managed Kubernetes, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/clusters/admission-controllers/).
 
 ## Example Usage
 
@@ -32,7 +32,7 @@ data "selectel_mks_admission_controllers_v2" "admission_controllers_1" {
 
 ### Read-Only
 
-- `admission_controllers` (Attributes Set) Set of available admission controllers. (see [below for nested schema](#nestedatt--admission_controllers))
+- `admission_controllers` (Attributes Set) List of available admission controllers. (see [below for nested schema](#nestedatt--admission_controllers))
 - `id` (String) Pool of the admission controllers.
 
 <a id="nestedatt--admission_controllers"></a>
@@ -41,4 +41,4 @@ data "selectel_mks_admission_controllers_v2" "admission_controllers_1" {
 Read-Only:
 
 - `kube_version` (String) Kubernetes version.
-- `names` (Set of String) Names of the admission controllers available for the specified Kubernetes version.
+- `names` (Set of String) Names of the admission controllers available for the specified version.

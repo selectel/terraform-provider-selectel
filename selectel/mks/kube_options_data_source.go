@@ -85,8 +85,8 @@ func (d *kubeOptionsDataSource) Metadata(_ context.Context, req datasource.Metad
 
 func (d *kubeOptionsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a list of available " + d.title + " in Managed Kubernetes. " +
-			"For more information about " + d.title + ", see the [official Selectel documentation](" + d.docsURL + ").",
+		MarkdownDescription: "Provides a list of available " + d.title + ". " +
+			"For more information about " + d.title + " in Managed Kubernetes, see the [official Selectel documentation](" + d.docsURL + ").",
 		Attributes: map[string]schema.Attribute{
 			"id":         schema.StringAttribute{Computed: true, Description: "Pool of the " + d.title + "."},
 			"pool":       dataSourceDocs.Region(),
@@ -104,13 +104,13 @@ func (d *kubeOptionsDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 			}),
 			d.attribute: schema.SetNestedAttribute{
 				Computed:    true,
-				Description: "Set of available " + d.title + ".",
+				Description: "List of available " + d.title + ".",
 				NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
 					"kube_version": schema.StringAttribute{Computed: true, Description: "Kubernetes version."},
 					"names": schema.SetAttribute{
 						Computed:    true,
 						ElementType: types.StringType,
-						Description: "Names of the " + d.title + " available for the specified Kubernetes version.",
+						Description: "Names of the " + d.title + " available for the specified version.",
 					},
 				}},
 			},

@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_mks_kube_versions_v2"
 description: |-
-  Provides a list of supported Kubernetes versions in Managed Kubernetes. For more information about Managed Kubernetes, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/about/about-managed-kubernetes/.
+  Provides a list of supported Kubernetes versions for a Managed Kubernetes cluster. For more information about Managed Kubernetes, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/about/about-managed-kubernetes/.
 ---
 
 # selectel_mks_kube_versions_v2
 
-Provides a list of supported Kubernetes versions in Managed Kubernetes. For more information about Managed Kubernetes, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/about/about-managed-kubernetes/).
+Provides a list of supported Kubernetes versions for a Managed Kubernetes cluster. For more information about Managed Kubernetes, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/about/about-managed-kubernetes/).
 
 ## Example Usage
 
@@ -44,5 +44,5 @@ output "versions" {
 
 - `default_version` (String) Kubernetes version used by default.
 - `id` (String) Pool of the Kubernetes versions.
-- `latest_version` (String) Most recent version.
+- `latest_version` (String) The most recent version.
 - `versions` (List of String) List of the supported versions.

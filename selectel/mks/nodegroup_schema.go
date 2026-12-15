@@ -20,6 +20,11 @@ import (
 
 var nodegroupDocs = schemadoc.Resource{Name: "node group", Location: "managed-kubernetes"}
 
+var configurationsLink = schemadoc.Link{
+	Title: "Configurations",
+	URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/configurations/",
+}
+
 var (
 	nodegroupTaintAttrTypes = map[string]attr.Type{
 		"key":    types.StringType,
@@ -74,9 +79,9 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 	blockChoice := schemadoc.ExactlyOneOf("cloud_nodegroup_config", "dedicated_nodegroup_config")
 
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Creates and manages a Managed Kubernetes node group of cloud or dedicated servers using public API v2. " +
-			"A cluster with `workers_type = \"CLOUD\"` takes only cloud node groups, and a cluster with `workers_type = \"DEDICATED\"` takes only dedicated node groups. " +
+		MarkdownDescription: "Creates and manages a Managed Kubernetes node group using public API v2. " +
 			"For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).\n\n" +
+			"A cluster with `workers_type = \"CLOUD\"` takes only cloud node groups, and a cluster with `workers_type = \"DEDICATED\"` takes only dedicated node groups.\n\n" +
 			"The API does not return `cpus` and `ram_mb`, so after an import of a node group created with them " +
 			"the plan replaces the node group unless they are in `lifecycle.ignore_changes`. " +
 			"The API does not return `currency` either, so after an import the plan replaces a dedicated node group configured with it " +
@@ -116,8 +121,9 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Validators:    []validator.String{schemadoc.LengthAtLeast(1)},
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Location of the nodes of the node group: for a cloud node group, a segment of `pool`, for example, `ru-7a`; " +
-					"for a dedicated node group, the location of the dedicated servers, for example, `SPB-2`, as returned by the `selectel_dedicated_location_v1` data source.",
+				Definition: "Pool segment where all nodes of the node group are located. " +
+					"For a dedicated node group, it is the location of the dedicated servers, for example, `SPB-2`.",
+				Source:  schemadoc.FromDataSource("selectel_dedicated_location_v1", "location of the dedicated servers"),
 				Concept: schemadoc.LocationLink("available pool segments", "managed-kubernetes"),
 			}),
 			"nodes_count": nodegroupDocs.Int64(schema.Int64Attribute{
@@ -125,9 +131,8 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Computed:      true,
 				PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
-				Definition: "Number of worker nodes in the node group. Changing this resizes the node group.",
-				Behavior: "Required unless `enable_autoscale` is `true`. If omitted with autoscaling, the node group starts with `autoscale_min_nodes` nodes. " +
-					"While autoscaling is enabled, the autoscaler owns the number of nodes, and a changed value is not a change.",
+				Definition: "Number of worker nodes in the node group. Changing this resizes the node group if `enable_autoscale` is false.",
+				Behavior:   "Required unless `enable_autoscale` is `true`.",
 			}),
 			"labels": nodegroupDocs.Map(schema.MapAttribute{
 				Optional:    true,
@@ -135,15 +140,11 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}, schemadoc.Field{
 				Definition: "List of Kubernetes labels applied to each node in the node group.",
 				Behavior:   "Removing the argument removes the labels from the nodes.",
-				Concept: schemadoc.Link{
-					Topic:  "labels",
-					URL:    "https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/",
-					Vendor: "Kubernetes",
-				},
 			}),
 			"taints": schema.ListNestedAttribute{
 				Optional: true,
-				MarkdownDescription: "List of Kubernetes taints applied to each node in the node group. Removing the argument removes the taints from the nodes. " +
+				MarkdownDescription: "List of Kubernetes taints applied to each node in the node group. Contains a key-value pair and an effect applied for the taint. " +
+					"Available effects are `NoSchedule`, `PreferNoSchedule`, and `NoExecute`. Removing the argument removes the taints from the nodes. " +
 					"Learn more about [Taints](https://docs.selectel.ru/en/managed-kubernetes/node-groups/add-taints/).",
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
@@ -170,7 +171,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Default:  schemadoc.StaticBool(false),
 			}, schemadoc.Field{
 				Definition: "Enables or disables autoscaling of the node group.",
-				Behavior:   "If `true`, set `autoscale_min_nodes` and `autoscale_max_nodes`. Dedicated node groups do not support autoscaling.",
+				Behavior:   "`autoscale_min_nodes` and `autoscale_max_nodes` must be specified. Dedicated node groups do not support autoscaling.",
 				Concept: schemadoc.Link{
 					Title: "Autoscaling",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/autoscaling/",
@@ -178,11 +179,9 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"autoscale_min_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
 				Definition: "Minimum number of worker nodes in the node group.",
-				Behavior:   "Required when `enable_autoscale` is `true`. Dedicated node groups do not support autoscaling.",
 			}),
 			"autoscale_max_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
 				Definition: "Maximum number of worker nodes in the node group.",
-				Behavior:   "Required when `enable_autoscale` is `true`. Dedicated node groups do not support autoscaling.",
 			}),
 			"user_data": nodegroupDocs.String(replacedString(), schemadoc.Field{
 				Definition: "Base64-encoded script that worker nodes run on the first boot.",
@@ -192,9 +191,15 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				},
 			}),
 			"install_nvidia_device_plugin": nodegroupDocs.Bool(replacedBool(), schemadoc.Field{
-				Definition: "Enables or disables the installation of the NVIDIA Device Plugin and GPU drivers on the nodes.",
+				Definition: "Enables or disables installation of the NVIDIA Device Plugin and GPU drivers. " +
+					"Boolean flag: `true` - for flavors and dedicated servers with GPU enables installation of the NVIDIA Device Plugin and GPU drivers; " +
+					"`false` - disables installation of the NVIDIA Device Plugin and GPU drivers.",
 				Behavior: "If omitted, the API enables it for a GPU flavor or a dedicated server with a GPU. " +
 					"For a cloud node group, if `true`, set `cloud_nodegroup_config.flavor_id` to a GPU flavor instead of `cpus` and `ram_mb`.",
+				Concept: schemadoc.Link{
+					Title: "manual installation of GPU drivers",
+					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/install-gpu-drivers/",
+				},
 			}),
 			"preemptible": nodegroupDocs.Bool(schema.BoolAttribute{
 				Optional:      true,
@@ -219,10 +224,10 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 						Validators:    []validator.String{flavorOrCPUs},
 						PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 					}, schemadoc.Field{
-						Definition: "Unique identifier of the flavor of the nodes.",
-						Source:     schemadoc.FromOpenStackCLI("flavor ID", "openstack flavor list", "ID"),
+						Definition: "Unique identifier of an OpenStack flavor for all nodes in the node group.",
+						Source:     schemadoc.FromDataSource("selectel_compute_flavor_v2", "flavor ID"),
 						Concept: schemadoc.Link{
-							Title: "Node group configurations",
+							Title: "Flavors",
 							URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/configurations/",
 						},
 					}),
@@ -232,6 +237,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 						PlanModifiers: []planmodifier.Int64{schemadoc.RequiresReplaceInt64()},
 					}, schemadoc.Field{
 						Definition: "Number of vCPUs for each node.",
+						Concept:    configurationsLink,
 					}),
 					"ram_mb": nodegroupDocs.Int64(schema.Int64Attribute{
 						Optional:      true,
@@ -239,26 +245,28 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 						PlanModifiers: []planmodifier.Int64{schemadoc.RequiresReplaceInt64()},
 					}, schemadoc.Field{
 						Definition: "Amount of RAM in MB for each node.",
+						Concept:    configurationsLink,
 					}),
 					"volume_gb": nodegroupDocs.Int64(schema.Int64Attribute{
 						Optional:      true,
 						Computed:      true,
 						PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown(), schemadoc.RequiresReplaceInt64()},
 					}, schemadoc.Field{
-						Definition: "Volume size in GB for each node.",
-						Behavior:   "A flavor with a local disk defines the size, so omit this argument with such a flavor.",
+						Definition: "Volume size in GB for each node. Can be skipped only when `flavor_id` is set and `local_volume` is `true`.",
+						Concept:    configurationsLink,
 					}),
 					"volume_type": nodegroupDocs.String(replacedString(), schemadoc.Field{
-						Definition: "Type of the network volume of each node in the `<type>.<segment>` format, for example, `fast.ru-7a`.",
-						Behavior:   "If `local_volume` is `true`, omit this argument.",
+						Definition: "Type of an OpenStack Block Storage volume for each node. " +
+							"Can be skipped only when `flavor_id` is set and the flavor properties contain additional specifications for a local volume. " +
+							"Available volume types are `fast`, `basic`, and `universal`. The format is `<volume_type>.<segment>`, for example, `fast.ru-7a`.",
 						Concept: schemadoc.Link{
-							Title: "Network volume types",
+							Title: "Network volumes",
 							URL:   "https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/#network-volume-types",
 						},
 					}),
 					"local_volume": nodegroupDocs.Bool(replacedBool(), schemadoc.Field{
 						Definition: "Specifies if nodes use a local volume.",
-						Behavior:   "A flavor with a local disk sets it, so omit this argument with such a flavor.",
+						Behavior:   "Cannot be used with the flavors that have specifications for a local volume.",
 					}),
 				},
 			}, schemadoc.Field{
