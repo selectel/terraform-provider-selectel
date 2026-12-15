@@ -1,6 +1,6 @@
 # Create a cloud cluster with custom network ranges
-resource "selectel_mks_cluster_v2" "cluster_custom_cidrs" {
-  name              = "cluster-custom-cidrs"
+resource "selectel_mks_cluster_v2" "cluster_1" {
+  name              = "cluster-1"
   project_id        = selectel_vpc_project_v2.project_1.id
   pool              = "ru-7"
   kube_version      = "1.32"
