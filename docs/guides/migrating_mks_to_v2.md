@@ -45,7 +45,7 @@ Before you start:
 | `enable_audit_logs` | `kubernetes_options.audit_logs.enabled` | |
 | `oidc { ... }` | `kubernetes_options.oidc = { ... }` | Same nested arguments. |
 | `kube_api_ip`, `status`, `maintenance_window_end` | the same, plus `router_id` | Read-only. |
-| `timeouts { ... }` | `timeouts { ... }` | Same syntax and defaults. Timeouts are not moved; see the note below before adding the block. |
+| `timeouts { ... }` | `timeouts { ... }` | Same syntax. The `update` default is `2h` instead of `60m`; `create` and `delete` stay `60m`. Timeouts are not moved; see the note below before adding the block. |
 
 ### Node group
 
@@ -64,7 +64,7 @@ Before you start:
 | `enable_autoscale`, `autoscale_min_nodes`, `autoscale_max_nodes` | the same | |
 | `user_data`, `install_nvidia_device_plugin`, `preemptible` | the same | `install_nvidia_device_plugin` is optional in `_v2`. |
 | `nodegroup_type`, `nodes`, `status` | the same | Read-only. |
-| `timeouts { ... }` | `timeouts { ... }` | Not moved, as for the cluster. |
+| `timeouts { ... }` | `timeouts { ... }` | Same syntax and `60m` defaults; for a dedicated node group, `create` and `update` default to `160m`. Not moved, as for the cluster. |
 
 ### Data sources
 
