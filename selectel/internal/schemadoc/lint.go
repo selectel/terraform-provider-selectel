@@ -96,5 +96,8 @@ func (l *linter) lintAttribute(at string, v reflect.Value) {
 
 // runtimeOnly rules do not change what a user can configure.
 func runtimeOnly(rule any) bool {
-	return strings.HasSuffix(fmt.Sprintf("%T", rule), ".useStateForUnknownModifier")
+	name := fmt.Sprintf("%T", rule)
+
+	return strings.HasSuffix(name, ".useStateForUnknownModifier") ||
+		strings.HasSuffix(name, ".useNonNullStateForUnknown")
 }
