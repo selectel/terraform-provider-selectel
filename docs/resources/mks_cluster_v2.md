@@ -3,7 +3,7 @@ page_title: "Selectel: selectel_mks_cluster_v2"
 description: |-
   Creates and manages a Managed Kubernetes cluster using public API v2. For more information about Managed Kubernetes, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/.
   When a kube_version, kubernetes_options, or cni_cilium_settings task fails, the API has already recorded the new values, so the next plan shows no change. Check status.
-  The API does not return subnet_cidr, so adding it to the configuration of an imported cluster or of a cluster created without it replaces the cluster, unless it is in lifecycle.ignore_changes.
+  The API does not return subnet_cidr, so after an import a cluster configured with it is replaced unless it is in lifecycle.ignore_changes.
 ---
 
 # selectel_mks_cluster_v2
@@ -12,7 +12,7 @@ Creates and manages a Managed Kubernetes cluster using public API v2. For more i
 
 When a `kube_version`, `kubernetes_options`, or `cni_cilium_settings` task fails, the API has already recorded the new values, so the next plan shows no change. Check `status`.
 
-The API does not return `subnet_cidr`, so adding it to the configuration of an imported cluster or of a cluster created without it replaces the cluster, unless it is in `lifecycle.ignore_changes`.
+The API does not return `subnet_cidr`, so after an import a cluster configured with it is replaced unless it is in `lifecycle.ignore_changes`.
 
 ## Example Usage
 

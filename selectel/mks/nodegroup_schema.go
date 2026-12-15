@@ -82,17 +82,12 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 		MarkdownDescription: "Creates and manages a Managed Kubernetes node group using public API v2. " +
 			"For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).\n\n" +
 			"A cluster with `workers_type = \"CLOUD\"` takes only cloud node groups, and a cluster with `workers_type = \"DEDICATED\"` takes only dedicated node groups.\n\n" +
-			"The API does not return `cpus` and `ram_mb`, so after an import of a node group created with them " +
-			"the plan replaces the node group unless they are in `lifecycle.ignore_changes`. " +
-			"The API does not return `currency` either, so after an import the plan replaces a dedicated node group configured with it " +
-			"unless it is in `lifecycle.ignore_changes`.\n\n" +
-			"Dedicated node groups of one cluster that one Terraform run creates are created one at a time. " +
-			"Each of them waits until the other node groups of the cluster are `ACTIVE`, and the wait counts toward the create timeout. " +
-			"A node group in the `ERROR` status stops the create. " +
-			"The default create and update timeouts of a dedicated node group are 160 minutes.\n\n" +
-			"A cluster created inside its maintenance window can enter the `MAINTENANCE` status at once. " +
-			"A node group created in the same apply then fails with a conflict error, and a later apply creates it. " +
-			"Learn more about [" + maintenanceWindowLink.Title + "](" + maintenanceWindowLink.URL + ").",
+			"The API does not return `cpus`, `ram_mb`, and `currency`, so after an import a node group configured with them " +
+			"is replaced unless they are in `lifecycle.ignore_changes`.\n\n" +
+			"Dedicated node groups of one cluster are created one at a time: each waits within its create timeout " +
+			"until the other node groups are `ACTIVE`, and fails if one of them is in the `ERROR` status.\n\n" +
+			"A cluster created inside its maintenance window can enter the `MAINTENANCE` status at once, " +
+			"and a node group created in the same apply then fails with a conflict error. Run apply again to create it.",
 		Attributes: map[string]schema.Attribute{
 			"id": nodegroupDocs.String(computedString(), schemadoc.Field{
 				Definition: "Unique identifier of the node group in the `<cluster_id>/<nodegroup_id>` format.",
