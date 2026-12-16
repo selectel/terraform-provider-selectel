@@ -245,7 +245,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			}),
 			"enable_autorepair": clusterDocs.Bool(optionalBool(), schemadoc.Field{
 				Definition: "Enables or disables node auto-repairing (worker nodes are automatically reinstalled). " +
-					"Auto-repairing is not available if you have one worker node or dedicated servers. " +
+					"Auto-repairing is not available if you have one worker node. " +
 					"After auto-repairing, all data on the boot volumes are deleted.",
 				Behavior: "Boolean flag, the default value is `true`. Must be `false` or omitted if `workers_type` is `DEDICATED`.",
 				Concept: schemadoc.Link{
