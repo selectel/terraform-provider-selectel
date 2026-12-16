@@ -29,7 +29,7 @@ Arguments and attributes not listed below are the same in `_v1` and `_v2`.
 |---|---|---|
 | `region` | `pool` | Required. |
 | `project_id` | `project_id` | Optional in `_v2`: if omitted, the `project_id` of the provider configuration is used. |
-| `kube_version` | `kube_version` | Format `x.y` or `x.y.z`, without the `v` prefix. |
+| `kube_version` | `kube_version` | `_v1` accepted a `v` prefix, `_v2` rejects it: write `1.32`, not `v1.32`. |
 | `cluster_type`, `zonal` | `cluster_type` | `zonal = true` is `cluster_type = "BASIC"`, `zonal = false` is `cluster_type = "HIGH_AVAILABILITY"`. If both are set, `cluster_type` wins. `zonal` is removed. Upper case only: `BASIC`, `HIGH_AVAILABILITY`, or `HIGH_AVAILABILITY_MULTI_AZ`. |
 | — | `workers_type` | Required. Set `"CLOUD"` for a cluster created by `selectel_mks_cluster_v1`. |
 | — | `subnet_cidr`, `kube_pods_cidr`, `kube_service_cidr`, `cloud_subnet_cidr` | New, optional. Do not add them during migration. Adding `subnet_cidr` replaces the cluster; `cloud_subnet_cidr` is only for dedicated clusters. |
