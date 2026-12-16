@@ -83,9 +83,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			"For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).\n\n" +
 			"A cluster with `workers_type = \"CLOUD\"` takes only cloud node groups, and a cluster with `workers_type = \"DEDICATED\"` takes only dedicated node groups.\n\n" +
 			"Dedicated node groups of one cluster are created one at a time: each waits within its create timeout " +
-			"until the other node groups are `ACTIVE`, and fails if one of them is in the `ERROR` status.\n\n" +
-			"A cluster created inside its maintenance window can enter the `MAINTENANCE` status at once, " +
-			"and a node group created in the same apply then fails with a conflict error. Run apply again to create it.",
+			"until the other node groups are `ACTIVE`, and fails if one of them is in the `ERROR` status.",
 		Attributes: map[string]schema.Attribute{
 			"id": nodegroupDocs.String(computedString(), schemadoc.Field{
 				Definition: "Unique identifier of the node group in the `<cluster_id>/<nodegroup_id>` format.",
