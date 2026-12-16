@@ -56,7 +56,6 @@ Arguments and attributes not listed below are the same in `_v1` and `_v2`.
 | — | `dedicated_nodegroup_config`, `cidr` | For dedicated node groups only. Do not set them for a `_v1` cloud node group. |
 | `labels` | `labels` | Removing `labels` from the configuration removes labels from the nodes. |
 | `taints { ... }` | `taints = [{ ... }]` | List of objects instead of repeated blocks. Removing `taints` removes taints from the nodes. |
-| `enable_autoscale`, `autoscale_min_nodes`, `autoscale_max_nodes` | the same | `enable_autoscale` defaults to `false`, so set it and both limits explicitly if autoscaling is on. |
 | `install_nvidia_device_plugin` | `install_nvidia_device_plugin` | Optional in `_v2`. |
 | `timeouts { ... }` | `timeouts { ... }` | Same syntax and `60m` defaults; for a dedicated node group, `create` and `update` default to `160m`. Not moved, as for the cluster. |
 
