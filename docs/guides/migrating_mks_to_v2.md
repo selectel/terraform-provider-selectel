@@ -21,22 +21,18 @@ Before you start:
 
 ## What changes in the configuration
 
+Arguments and attributes not listed below are the same in `_v1` and `_v2`.
+
 ### Cluster
 
 | `selectel_mks_cluster_v1` | `selectel_mks_cluster_v2` | Note |
 |---|---|---|
-| `name` | `name` | The API stores the name in lower case, as in `_v1`: a change of only the letter case is not a change. |
 | `region` | `pool` | Required. |
 | `project_id` | `project_id` | Optional in `_v2`: if omitted, the `project_id` of the provider configuration is used. |
 | `kube_version` | `kube_version` | Format `x.y` or `x.y.z`, without the `v` prefix. |
 | `cluster_type`, `zonal` | `cluster_type` | `zonal = true` is `cluster_type = "BASIC"`, `zonal = false` is `cluster_type = "HIGH_AVAILABILITY"`. If both are set, `cluster_type` wins. `zonal` is removed. Upper case only: `BASIC`, `HIGH_AVAILABILITY`, or `HIGH_AVAILABILITY_MULTI_AZ`. |
 | — | `workers_type` | Required. Set `"CLOUD"` for a cluster created by `selectel_mks_cluster_v1`. |
-| `network_id`, `subnet_id` | `network_id`, `subnet_id` | |
 | — | `subnet_cidr`, `kube_pods_cidr`, `kube_service_cidr`, `cloud_subnet_cidr` | New, optional. Do not add them during migration. Adding `subnet_cidr` replaces the cluster; `cloud_subnet_cidr` is only for dedicated clusters. |
-| `private_kube_api` | `private_kube_api` | |
-| `maintenance_window_start` | `maintenance_window_start` | |
-| `enable_autorepair` | `enable_autorepair` | |
-| `enable_patch_version_auto_upgrade` | `enable_patch_version_auto_upgrade` | |
 | `enable_pod_security_policy` | — | Removed: API v2 does not support it. Remove it from the configuration. |
 | `cni_type` | `cni_type` | Upper case only: `CALICO` or `CILIUM`. |
 | `cni_cilium_settings { ... }` | `cni_cilium_settings = { ... }` | Nested attribute, written with `=`. |
@@ -44,7 +40,7 @@ Before you start:
 | `admission_controllers` | `kubernetes_options.admission_controllers` | |
 | `enable_audit_logs` | `kubernetes_options.audit_logs.enabled` | |
 | `oidc { ... }` | `kubernetes_options.oidc = { ... }` | Same nested arguments. |
-| `kube_api_ip`, `status`, `maintenance_window_end` | the same, plus `router_id` | Read-only. |
+| — | `router_id` | New, read-only. |
 | `timeouts { ... }` | `timeouts { ... }` | Same syntax. The `update` default is `2h` instead of `60m`; `create` and `delete` stay `60m`. Timeouts are not moved; see the note below before adding the block. |
 
 ### Node group
@@ -55,15 +51,13 @@ Before you start:
 | `project_id` | `project_id` | Optional in `_v2`: if omitted, the `project_id` of the provider configuration is used. |
 | `region` | `pool` | Required. Set it to the pool of the cluster, for example, `selectel_mks_cluster_v2.cluster_1.pool`. |
 | `availability_zone` | `segment` | |
-| `nodes_count` | `nodes_count` | |
 | `flavor_id`, `cpus`, `ram_mb`, `volume_gb`, `volume_type`, `local_volume` | `cloud_nodegroup_config = { ... }` | Same names inside the nested attribute. Switching from `cpus`/`ram_mb` to `flavor_id` replaces the node group. |
 | `affinity_policy`, `keypair_name` | — | Removed. Remove them from the configuration. |
 | — | `dedicated_nodegroup_config`, `cidr` | For dedicated node groups only. Do not set them for a `_v1` cloud node group. |
 | `labels` | `labels` | Removing `labels` from the configuration removes labels from the nodes. |
 | `taints { ... }` | `taints = [{ ... }]` | List of objects instead of repeated blocks. Removing `taints` removes taints from the nodes. |
 | `enable_autoscale`, `autoscale_min_nodes`, `autoscale_max_nodes` | the same | `enable_autoscale` defaults to `false`, so set it and both limits explicitly if autoscaling is on. |
-| `user_data`, `install_nvidia_device_plugin`, `preemptible` | the same | `install_nvidia_device_plugin` is optional in `_v2`. |
-| `nodegroup_type`, `nodes`, `status` | the same | Read-only. |
+| `install_nvidia_device_plugin` | `install_nvidia_device_plugin` | Optional in `_v2`. |
 | `timeouts { ... }` | `timeouts { ... }` | Same syntax and `60m` defaults; for a dedicated node group, `create` and `update` default to `160m`. Not moved, as for the cluster. |
 
 ### Data sources
