@@ -32,7 +32,7 @@ Before you start:
 | `cluster_type`, `zonal` | `cluster_type` | `zonal = true` is `cluster_type = "BASIC"`, `zonal = false` is `cluster_type = "HIGH_AVAILABILITY"`. If both are set, `cluster_type` wins. `zonal` is removed. Upper case only: `BASIC`, `HIGH_AVAILABILITY`, or `HIGH_AVAILABILITY_MULTI_AZ`. |
 | — | `workers_type` | Required. Set `"CLOUD"` for a cluster created by `selectel_mks_cluster_v1`. |
 | `network_id`, `subnet_id` | `network_id`, `subnet_id` | |
-| — | `subnet_cidr`, `kube_pods_cidr`, `kube_service_cidr`, `cloud_subnet_cidr` | New, optional. Do not add them during migration. Adding `subnet_cidr` or `cloud_subnet_cidr` replaces the cluster. |
+| — | `subnet_cidr`, `kube_pods_cidr`, `kube_service_cidr`, `cloud_subnet_cidr` | New, optional. Do not add them during migration. Adding `subnet_cidr` replaces the cluster; `cloud_subnet_cidr` is only for dedicated clusters. |
 | `private_kube_api` | `private_kube_api` | |
 | `maintenance_window_start` | `maintenance_window_start` | |
 | `enable_autorepair` | `enable_autorepair` | |
@@ -61,7 +61,7 @@ Before you start:
 | — | `dedicated_nodegroup_config`, `cidr` | For dedicated node groups only. Do not set them for a `_v1` cloud node group. |
 | `labels` | `labels` | Removing `labels` from the configuration removes labels from the nodes. |
 | `taints { ... }` | `taints = [{ ... }]` | List of objects instead of repeated blocks. Removing `taints` removes taints from the nodes. |
-| `enable_autoscale`, `autoscale_min_nodes`, `autoscale_max_nodes` | the same | |
+| `enable_autoscale`, `autoscale_min_nodes`, `autoscale_max_nodes` | the same | `enable_autoscale` defaults to `false`, so set it and both limits explicitly if autoscaling is on. |
 | `user_data`, `install_nvidia_device_plugin`, `preemptible` | the same | `install_nvidia_device_plugin` is optional in `_v2`. |
 | `nodegroup_type`, `nodes`, `status` | the same | Read-only. |
 | `timeouts { ... }` | `timeouts { ... }` | Same syntax and `60m` defaults; for a dedicated node group, `create` and `update` default to `160m`. Not moved, as for the cluster. |
@@ -172,7 +172,7 @@ resource "selectel_mks_nodegroup_v2" "nodegroup_1" {
 ## Move with `moved` blocks (Terraform 1.8.0 and later)
 
 1. Replace `selectel_mks_cluster_v1` and `selectel_mks_nodegroup_v1` with the equivalent `_v2` resources from the tables above, replacing `region` with `pool` on both the cluster and every node group. Keep the resource names, or use new ones in the `to` addresses.
-2. Do not add new optional arguments (such as `subnet_cidr`, `kube_pods_cidr`, `kube_service_cidr`, or `timeouts`) in the same run. Add them only after the move finishes cleanly.
+2. Do not add new optional arguments (such as `kube_pods_cidr`, `kube_service_cidr`, or `timeouts`) in the same run. Add them only after the move finishes cleanly.
 3. Add a `moved` block for each resource you are migrating. You can move the cluster and its node groups together, or move them one by one: a `_v1` node group can reference `selectel_mks_cluster_v2.<name>.id` and a `_v2` node group can reference `selectel_mks_cluster_v1.<name>.id`.
 4. Run `terraform plan` **with refresh enabled** (do not pass `-refresh=false`). Check that every migrated resource shows `has moved to` and no create, update, destroy, or replace actions, except the in-place updates described below.
    - **Stop if the plan proposes to create, replace, or destroy any resource.** Do not run `terraform apply`; compare your `_v2` arguments with the existing `_v1` configuration and state.
