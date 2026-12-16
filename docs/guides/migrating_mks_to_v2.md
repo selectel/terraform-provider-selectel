@@ -172,11 +172,11 @@ resource "selectel_mks_nodegroup_v2" "nodegroup_1" {
 ## Move with `moved` blocks (Terraform 1.8.0 and later)
 
 1. Replace `selectel_mks_cluster_v1` and `selectel_mks_nodegroup_v1` with the equivalent `_v2` resources from the tables above, replacing `region` with `pool` on both the cluster and every node group. Keep the resource names, or use new ones in the `to` addresses.
-2. Do not add new optional arguments (such as `subnet_cidr`, `kube_pods_cidr`, `kube_service_cidr`, `cloud_subnet_cidr`, or `timeouts`) in the same run. Add them only after the move finishes cleanly.
+2. Do not add new optional arguments (such as `subnet_cidr`, `kube_pods_cidr`, `kube_service_cidr`, or `timeouts`) in the same run. Add them only after the move finishes cleanly.
 3. Add a `moved` block for each resource you are migrating. You can move the cluster and its node groups together, or move them one by one: a `_v1` node group can reference `selectel_mks_cluster_v2.<name>.id` and a `_v2` node group can reference `selectel_mks_cluster_v1.<name>.id`.
-4. Run `terraform plan` **with refresh enabled** (do not pass `-refresh=false`). Check that every migrated resource shows `has moved to` and no create, destroy, or replace actions.
+4. Run `terraform plan` **with refresh enabled** (do not pass `-refresh=false`). Check that every migrated resource shows `has moved to` and no create, update, destroy, or replace actions, except the in-place updates described below.
    - **Stop if the plan proposes to create, replace, or destroy any resource.** Do not run `terraform apply`; compare your `_v2` arguments with the existing `_v1` configuration and state.
-   - If you kept a `timeouts` block in the `_v2` configuration, the plan shows one in-place update because `timeouts` is not copied from `_v1`. Applying it writes only the timeout settings into state in about a second without calling the API, and the next plan is empty. Explicit `labels = {}` or `taints = []` when `_v1` had none also plan one in-place update.
+   - If you kept a `timeouts` block in the `_v2` configuration, the plan shows one in-place update because `timeouts` is not copied from `_v1`. Applying it writes only the timeout settings into state, and the next plan is empty. Explicit `labels = {}` or `taints = []` when `_v1` had none also plan one in-place update.
 5. Run `terraform apply` to record the moved state.
 6. Run `terraform plan` again and verify it reports no changes.
 7. Delete the `moved` blocks once every workspace that uses the configuration has applied them. A shared module should keep them until all callers have migrated.
@@ -193,7 +193,7 @@ The state move converts `_v1` state locally without API calls and leaves the new
 ## Remove and import (Terraform earlier than 1.8.0)
 
 1. Remove the `_v1` resources from the state without destroying them:
-   - in Terraform 1.7.x, replace each `_v1` resource in the configuration with a `removed` block:
+   - in Terraform 1.7.x, replace each `_v1` resource in the configuration with a `removed` block, and in the same change do steps 2 and 3 with `import` blocks, so that one `terraform apply` forgets the `_v1` resources and imports the `_v2` ones:
 
      ```hcl
      removed {
@@ -213,19 +213,14 @@ The state move converts `_v1` state locally without API calls and leaves the new
      }
      ```
 
-     and run `terraform apply`;
-   - in earlier versions, run `terraform state rm selectel_mks_nodegroup_v1.nodegroup_1 selectel_mks_cluster_v1.cluster_1`.
+   - in earlier versions, run `terraform state rm selectel_mks_nodegroup_v1.nodegroup_1 selectel_mks_cluster_v1.cluster_1` and replace the `_v1` resources in the configuration before the next `terraform plan`, otherwise the plan creates them again.
 2. Add the `_v2` resources to the configuration as shown in the tables above.
-3. Import the resources using one of the supported formats:
-   - **By string ID** (`terraform import` or `import` block with `id` in Terraform 1.5.0+, setting `project_id` and `pool` in the provider or `INFRA_PROJECT_ID` and `INFRA_REGION`):
+3. Import the resources with `terraform import` or, in Terraform 1.5.0+, an `import` block with `id`. Set `project_id` and `region` in the provider configuration or `INFRA_PROJECT_ID` and `INFRA_REGION`. The IDs are:
      - cluster: `<cluster_id>`
      - node group: `<cluster_id>/<nodegroup_id>`
-   - **By identity** (`import` block with `identity` in Terraform 1.12.0+):
-     - cluster: `id`, `project_id`, `pool`
-     - node group: `cluster_id`, `id` (the node group UUID alone, without `<cluster_id>/`), `project_id`, `pool`
 
    See the **Import** sections of [selectel_mks_cluster_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/mks_cluster_v2) and [selectel_mks_nodegroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/mks_nodegroup_v2) for full examples.
-4. Run `terraform plan` and verify that no resource is marked for replacement before running `terraform apply`.
+4. Run `terraform plan` and verify that it only imports and forgets resources, with no create, update, destroy, or replace actions, before running `terraform apply`.
 
 An import, unlike `moved`, cannot restore fields that the API does not return:
 
