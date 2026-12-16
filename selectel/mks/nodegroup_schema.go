@@ -82,8 +82,6 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 		MarkdownDescription: "Creates and manages a Managed Kubernetes node group using public API v2. " +
 			"For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).\n\n" +
 			"A cluster with `workers_type = \"CLOUD\"` takes only cloud node groups, and a cluster with `workers_type = \"DEDICATED\"` takes only dedicated node groups.\n\n" +
-			"The API does not return `cpus`, `ram_mb`, and `currency`, so after an import a node group configured with them " +
-			"is replaced unless they are in `lifecycle.ignore_changes`.\n\n" +
 			"Dedicated node groups of one cluster are created one at a time: each waits within its create timeout " +
 			"until the other node groups are `ACTIVE`, and fails if one of them is in the `ERROR` status.\n\n" +
 			"A cluster created inside its maintenance window can enter the `MAINTENANCE` status at once, " +
