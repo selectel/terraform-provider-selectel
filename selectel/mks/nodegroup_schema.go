@@ -112,7 +112,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Validators:    []validator.String{schemadoc.LengthAtLeast(1)},
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Pool segment where all nodes of the node group are located. " +
+				Definition: "Pool segment where all nodes of the node group are located, for example, `ru-7a`. " +
 					"For a dedicated node group, it is the location of the dedicated servers, for example, `SPB-2`.",
 				Source:  schemadoc.FromDataSource("selectel_dedicated_location_v1", "location of the dedicated servers"),
 				Concept: schemadoc.LocationLink("available pool segments", "managed-kubernetes"),
