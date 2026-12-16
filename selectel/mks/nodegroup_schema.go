@@ -187,8 +187,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Definition: "Enables or disables installation of the NVIDIA Device Plugin and GPU drivers. " +
 					"Boolean flag: `true` - for flavors and dedicated servers with GPU enables installation of the NVIDIA Device Plugin and GPU drivers; " +
 					"`false` - disables installation of the NVIDIA Device Plugin and GPU drivers.",
-				Behavior: "If omitted, the API enables it for a GPU flavor or a dedicated server with a GPU. " +
-					"For a cloud node group, if `true`, set `cloud_nodegroup_config.flavor_id` to a GPU flavor instead of `cpus` and `ram_mb`.",
+				Behavior: "If omitted, the API enables it for a GPU flavor or a dedicated server with a GPU.",
 				Concept: schemadoc.Link{
 					Title: "manual installation of GPU drivers",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/install-gpu-drivers/",
