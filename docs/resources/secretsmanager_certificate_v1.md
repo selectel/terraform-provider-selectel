@@ -96,6 +96,8 @@ resource "selectel_secretsmanager_certificate_v1" "certificate_1" {
 
 ## Import
 
+Import reads certificate metadata but does not populate the `certificates` or `private_key` inputs. Restore both PEM inputs in the resource configuration before applying, and review `terraform plan`: supplying missing content after import can upload a new version, whose activation follows `is_current`.
+
 You can import a certificate:
 
 ```shell
@@ -123,5 +125,3 @@ where:
 * `<selectel_project_id>` — Unique identifier of the associated project. To get the ID, in the [Control panel](https://my.selectel.ru/iam/projects), go to **IAM** ⟶ **Projects** ⟶ copy the ID of the required project. The service user must have access to this project. You can set the provider's `project_id` argument instead of `INFRA_PROJECT_ID`. Learn more about [Projects](https://docs.selectel.ru/en/access-control/projects/about-projects/).
 
 * `<certificate_id>` — Unique identifier of the certificate. In the [Control panel](https://my.selectel.ru/certificates/), open **Products** ⟶ **Certificates Manager** ⟶ **Certificates** and copy the certificate ID.
-
-Import reads certificate metadata but does not populate the `certificates` or `private_key` inputs. Restore both PEM inputs in the resource configuration before applying, and review `terraform plan`: supplying missing content after import can upload a new version, whose activation follows `is_current`.
