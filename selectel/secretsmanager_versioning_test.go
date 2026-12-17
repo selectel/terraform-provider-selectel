@@ -222,7 +222,7 @@ func TestSecretsManagerSecretDescriptionOnly(t *testing.T) {
 	state := testSecretsManagerVersionState(t, fixture, 2)
 	fixture.config["description"] = "new-description"
 	meta := testSecretsManagerServer(t, []secretsManagerRequest{
-		{method: http.MethodPut, path: fixture.path, body: `{"description":"new-description","value":""}`},
+		{method: http.MethodPut, path: fixture.path, body: `{"description":"new-description"}`},
 		{method: http.MethodGet, path: fixture.path, response: `{"name":"test","description":"new-description","version":{"version_id":2}}`},
 	})
 	next := testSecretsManagerApply(t, fixture, state, meta, false)
