@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/selectel/mks-go/v2/pkg/mksclient"
@@ -140,7 +141,7 @@ func TestClusterCreateSendsFields(t *testing.T) {
 	bodyFields(t, body, map[string]any{
 		"network_type": "STANDARD", "basic": false, "cni_type": "CILIUM",
 		"cni_cilium_settings": map[string]any{"envoy_daemonset": true, "hubble_relay": false},
-	})
+	}, "kube_pods_cidr", "kube_service_cidr", "subnet_cidr")
 	oidc := oidcOf(body)
 	assert.Equal(t, map[string]any{
 		"enabled": true, "provider_name": "keycloak", "issuer_url": "https://issuer.example.com",
@@ -154,6 +155,10 @@ func TestClusterCreateSendsFields(t *testing.T) {
 	assert.Equal(t, types.StringValue("fake-network"), got.NetworkID)
 	assert.Equal(t, types.StringValue("fake-subnet"), got.SubnetID)
 	assert.True(t, got.CloudSubnetCIDR.IsNull())
+	assert.Equal(t, types.StringValue("10.10.0.0/16"), got.KubePodsCIDR)
+	assert.Equal(t, types.StringValue("10.96.0.0/12"), got.KubeServiceCIDR)
+	assert.True(t, got.SubnetCIDR.IsNull())
+	assert.Equal(t, types.StringValue("fake-router"), got.RouterID)
 
 	assert.Equal(t, ciliumObject(types.BoolValue(true), types.BoolValue(false)), got.CNICiliumSettings)
 	assert.Equal(t, types.StringValue(testProject), got.ProjectID)
@@ -555,6 +560,126 @@ func TestClusterImport(t *testing.T) {
 	assert.Equal(t, types.StringValue(keystoneProject), kube.ProjectID)
 	assert.True(t, kube.CloudSubnetCIDR.IsNull())
 	assert.Equal(t, types.StringValue(testKubeVersion), kube.KubeVersion)
+}
+
+func TestClusterWritesIdentity(t *testing.T) {
+	ctx := context.Background()
+	want := clusterIdentityModel{
+		ID: types.StringValue(testClusterID), ProjectID: types.StringValue(keystoneProject), Pool: types.StringValue("ru-1"),
+	}
+	for _, tt := range []struct {
+		name string
+		call func(t *testing.T, fake *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics)
+	}{
+		{name: "create", call: func(t *testing.T, _ *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
+			resp := resource.CreateResponse{State: emptyState(t, r), Identity: identityOf(t, r, nil)}
+			r.Create(ctx, resource.CreateRequest{Plan: tfsdk.Plan(clusterStateOf(t, r, clusterPlan()))}, &resp)
+
+			return resp.Identity, resp.Diagnostics
+		}},
+		{name: "read", call: func(t *testing.T, _ *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
+			prior := mustCreate(t, r, clusterPlan())
+			state := clusterStateOf(t, r, prior)
+			resp := resource.ReadResponse{State: state, Identity: identityOf(t, r, nil)}
+			r.Read(ctx, resource.ReadRequest{State: state, Identity: identityOf(t, r, nil)}, &resp)
+
+			return resp.Identity, resp.Diagnostics
+		}},
+		{name: "read of a removed cluster", call: func(t *testing.T, fake *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
+			fake.removeCluster(testClusterID)
+			state := clusterStateOf(t, r, clusterState())
+			resp := resource.ReadResponse{State: state, Identity: identityOf(t, r, nil)}
+			r.Read(ctx, resource.ReadRequest{State: state, Identity: identityOf(t, r, nil)}, &resp)
+			assert.True(t, resp.State.Raw.IsNull())
+
+			return resp.Identity, resp.Diagnostics
+		}},
+		{name: "update", call: func(t *testing.T, _ *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
+			prior := mustCreate(t, r, clusterPlan())
+			plan := prior
+			plan.EnableAutorepair = types.BoolValue(false)
+			resp := resource.UpdateResponse{State: emptyState(t, r), Identity: identityOf(t, r, nil)}
+			r.Update(ctx, resource.UpdateRequest{
+				State: clusterStateOf(t, r, prior), Plan: tfsdk.Plan(clusterStateOf(t, r, plan)),
+			}, &resp)
+
+			return resp.Identity, resp.Diagnostics
+		}},
+		{name: "import by ID", call: func(t *testing.T, _ *fakeAPI, r *clusterResource) (*tfsdk.ResourceIdentity, diag.Diagnostics) {
+			resp := resource.ImportStateResponse{State: emptyState(t, r), Identity: identityOf(t, r, nil)}
+			r.ImportState(ctx, resource.ImportStateRequest{ID: testClusterID}, &resp)
+
+			return resp.Identity, resp.Diagnostics
+		}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			fake, r := fakeResource(t)
+
+			identity, diags := tt.call(t, fake, r)
+			require.False(t, diags.HasError(), "%v", diags)
+			var got clusterIdentityModel
+			require.False(t, identity.Get(ctx, &got).HasError())
+			assert.Equal(t, want, got)
+		})
+	}
+}
+
+func TestClusterImportByIdentity(t *testing.T) {
+	ctx := context.Background()
+	const identityProject = "0123456789abcdef0123456789abcdef"
+	fake, r := fakeResource(t)
+	mustCreate(t, r, clusterPlan())
+	fake.updateCluster(testClusterID, func(c *mksclient.ClusterDetailed) { c.ProjectId = fakeAPIProjectID(identityProject) })
+	config := r.config.(*testProviderConfig)
+
+	given := clusterIdentityModel{
+		ID: types.StringValue(testClusterID), ProjectID: types.StringValue(fakeAPIProjectID(identityProject)), Pool: types.StringValue("ru-7"),
+	}
+	resp := resource.ImportStateResponse{State: emptyState(t, r), Identity: identityOf(t, r, given)}
+	r.ImportState(ctx, resource.ImportStateRequest{Identity: identityOf(t, r, given)}, &resp)
+	require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+	imported := readClusterModel(t, resp.State)
+	assert.Equal(t, types.StringValue(testClusterID), imported.ID)
+	assert.Equal(t, types.StringValue(identityProject), imported.ProjectID)
+	assert.Equal(t, types.StringValue("ru-7"), imported.Pool)
+	var stored clusterIdentityModel
+	require.False(t, resp.Identity.Get(ctx, &stored).HasError())
+	assert.Equal(t, types.StringValue(identityProject), stored.ProjectID)
+
+	state, diags := readCluster(t, r, imported)
+	require.False(t, diags.HasError(), "%v", diags)
+	assert.Equal(t, "ru-7", config.gotPool[len(config.gotPool)-1])
+	assert.Equal(t, identityProject, config.gotProject[len(config.gotProject)-1])
+	assert.Equal(t, types.StringValue("test-cluster"), readClusterModel(t, state).Name)
+}
+
+func TestClusterImportRejectsAnIncompleteIdentity(t *testing.T) {
+	valid := func(edit func(m *clusterIdentityModel)) clusterIdentityModel {
+		m := clusterIdentityModel{
+			ID: types.StringValue(testClusterID), ProjectID: types.StringValue(apiProject), Pool: types.StringValue("ru-7"),
+		}
+		edit(&m)
+
+		return m
+	}
+	for _, tt := range []struct {
+		name     string
+		identity clusterIdentityModel
+		want     string
+	}{
+		{name: "id", identity: valid(func(m *clusterIdentityModel) { m.ID = types.StringValue("") }), want: "id is empty"},
+		{name: "project_id", identity: valid(func(m *clusterIdentityModel) { m.ProjectID = types.StringValue("") }), want: "project_id is empty"},
+		{name: "pool", identity: valid(func(m *clusterIdentityModel) { m.Pool = types.StringValue("") }), want: "pool is empty"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			_, r := fakeResource(t)
+
+			resp := resource.ImportStateResponse{State: emptyState(t, r), Identity: identityOf(t, r, tt.identity)}
+			r.ImportState(context.Background(), resource.ImportStateRequest{Identity: identityOf(t, r, tt.identity)}, &resp)
+			assertErrorContains(t, resp.Diagnostics, "Invalid import identity", tt.want)
+			assert.True(t, resp.State.Raw.IsNull())
+		})
+	}
 }
 
 func TestClusterImportNeedsProviderConfig(t *testing.T) {
@@ -968,6 +1093,43 @@ func TestClusterCloudSubnetCIDRComesFromTheAPI(t *testing.T) {
 	got := mustCreate(t, r, plan)
 	bodyFields(t, fake.lastBody(routeCreateCluster), map[string]any{"cloud_subnet_cidr": "10.30.0.0/24"})
 	assert.Equal(t, types.StringValue("10.30.0.0/24"), got.CloudSubnetCIDR)
+}
+
+func TestClusterCIDRs(t *testing.T) {
+	fake, r := fakeResource(t)
+
+	plan := clusterPlan()
+	plan.KubePodsCIDR = types.StringValue("10.20.0.0/16")
+	plan.KubeServiceCIDR = types.StringValue("10.100.0.0/16")
+	plan.SubnetCIDR = types.StringValue("10.30.0.0/24")
+	created := mustCreate(t, r, plan)
+	bodyFields(t, fake.lastBody(routeCreateCluster), map[string]any{
+		"kube_pods_cidr": "10.20.0.0/16", "kube_service_cidr": "10.100.0.0/16", "subnet_cidr": "10.30.0.0/24",
+	})
+	assert.Equal(t, types.StringValue("10.20.0.0/16"), created.KubePodsCIDR)
+	assert.Equal(t, types.StringValue("10.100.0.0/16"), created.KubeServiceCIDR)
+	assert.Equal(t, types.StringValue("10.30.0.0/24"), created.SubnetCIDR)
+
+	state, diags := readCluster(t, r, created)
+	require.False(t, diags.HasError(), "%v", diags)
+	assert.Equal(t, types.StringValue("10.30.0.0/24"), readClusterModel(t, state).SubnetCIDR)
+
+	imported := readClusterModel(t, importCluster(t, r).State)
+	state, diags = readCluster(t, r, imported)
+	require.False(t, diags.HasError(), "%v", diags)
+	got := readClusterModel(t, state)
+	assert.Equal(t, types.StringValue("10.20.0.0/16"), got.KubePodsCIDR)
+	assert.Equal(t, types.StringValue("10.100.0.0/16"), got.KubeServiceCIDR)
+	assert.Equal(t, types.StringValue("fake-router"), got.RouterID)
+	assert.True(t, got.SubnetCIDR.IsNull())
+}
+
+func TestClusterRouterIDOfAPreCreatedNetworkIsEmpty(t *testing.T) {
+	_, r := fakeResource(t)
+
+	plan := clusterPlan()
+	plan.NetworkID = types.StringValue(testClusterID)
+	assert.Equal(t, types.StringValue(""), mustCreate(t, r, plan).RouterID)
 }
 
 func TestClusterSchemaDefaults(t *testing.T) {

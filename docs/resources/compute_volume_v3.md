@@ -1,13 +1,13 @@
 ---
 page_title: "Selectel: selectel_compute_volume_v3"
 description: |-
-  Creates and manages a network volume in Cloud Servers using the v3 public API. The volume size can only increase. Detach the volume before deletion. For more information about network volumes, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/.
+  Creates and manages a network volume in Cloud Servers using the v3 public API. The volume size can only increase. Deleting an attached network volume detaches it from its cloud servers first. For more information about network volumes, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/.
   To create a volume from an existing source, set at most one of snapshot_id, source_volume_id, image_id, or backup_id.
 ---
 
 # selectel_compute_volume_v3
 
-Creates and manages a network volume in Cloud Servers using the v3 public API. The volume size can only increase. Detach the volume before deletion. For more information about network volumes, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/).
+Creates and manages a network volume in Cloud Servers using the v3 public API. The volume size can only increase. Deleting an attached network volume detaches it from its cloud servers first. For more information about network volumes, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/).
 
 To create a volume from an existing source, set at most one of `snapshot_id`, `source_volume_id`, `image_id`, or `backup_id`.
 
@@ -80,7 +80,7 @@ resource "selectel_compute_volume_v3" "volume_1" {
 
 ### Read-Only
 
-- `attachments` (Attributes Set) Read-only volume attachments. Detach all attachments before deletion. (see [below for nested schema](#nestedatt--attachments))
+- `attachments` (Attributes Set) Read-only volume attachments. Deleting the network volume detaches it from these cloud servers. (see [below for nested schema](#nestedatt--attachments))
 - `id` (String) Unique identifier of the network volume.
 - `service_metadata` (Map of String) All metadata returned by the API, excluding the provider creation token. The map includes server-managed QoS values.
 

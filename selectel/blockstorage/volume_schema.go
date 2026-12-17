@@ -99,7 +99,7 @@ func (r *volumeResource) Configure(_ context.Context, req resource.ConfigureRequ
 
 func (r *volumeResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Creates and manages a network volume in Cloud Servers using the v3 public API. The volume size can only increase. Detach the volume before deletion. For more information about network volumes, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/).\n\nTo create a volume from an existing source, set at most one of `snapshot_id`, `source_volume_id`, `image_id`, or `backup_id`.",
+		MarkdownDescription: "Creates and manages a network volume in Cloud Servers using the v3 public API. The volume size can only increase. Deleting an attached network volume detaches it from its cloud servers first. For more information about network volumes, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/).\n\nTo create a volume from an existing source, set at most one of `snapshot_id`, `source_volume_id`, `image_id`, or `backup_id`.",
 		Attributes: map[string]schema.Attribute{
 			"id":         volumeDocs.ID(),
 			"project_id": volumeDocs.ProjectID(),
@@ -220,14 +220,11 @@ func (r *volumeResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 			}),
 			"attachments": schema.SetNestedAttribute{
 				Computed:    true,
-				Description: "Read-only volume attachments. Detach all attachments before deletion.",
+				Description: "Read-only volume attachments. Deleting the network volume detaches it from these cloud servers.",
 				NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
-					"id": schema.StringAttribute{
-						Computed:    true,
-						Description: "Unique identifier of the network volume.",
-					},
-					"instance_id": schema.StringAttribute{Computed: true, Description: "Unique identifier of the attached cloud server."},
-					"device":      schema.StringAttribute{Computed: true, Description: "Device name on the cloud server."},
+					"id":          volumeDocs.Computed("Unique identifier of the network volume."),
+					"instance_id": volumeDocs.Computed("Unique identifier of the attached cloud server."),
+					"device":      volumeDocs.Computed("Device name on the cloud server."),
 				}},
 			},
 		},

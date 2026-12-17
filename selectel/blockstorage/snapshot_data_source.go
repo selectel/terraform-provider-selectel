@@ -8,7 +8,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/selectel/blockstorage-go/pkg/v1/snapshot"
 	"github.com/terraform-providers/terraform-provider-selectel/selectel/internal/schemadoc"
@@ -47,34 +46,29 @@ func (d *snapshotDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 			"id":         docs.ID(),
 			"project_id": docs.ProjectID(),
 			"region":     docs.Region(),
-			"name": docs.String(filterString(), schemadoc.Field{
+			"name": docs.Filter("name", schemadoc.Field{
 				Definition: "Exact snapshot name to search for.",
-				Behavior:   "If omitted, the data source returns the name of the selected snapshot.",
 				Source:     schemadoc.FromOpenStackCLI("snapshot name", "openstack volume snapshot list", "Name"),
-			}),
-			"status": docs.String(filterString(), schemadoc.Field{
+			}, schemadoc.LengthAtLeast(1)),
+			"status": docs.Filter("status", schemadoc.Field{
 				Definition: "Exact API status to search for.",
-				Behavior:   "Use a lowercase value, for example, `available`. If omitted, the data source returns the status of the selected snapshot.",
+				Behavior:   "Use a lowercase value, for example, `available`.",
 				Source:     schemadoc.FromOpenStackCLI("snapshot status", "openstack volume snapshot list", "Status"),
 				Concept: schemadoc.Link{
 					Title: "snapshot statuses",
 					URL:   "https://docs.selectel.ru/en/cloud-servers/volumes/snapshots/#snapshot-statuses",
 				},
-			}),
-			"volume_id": docs.String(schema.StringAttribute{
-				Optional:   true,
-				Computed:   true,
-				Validators: []validator.String{schemadoc.UUID()},
-			}, schemadoc.Field{
+			}, schemadoc.LengthAtLeast(1)),
+			"volume_id": docs.Filter("source volume ID", schemadoc.Field{
 				Definition: "Unique identifier of the source network volume.",
-				Behavior:   "The data source filters snapshots by this source volume. If omitted, it returns the source volume ID of the selected snapshot.",
+				Behavior:   "The data source filters snapshots by this source volume.",
 				Source:     schemadoc.FromDataSource("selectel_compute_volume_v3", "source volume ID"),
-			}),
+			}, schemadoc.UUID()),
 			"most_recent": schema.BoolAttribute{
 				Optional:            true,
 				MarkdownDescription: "Specifies if the most recent matching snapshot is selected. If omitted or `false`, multiple matches cause an error. Equal timestamps are resolved by the lexicographically smallest UUID.",
 			},
-			"description": schema.StringAttribute{Computed: true, Description: "Snapshot description."},
+			"description": docs.Computed("Snapshot description."),
 			"size":        schema.Int64Attribute{Computed: true, Description: "Snapshot size in GB."},
 			"metadata":    schema.MapAttribute{Computed: true, ElementType: types.StringType, Description: "Snapshot metadata returned by the API."},
 		},

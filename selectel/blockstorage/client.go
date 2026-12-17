@@ -10,12 +10,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	sdk "github.com/selectel/blockstorage-go/pkg/v1"
 	"github.com/selectel/blockstorage-go/pkg/v1/volume"
+	compute "github.com/selectel/compute-go/pkg/v1"
 )
 
 // ProviderConfig is the authentication boundary shared by resources and data sources.
 // API operations use the concrete service SDK so tests exercise the actual wire contract.
 type ProviderConfig interface {
 	BlockStorageClient(ctx context.Context, projectID, region string) (*sdk.Client, error)
+	// ComputeClient detaches a volume from its cloud servers before deletion.
+	ComputeClient(ctx context.Context, projectID, region string) (*compute.Client, error)
 	BlockStorageDefaults() (projectID, region string)
 }
 
@@ -53,6 +56,15 @@ func (c connection) client(ctx context.Context, projectID, region string) (*sdk.
 	return client, nil
 }
 
+func (c connection) computeClient(ctx context.Context, projectID, region string) (*compute.Client, error) {
+	client, err := c.config.ComputeClient(ctx, projectID, region)
+	if err != nil {
+		return nil, fmt.Errorf("connect to the Compute service (project_id=%s, region=%s): %w", projectID, region, err)
+	}
+
+	return client, nil
+}
+
 // waitVolumeReady waits until the volume is available or attached.
 func waitVolumeReady(ctx context.Context, client *sdk.Client, id string, interval time.Duration) (*volume.View, error) {
 	ready, err := waitVolume(ctx, client, id, interval,
@@ -66,7 +78,7 @@ func waitVolumeReady(ctx context.Context, client *sdk.Client, id string, interva
 
 // waitVolumeDeleted waits until the volume is gone and a complete list confirms it.
 func waitVolumeDeleted(ctx context.Context, client *sdk.Client, id string, interval time.Duration) error {
-	if _, err := waitVolume(ctx, client, id, interval, []string{"available", "deleting"}, nil); err != nil {
+	if _, err := waitVolume(ctx, client, id, interval, []string{"available", "deleting"}, []string{statusGone}); err != nil {
 		return err
 	}
 
@@ -85,8 +97,13 @@ func isTransient(err error) bool {
 	return false
 }
 
+// statusGone is the status of a volume that the API no longer finds. A wait
+// that accepts the volume disappearing lists it in its target; any other wait
+// ends with an error when the volume disappears.
+const statusGone = "gone"
+
 // waitVolume polls the volume status until the operation deadline, which every
-// caller sets. An empty target waits for the volume to disappear.
+// caller sets.
 func waitVolume(
 	ctx context.Context,
 	client *sdk.Client,
@@ -107,7 +124,7 @@ func waitVolume(
 			current, _, err := volume.Get(ctx, client, id)
 			switch {
 			case sdk.IsKind(err, sdk.KindNotFound):
-				return nil, "", nil
+				return &volume.View{ID: id, Status: statusGone}, statusGone, nil
 			case isTransient(err):
 				return last, last.Status, nil
 			case err != nil:

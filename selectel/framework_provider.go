@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-mux/tf6muxserver"
 	sdkschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/terraform-providers/terraform-provider-selectel/selectel/blockstorage"
+	"github.com/terraform-providers/terraform-provider-selectel/selectel/compute"
 	"github.com/terraform-providers/terraform-provider-selectel/selectel/filestorage"
 	"github.com/terraform-providers/terraform-provider-selectel/selectel/images"
 )
@@ -96,6 +97,12 @@ func (p *frameworkProvider) Configure(_ context.Context, _ provider.ConfigureReq
 func (p *frameworkProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		blockstorage.NewVolumeResource,
+		compute.NewFlavorResource,
+		compute.NewInstanceResource,
+		compute.NewInterfaceAttachResource,
+		compute.NewKeyPairResource,
+		compute.NewServerGroupResource,
+		compute.NewVolumeAttachResource,
 		filestorage.NewShareResource,
 		filestorage.NewShareAccessResource,
 		images.NewImageResource,
@@ -109,6 +116,11 @@ func (p *frameworkProvider) DataSources(_ context.Context) []func() datasource.D
 		blockstorage.NewVolumeDataSource,
 		blockstorage.NewSnapshotDataSource,
 		blockstorage.NewVolumeTypeDataSource,
+		compute.NewAvailabilityZonesDataSource,
+		compute.NewFlavorDataSource,
+		compute.NewInstanceDataSource,
+		compute.NewKeyPairDataSource,
+		compute.NewServerGroupDataSource,
 		filestorage.NewShareDataSource,
 		filestorage.NewAvailabilityZonesDataSource,
 		images.NewImageDataSource,

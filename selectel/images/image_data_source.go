@@ -54,9 +54,9 @@ func (d *imageDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 		"min_disk_gb": schema.Int64Attribute{Computed: true, Description: "Minimum disk size in GB required to boot the image."},
 		"min_ram_mb":  schema.Int64Attribute{Computed: true, Description: "Minimum RAM in MB required to boot the image."},
 		"size_bytes":  schema.Int64Attribute{Computed: true, Description: "Size of the image data in bytes."},
-		"checksum":    schema.StringAttribute{Computed: true, Description: "MD5 checksum of the image data."},
-		"created_at":  schema.StringAttribute{Computed: true, Description: "Time when the image was created in the RFC 3339 format."},
-		"updated_at":  schema.StringAttribute{Computed: true, Description: "Time when the image was last updated in the RFC 3339 format."},
+		"checksum":    docs.Computed("MD5 checksum of the image data."),
+		"created_at":  docs.Created(),
+		"updated_at":  docs.Updated(),
 	}
 	maps.Copy(attributes, filterAttributes(docs, true))
 	resp.Schema = schema.Schema{

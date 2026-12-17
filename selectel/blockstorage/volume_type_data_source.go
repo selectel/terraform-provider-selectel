@@ -61,13 +61,16 @@ func (d *volumeTypeDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 				Definition: "Unique identifier of the volume type.",
 				Source:     schemadoc.FromOpenStackCLI("volume type ID", "openstack volume type list", "ID"),
 			}),
-			"name": docs.String(filterString(selectors), schemadoc.Field{
+			"name": docs.String(schema.StringAttribute{
+				Optional: true, Computed: true,
+				Validators: []validator.String{schemadoc.LengthAtLeast(1), selectors},
+			}, schemadoc.Field{
 				Definition: "Exact volume type name.",
 				Behavior:   volumeTypeNameDescription + " ID lookups return the API name here.",
 				Source:     schemadoc.FromOpenStackCLI("volume type name", "openstack volume type list", "Name"),
 				Concept:    volumeTypesConcept,
 			}),
-			"description": schema.StringAttribute{Computed: true, Description: "Volume type description."},
+			"description": docs.Computed("Volume type description."),
 			"is_public":   schema.BoolAttribute{Computed: true, Description: "Whether the type is public."},
 			"extra_specs": schema.MapAttribute{Computed: true, ElementType: types.StringType, Description: "Type specifications visible to the current role."},
 			"supports_custom_iops": schema.BoolAttribute{

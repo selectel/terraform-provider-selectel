@@ -34,6 +34,13 @@ var (
 	}
 )
 
+// Read-only values of an image access, shared by the owner and the receiving sides.
+const (
+	accessID      = "Unique identifier of the image access in the `<image_id>/<member_id>` format."
+	accessGranted = "Time when the access was granted in the RFC 3339 format."
+	accessUpdated = "Time when the access was last updated in the RFC 3339 format."
+)
+
 // webURL accepts the URLs that the web-download import method can fetch.
 func webURL() validator.String {
 	return schemadoc.DescribeString(

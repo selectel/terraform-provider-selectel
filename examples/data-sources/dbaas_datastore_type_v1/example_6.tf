@@ -3,6 +3,6 @@ data "selectel_dbaas_datastore_type_v1" "datastore_type_1" {
   region     = "ru-3"
   filter {
     engine  = "redis"
-    version = "6"
+    version = "8"
   }
 }

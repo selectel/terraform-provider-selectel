@@ -18,4 +18,5 @@ const (
 	BlockStorage       = "volumev3"
 	Image              = "image"
 	FileStorage        = "sharev2"
+	Compute            = "compute"
 )

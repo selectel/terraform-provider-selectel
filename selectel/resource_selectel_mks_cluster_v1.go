@@ -50,6 +50,7 @@ func resourceMKSClusterV1() *schema.Resource {
 			Delete: schema.DefaultTimeout(60 * time.Minute),
 		},
 
+		// A new attribute needs a decision in selectel/mks/move.go too.
 		Schema: map[string]*schema.Schema{
 			"name": {
 				Type:     schema.TypeString,

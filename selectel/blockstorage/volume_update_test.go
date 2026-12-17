@@ -3,10 +3,12 @@ package blockstorage
 import (
 	"encoding/json"
 	"net/http"
+	"sync"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/selectel/blockstorage-go/pkg/v1/volume"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -74,16 +76,20 @@ func TestUpdateResize(t *testing.T) {
 		attached, online       bool
 		readError, extendError bool
 		finalStatus            string
-		wantError              bool
-		wantExtends, wantSize  int
+		// wantError is the summary of the error and wantDetail is a part of its detail.
+		wantError, wantDetail string
+		wantExtends, wantSize int
 	}{
 		{name: "grow", remoteSize: 10, target: 20, wantExtends: 1, wantSize: 20},
 		{name: "online", remoteSize: 10, target: 20, attached: true, online: true, wantExtends: 1, wantSize: 20},
-		{name: "attached blocked", remoteSize: 10, target: 20, attached: true, wantError: true, wantSize: 10},
-		{name: "shrink", remoteSize: 10, target: 5, wantError: true, wantSize: 10},
-		{name: "read fails", remoteSize: 10, target: 20, readError: true, wantError: true, wantSize: 10},
-		{name: "resize fails", remoteSize: 10, target: 20, extendError: true, wantError: true, wantExtends: 1, wantSize: 10},
-		{name: "wait fails", remoteSize: 10, target: 20, finalStatus: "error_extending", wantError: true, wantExtends: 1, wantSize: 10},
+		{
+			name: "attached blocked", remoteSize: 10, target: 20, attached: true, wantSize: 10,
+			wantError: "Online resize is disabled", wantDetail: "Detach the volume or set enable_online_resize = true",
+		},
+		{name: "shrink", remoteSize: 10, target: 5, wantError: "Volume shrinking is unsupported", wantSize: 10},
+		{name: "read fails", remoteSize: 10, target: 20, readError: true, wantError: "Read volume before update", wantSize: 10},
+		{name: "resize fails", remoteSize: 10, target: 20, extendError: true, wantError: "Update volume", wantDetail: "request resize", wantExtends: 1, wantSize: 10},
+		{name: "wait fails", remoteSize: 10, target: 20, finalStatus: "error_extending", wantError: "Update volume", wantDetail: "wait for resize", wantExtends: 1, wantSize: 10},
 		{name: "already resized", remoteSize: 20, target: 20, wantSize: 20},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -131,7 +137,7 @@ func TestUpdateResize(t *testing.T) {
 			plan.OnlineResize = types.BoolValue(tc.online)
 			response := resource.UpdateResponse{State: stateOf(t, r, prior)}
 			r.Update(t.Context(), resource.UpdateRequest{State: response.State, Plan: planOf(t, r, plan)}, &response)
-			assert.Equal(t, tc.wantError, response.Diagnostics.HasError(), "%v", response.Diagnostics)
+			assertOnlyError(t, response.Diagnostics, tc.wantError, tc.wantDetail)
 			assert.Equal(t, tc.wantExtends, extends)
 			state := readModel(t, response.State)
 			assert.Equal(t, int64(tc.wantSize), state.Size.ValueInt64())
@@ -152,6 +158,8 @@ func TestUpdatePartialSuccessAndRetry(t *testing.T) {
 			// total_iops_sec has a server default, which the plan changes.
 			current.Metadata = map[string]string{"team": "old", "remove": "old", iopsKey: "500", createTokenKey: "token"}
 			failNext := true
+			// updates and extends count the requests that the API accepted.
+			updates, extends := 0, 0
 			client := testClient(t, func(w http.ResponseWriter, req *http.Request) {
 				switch req.Method {
 				case "GET":
@@ -172,6 +180,7 @@ func TestUpdatePartialSuccessAndRetry(t *testing.T) {
 						current.Metadata = nil
 					}
 					assert.NoError(t, json.Unmarshal(body.Volume, &current))
+					updates++
 					writeJSON(t, w, 200, map[string]any{"volume": current})
 				case "POST":
 					if failNext {
@@ -179,6 +188,7 @@ func TestUpdatePartialSuccessAndRetry(t *testing.T) {
 						w.WriteHeader(500)
 						return
 					}
+					extends++
 					current.Size = 20
 					w.WriteHeader(202)
 				default:
@@ -213,8 +223,103 @@ func TestUpdatePartialSuccessAndRetry(t *testing.T) {
 			assert.Equal(t, plan.Name, final.Name)
 			assert.Equal(t, plan.Metadata, final.Metadata)
 			assert.Equal(t, plan.Size, final.Size)
+			assert.Equal(t, 1, updates, "the applied name and metadata are not sent again")
+			assert.Equal(t, 1, extends)
 			assert.NotContains(t, current.Metadata, "remove")
 			assert.Equal(t, "token", current.Metadata[createTokenKey])
+		})
+	}
+}
+
+// A resize that outlives the update timeout keeps going on the API side. The
+// next apply waits for it and sends neither the applied name nor a second
+// resize request.
+func TestUpdateResumesResizeAfterTimeout(t *testing.T) {
+	current := apiVolume()
+	// finishing lets the resize end after one more read of the volume.
+	finishing := false
+	updates, extends := 0, 0
+	// The read that the timeout interrupts may still be running when Update returns.
+	var cloud sync.Mutex
+	r := testResource(testClient(t, func(w http.ResponseWriter, req *http.Request) {
+		cloud.Lock()
+		defer cloud.Unlock()
+		switch req.Method {
+		case "GET":
+			writeJSON(t, w, 200, map[string]any{"volume": current})
+			if finishing {
+				current.Status, current.Size = statusAvailable, 20
+			}
+		case "PUT":
+			updates++
+			var body map[string]volume.View
+			assert.NoError(t, json.NewDecoder(req.Body).Decode(&body))
+			current.Name = body["volume"].Name
+			writeJSON(t, w, 200, map[string]any{"volume": current})
+		case "POST":
+			extends++
+			current.Status = "extending"
+			w.WriteHeader(202)
+		default:
+			t.Errorf("unexpected %s request", req.Method)
+			w.WriteHeader(400)
+		}
+	}))
+	prior := model()
+	plan := prior
+	plan.Name = types.StringValue("new")
+	plan.Size = types.Int64Value(20)
+	response := resource.UpdateResponse{State: stateOf(t, r, prior)}
+	r.Update(t.Context(), resource.UpdateRequest{State: response.State, Plan: planOf(t, r, plan)}, &response)
+	require.True(t, response.Diagnostics.HasError())
+	assert.Equal(t, "Update volume", response.Diagnostics.Errors()[0].Summary())
+	assert.Contains(t, response.Diagnostics.Errors()[0].Detail(), "wait for resize")
+	state := readModel(t, response.State)
+	assert.Equal(t, prior.ID, state.ID)
+	assert.Equal(t, plan.Name, state.Name)
+	assert.Equal(t, prior.Size, state.Size)
+
+	cloud.Lock()
+	finishing = true
+	cloud.Unlock()
+	retry := resource.UpdateResponse{State: response.State}
+	r.Update(t.Context(), resource.UpdateRequest{State: response.State, Plan: planOf(t, r, plan)}, &retry)
+	require.False(t, retry.Diagnostics.HasError(), "%v", retry.Diagnostics)
+	final := readModel(t, retry.State)
+	assert.Equal(t, plan.Name, final.Name)
+	assert.Equal(t, plan.Size, final.Size)
+	cloud.Lock()
+	defer cloud.Unlock()
+	assert.Equal(t, 1, updates, "the volume is not renamed again")
+	assert.Equal(t, 1, extends, "the running resize is awaited, not requested again")
+}
+
+// A user who may only read volumes refreshes the resource, but cannot change
+// it: the API refuses the change and the state keeps the prior values.
+func TestUpdateForbidden(t *testing.T) {
+	for name, change := range map[string]func(*volumeModel){
+		"rename": func(m *volumeModel) { m.Name = types.StringValue("new") },
+		"grow":   func(m *volumeModel) { m.Size = types.Int64Value(20) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := testResource(testClient(t, func(w http.ResponseWriter, req *http.Request) {
+				if req.Method == "GET" {
+					writeJSON(t, w, 200, map[string]any{"volume": apiVolume()})
+					return
+				}
+				writeJSON(t, w, 403, map[string]any{"forbidden": map[string]any{"code": 403, "message": "Policy doesn't allow the action"}})
+			}))
+			prior := model()
+			refreshed := resource.ReadResponse{State: stateOf(t, r, prior)}
+			r.Read(t.Context(), resource.ReadRequest{State: refreshed.State}, &refreshed)
+			require.False(t, refreshed.Diagnostics.HasError(), "%v", refreshed.Diagnostics)
+
+			plan := readModel(t, refreshed.State)
+			change(&plan)
+			response := resource.UpdateResponse{State: refreshed.State}
+			r.Update(t.Context(), resource.UpdateRequest{State: refreshed.State, Plan: planOf(t, r, plan)}, &response)
+			assertOnlyError(t, response.Diagnostics, "Update volume", "forbidden: status 403: Policy doesn't allow the action")
+			assert.Equal(t, readModel(t, refreshed.State), readModel(t, response.State))
 		})
 	}
 }

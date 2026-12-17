@@ -19,6 +19,13 @@ export INFRA_PROJECT_ID="your-project-id"
 export INFRA_REGION="ru-6"
 ```
 
+The block storage, image and cloud server tests (`TestAccSelectelComputeInstanceV2_*` and the tests of the other `selectel_compute_*_v2` resources and data sources) run with `ru-6`. The cloud server tests are skipped in any other pool, except the preemptible cloud server test (`TestAccSelectelComputeInstanceV2_Preemptible`): it runs only with `ru-9`, because `ru-6` does not place preemptible cloud servers. Run it separately:
+
+```sh
+export INFRA_PROJECT_ID="your-project-id"
+export INFRA_REGION="ru-9"
+```
+
 For the public subnet test (`TestAccVPCV2SubnetBasic`), you can optionally set the prefix length of the created subnet (an integer from 24 to 29, `29` by default), for example, if you are limited by address pool quotas:
 
 ```sh
