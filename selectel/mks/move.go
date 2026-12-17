@@ -56,6 +56,7 @@ type nodegroupV1State struct {
 	ID               *string           `json:"id"`
 	ClusterID        *string           `json:"cluster_id"`
 	ProjectID        *string           `json:"project_id"`
+	Region           *string           `json:"region"`
 	Status           *string           `json:"status"`
 	AvailabilityZone *string           `json:"availability_zone"`
 	NodesCount       *int64            `json:"nodes_count"`
@@ -169,6 +170,7 @@ func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp
 	resp.Diagnostics.Append(d...)
 
 	// _v1 has no workers_type: Read sets it, but plan -refresh=false skips Read, and a null would replace the cluster.
+	// The CIDRs are null for the same reason: with plan -refresh=false a configured CIDR replaces the cluster.
 	state := clusterModel{
 		ID:                            types.StringPointerValue(v1.ID),
 		Name:                          types.StringPointerValue(v1.Name),
@@ -180,6 +182,9 @@ func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp
 		NetworkID:                     types.StringPointerValue(v1.NetworkID),
 		SubnetID:                      types.StringPointerValue(v1.SubnetID),
 		CloudSubnetCIDR:               types.StringNull(),
+		SubnetCIDR:                    types.StringNull(),
+		KubePodsCIDR:                  types.StringNull(),
+		KubeServiceCIDR:               types.StringNull(),
 		PrivateKubeAPI:                types.BoolPointerValue(v1.PrivateKubeAPI),
 		MaintenanceWindowStart:        types.StringPointerValue(v1.MaintenanceWindowStart),
 		MaintenanceWindowEnd:          types.StringPointerValue(v1.MaintenanceWindowEnd),
@@ -190,6 +195,7 @@ func moveClusterV1State(ctx context.Context, req resource.MoveStateRequest, resp
 		KubernetesOptions:             kubeOptions,
 		Status:                        types.StringPointerValue(v1.Status),
 		KubeAPIIP:                     types.StringPointerValue(v1.KubeAPIIP),
+		RouterID:                      types.StringNull(),
 		Timeouts:                      timeouts.Value{Object: types.ObjectNull(timeoutsAttrTypes)},
 	}
 	if resp.Diagnostics.HasError() {
@@ -254,6 +260,7 @@ func moveNodegroupV1State(ctx context.Context, req resource.MoveStateRequest, re
 		ID:                        types.StringPointerValue(v1.ID),
 		ClusterID:                 types.StringPointerValue(v1.ClusterID),
 		ProjectID:                 types.StringPointerValue(v1.ProjectID),
+		Pool:                      types.StringPointerValue(v1.Region),
 		Segment:                   types.StringPointerValue(v1.AvailabilityZone),
 		NodesCount:                types.Int64PointerValue(v1.NodesCount),
 		Labels:                    labels,
@@ -265,6 +272,8 @@ func moveNodegroupV1State(ctx context.Context, req resource.MoveStateRequest, re
 		InstallNvidiaDevicePlugin: types.BoolPointerValue(v1.InstallNvidiaDevicePlugin),
 		Preemptible:               types.BoolPointerValue(v1.Preemptible),
 		CloudNodegroupConfig:      cloud,
+		DedicatedNodegroupConfig:  types.ObjectNull(nodegroupDedicatedConfigAttrTypes),
+		Cidr:                      types.StringNull(),
 		NodegroupType:             types.StringPointerValue(v1.NodegroupType),
 		Status:                    types.StringPointerValue(v1.Status),
 		Nodes:                     nodesList,

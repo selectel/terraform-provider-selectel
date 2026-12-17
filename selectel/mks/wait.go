@@ -12,6 +12,7 @@ import (
 	mksv2 "github.com/selectel/mks-go/v2/pkg"
 	"github.com/selectel/mks-go/v2/pkg/cluster"
 	"github.com/selectel/mks-go/v2/pkg/mksclient"
+	"github.com/selectel/mks-go/v2/pkg/nodegroup"
 	"github.com/selectel/mks-go/v2/pkg/task"
 )
 
@@ -50,6 +51,29 @@ func waitActive(ctx context.Context, client *mksv2.ServiceClient, clusterID stri
 	}
 
 	return got, nil
+}
+
+// waitNodegroupsSettled polls until every node group of the cluster is ACTIVE.
+// ERROR fails the wait, any other status keeps waiting.
+func waitNodegroupsSettled(ctx context.Context, client *mksv2.ServiceClient, clusterID string, interval time.Duration) error {
+	return poll(ctx, interval, func() (string, bool, error) {
+		list, err := nodegroup.List(ctx, client, clusterID)
+		if err != nil {
+			return "", false, err
+		}
+
+		pending := ""
+		for _, ng := range list {
+			if ng.Status == mksclient.NodegroupListItemStatusERROR {
+				return "", true, fmt.Errorf("node group %s of cluster %s is in ERROR: fix or delete it before creating a dedicated node group", ng.Id, clusterID)
+			}
+			if ng.Status != mksclient.NodegroupListItemStatusACTIVE && pending == "" {
+				pending = fmt.Sprintf("node group %s is in %s", ng.Id, ng.Status)
+			}
+		}
+
+		return pending, pending == "", nil
+	})
 }
 
 // taskWaiter waits for the tasks one mutating API call created: the ones listed after it and absent before it.

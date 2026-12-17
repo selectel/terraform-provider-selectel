@@ -9,9 +9,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/selectel/mks-go/v2/pkg/mksclient"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -207,7 +210,8 @@ func TestClusterMoveFromV1(t *testing.T) {
 					ClusterType: mksclient.BASIC, NetworkType: mksclient.ClusterDetailedNetworkType(mksclient.ClusterNetworkTypeSTANDARD),
 					NetworkId: "fake-network", SubnetId: "fake-subnet", MaintenanceWindowStart: "01:00:00", MaintenanceWindowEnd: "03:00:00",
 					EnableAutorepair: true, KubeApiIp: "192.0.2.10", Status: "ACTIVE",
-					CniType: mksclient.ClusterDetailedCniType(mksclient.ClusterCniTypeCALICO),
+					CniType:      mksclient.ClusterDetailedCniType(mksclient.ClusterCniTypeCALICO),
+					KubePodsCidr: new("10.10.0.0/16"), KubeServiceCidr: new("10.96.0.0/12"), RouterId: "fake-router",
 				}
 				if tt.api != nil {
 					tt.api(c)
@@ -260,6 +264,9 @@ func TestClusterMoveFromV1(t *testing.T) {
 			require.False(t, diags.HasError(), "%v", diags)
 			assert.Equal(t, []string{"ru-7"}, r.config.(*testProviderConfig).gotPool)
 			assert.Equal(t, []string{v1Project}, r.config.(*testProviderConfig).gotProject)
+			want.KubePodsCIDR = types.StringValue("10.10.0.0/16")
+			want.KubeServiceCIDR = types.StringValue("10.96.0.0/12")
+			want.RouterID = types.StringValue("fake-router")
 			assert.Equal(t, want, readClusterModel(t, state))
 		})
 	}
@@ -353,6 +360,7 @@ func TestNodegroupMoveFromV1(t *testing.T) {
 				ID:                        types.StringValue(testNodegroupID),
 				ClusterID:                 types.StringValue(testClusterID),
 				ProjectID:                 types.StringValue(keystoneProject),
+				Pool:                      types.StringValue("ru-7"),
 				Segment:                   types.StringValue("ru-7a"),
 				NodesCount:                types.Int64Value(1),
 				Labels:                    types.MapNull(types.StringType),
@@ -366,10 +374,12 @@ func TestNodegroupMoveFromV1(t *testing.T) {
 				CloudNodegroupConfig: cloudConfigObject(map[string]attr.Value{
 					"flavor_id": types.StringValue("1351"), "volume_type": types.StringValue(""), "local_volume": types.BoolValue(true),
 				}),
-				NodegroupType: types.StringValue("STANDARD"),
-				Status:        types.StringValue("ACTIVE"),
-				Nodes:         nodesList("nodegroup-1", 1),
-				Timeouts:      nullTimeouts,
+				DedicatedNodegroupConfig: types.ObjectNull(nodegroupDedicatedConfigAttrTypes),
+				Cidr:                     types.StringNull(),
+				NodegroupType:            types.StringValue("STANDARD"),
+				Status:                   types.StringValue("ACTIVE"),
+				Nodes:                    nodesList("nodegroup-1", 1),
+				Timeouts:                 nullTimeouts,
 			}
 			if tt.want != nil {
 				tt.want(&want)
@@ -428,4 +438,32 @@ func TestMoveFailsOnAnUnreadableState(t *testing.T) {
 	resp := moveState(t, r, emptyState(t, r), v1Provider, "selectel_mks_cluster_v1", `{"name": 1}`)
 	assertErrorContains(t, resp.Diagnostics, "Unable to read the selectel_mks_cluster_v1 state")
 	assert.True(t, resp.TargetState.Raw.IsNull())
+}
+
+func TestComputedValuesOfAMovedStateStayUnknownInThePlan(t *testing.T) {
+	ctx := context.Background()
+	var cluster resource.SchemaResponse
+	(&clusterResource{}).Schema(ctx, resource.SchemaRequest{}, &cluster)
+	moved := tfsdk.State{Raw: tftypes.NewValue(tftypes.Object{}, map[string]tftypes.Value{})}
+	plan := tfsdk.Plan{Raw: tftypes.NewValue(tftypes.Object{}, map[string]tftypes.Value{})}
+	modify := func(name string, config, planned types.String) planmodifier.StringResponse {
+		resp := planmodifier.StringResponse{PlanValue: planned}
+		for _, m := range cluster.Schema.Attributes[name].(schema.StringAttribute).PlanModifiers {
+			req := planmodifier.StringRequest{
+				State: moved, StateValue: types.StringNull(), Plan: plan, PlanValue: resp.PlanValue, ConfigValue: config,
+			}
+			m.PlanModifyString(ctx, req, &resp)
+		}
+
+		return resp
+	}
+
+	for _, name := range []string{"kube_pods_cidr", "kube_service_cidr", "router_id"} {
+		resp := modify(name, types.StringNull(), types.StringUnknown())
+		assert.True(t, resp.PlanValue.IsUnknown(), name)
+		assert.False(t, resp.RequiresReplace, name)
+	}
+	for _, name := range []string{"kube_pods_cidr", "kube_service_cidr"} {
+		assert.True(t, modify(name, types.StringValue("10.20.0.0/16"), types.StringValue("10.20.0.0/16")).RequiresReplace, name)
+	}
 }

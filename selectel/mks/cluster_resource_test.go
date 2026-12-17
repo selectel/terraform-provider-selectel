@@ -141,7 +141,7 @@ func TestClusterCreateSendsFields(t *testing.T) {
 	bodyFields(t, body, map[string]any{
 		"network_type": "STANDARD", "basic": false, "cni_type": "CILIUM",
 		"cni_cilium_settings": map[string]any{"envoy_daemonset": true, "hubble_relay": false},
-	})
+	}, "kube_pods_cidr", "kube_service_cidr", "subnet_cidr")
 	oidc := oidcOf(body)
 	assert.Equal(t, map[string]any{
 		"enabled": true, "provider_name": "keycloak", "issuer_url": "https://issuer.example.com",
@@ -155,6 +155,10 @@ func TestClusterCreateSendsFields(t *testing.T) {
 	assert.Equal(t, types.StringValue("fake-network"), got.NetworkID)
 	assert.Equal(t, types.StringValue("fake-subnet"), got.SubnetID)
 	assert.True(t, got.CloudSubnetCIDR.IsNull())
+	assert.Equal(t, types.StringValue("10.10.0.0/16"), got.KubePodsCIDR)
+	assert.Equal(t, types.StringValue("10.96.0.0/12"), got.KubeServiceCIDR)
+	assert.True(t, got.SubnetCIDR.IsNull())
+	assert.Equal(t, types.StringValue("fake-router"), got.RouterID)
 
 	assert.Equal(t, ciliumObject(types.BoolValue(true), types.BoolValue(false)), got.CNICiliumSettings)
 	assert.Equal(t, types.StringValue(testProject), got.ProjectID)
@@ -1089,6 +1093,43 @@ func TestClusterCloudSubnetCIDRComesFromTheAPI(t *testing.T) {
 	got := mustCreate(t, r, plan)
 	bodyFields(t, fake.lastBody(routeCreateCluster), map[string]any{"cloud_subnet_cidr": "10.30.0.0/24"})
 	assert.Equal(t, types.StringValue("10.30.0.0/24"), got.CloudSubnetCIDR)
+}
+
+func TestClusterCIDRs(t *testing.T) {
+	fake, r := fakeResource(t)
+
+	plan := clusterPlan()
+	plan.KubePodsCIDR = types.StringValue("10.20.0.0/16")
+	plan.KubeServiceCIDR = types.StringValue("10.100.0.0/16")
+	plan.SubnetCIDR = types.StringValue("10.30.0.0/24")
+	created := mustCreate(t, r, plan)
+	bodyFields(t, fake.lastBody(routeCreateCluster), map[string]any{
+		"kube_pods_cidr": "10.20.0.0/16", "kube_service_cidr": "10.100.0.0/16", "subnet_cidr": "10.30.0.0/24",
+	})
+	assert.Equal(t, types.StringValue("10.20.0.0/16"), created.KubePodsCIDR)
+	assert.Equal(t, types.StringValue("10.100.0.0/16"), created.KubeServiceCIDR)
+	assert.Equal(t, types.StringValue("10.30.0.0/24"), created.SubnetCIDR)
+
+	state, diags := readCluster(t, r, created)
+	require.False(t, diags.HasError(), "%v", diags)
+	assert.Equal(t, types.StringValue("10.30.0.0/24"), readClusterModel(t, state).SubnetCIDR)
+
+	imported := readClusterModel(t, importCluster(t, r).State)
+	state, diags = readCluster(t, r, imported)
+	require.False(t, diags.HasError(), "%v", diags)
+	got := readClusterModel(t, state)
+	assert.Equal(t, types.StringValue("10.20.0.0/16"), got.KubePodsCIDR)
+	assert.Equal(t, types.StringValue("10.100.0.0/16"), got.KubeServiceCIDR)
+	assert.Equal(t, types.StringValue("fake-router"), got.RouterID)
+	assert.True(t, got.SubnetCIDR.IsNull())
+}
+
+func TestClusterRouterIDOfAPreCreatedNetworkIsEmpty(t *testing.T) {
+	_, r := fakeResource(t)
+
+	plan := clusterPlan()
+	plan.NetworkID = types.StringValue(testClusterID)
+	assert.Equal(t, types.StringValue(""), mustCreate(t, r, plan).RouterID)
 }
 
 func TestClusterSchemaDefaults(t *testing.T) {
