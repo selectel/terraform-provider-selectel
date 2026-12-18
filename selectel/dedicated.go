@@ -41,6 +41,8 @@ func hashServers(v any) int {
 	return hashcode.String(fmt.Sprintf("%s-", m["id"].(string)))
 }
 
+const dedicatedAPIURL = "https://api.selectel.ru/servers/v2"
+
 func getDedicatedClient(d *schema.ResourceData, meta any, withProjectScope bool) (*dedicated.ServiceClient, diag.Diagnostics) {
 	config := meta.(*Config)
 
@@ -62,9 +64,7 @@ func getDedicatedClient(d *schema.ResourceData, meta any, withProjectScope bool)
 		}
 	}
 
-	url := "https://api.selectel.ru/servers/v2"
-
-	return dedicated.NewClientV2(selvpcClient.GetXAuthToken(), url), nil
+	return dedicated.NewClientV2(selvpcClient.GetXAuthToken(), dedicatedAPIURL), nil
 }
 
 // Partition config item types (API).

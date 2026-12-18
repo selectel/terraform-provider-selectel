@@ -60,6 +60,7 @@ const (
 	objectDedicatedServer              = "dedicated-server"
 	objectOS                           = "os"
 	objectLocation                     = "location"
+	objectPricePlan                    = "price-plan"
 	objectNetwork                      = "dedicated-network"
 	objectCloudBackupPlan              = "cloud-backup-plan"
 	objectCloudBackupCheckpoint        = "cloud-backup-checkpoint"
@@ -157,6 +158,7 @@ func Provider(providerVersion string) *schema.Provider {
 			"selectel_dedicated_configuration_v1":                  dataSourceDedicatedConfigurationV1(),
 			"selectel_dedicated_os_v1":                             dataSourceDedicatedOSV1(),
 			"selectel_dedicated_location_v1":                       dataSourceDedicatedLocationV1(),
+			"selectel_dedicated_price_plan_v1":                     dataSourceDedicatedPricePlanV1(),
 			"selectel_dedicated_public_subnet_v1":                  dataSourceDedicatedPublicSubnetV1(),
 			"selectel_dedicated_private_subnet_v1":                 dataSourceDedicatedPrivateSubnetV1(),
 			"selectel_cloudbackup_plan_v2":                         dataSourceCloudBackupPlanV2(),
