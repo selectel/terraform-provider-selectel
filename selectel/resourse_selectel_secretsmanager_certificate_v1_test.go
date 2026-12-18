@@ -2,37 +2,90 @@ package selectel
 
 import (
 	"fmt"
+	"net/http"
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
-	"github.com/selectel/go-selvpcclient/v5/selvpcclient/resell/v2/projects"
+	"github.com/stretchr/testify/assert"
 )
 
-func TestAccSecretsManagerCertificateV1Basic(t *testing.T) {
-	var project projects.Project
+func TestSecretsManagerCertificateV1Versioning(t *testing.T) {
+	testSecretsManagerVersioning(t, "certificate")
+}
 
-	projectName := acctest.RandomWithPrefix("tf-acc")
+func TestSecretsManagerCertificateV1VersionDrift(t *testing.T) {
+	testSecretsManagerVersionDrift(t, "certificate")
+}
+
+func TestSecretsManagerCertificateV1VersionUploadFailureRetry(t *testing.T) {
+	testSecretsManagerVersionUploadFailureRetry(t, "certificate")
+}
+
+func TestSecretsManagerCertificateV1VersionCreate(t *testing.T) {
+	testSecretsManagerVersionCreate(t, "certificate")
+}
+
+func TestSecretsManagerCertificateV1VersioningConfig(t *testing.T) {
+	for _, activate := range []bool{true, false} {
+		activationConfig := fmt.Sprintf("is_current = %t", activate)
+		for _, config := range []string{
+			testAccSecretsManagerCertificateV1VersioningConfig("existing-project", "test", activationConfig),
+			testAccSecretsManagerCertificateV1VersioningUpdateConfig("existing-project", "test", activationConfig),
+		} {
+			assert.Equal(t, false, strings.Contains(config, "selectel_vpc_project_v2"))
+			assert.Equal(t, true, strings.Contains(config, `project_id = "existing-project"`))
+			assert.Equal(t, true, strings.Contains(config, activationConfig))
+		}
+	}
+	for _, config := range []string{
+		testAccSecretsManagerCertificateV1BasicConfig("existing-project", "test"),
+		testAccSecretsManagerCertificateV1UpdateConfig("existing-project", "test"),
+	} {
+		assert.Equal(t, false, strings.Contains(config, "selectel_vpc_project_v2"))
+		assert.Equal(t, true, strings.Contains(config, `project_id = "existing-project"`))
+		assert.Equal(t, false, strings.Contains(config, "is_current"))
+	}
+}
+
+func TestSecretsManagerCertificateNameOnly(t *testing.T) {
+	fixture := testSecretsManagerVersionResource("certificate")
+	state := testSecretsManagerVersionState(t, fixture, 2)
+	fixture.config["name"] = "renamed"
+	meta := testSecretsManagerServer(t, []secretsManagerRequest{
+		{method: http.MethodPut, path: fixture.path, body: `{"name":"renamed"}`},
+		{method: http.MethodGet, path: fixture.path, response: `{"id":"certificate-id","name":"renamed","version":2}`},
+	})
+	next := testSecretsManagerApply(t, fixture, state, meta, false)
+	assert.Equal(t, "renamed", next.Attributes["name"])
+	assert.Equal(t, "2", next.Attributes["version"])
+}
+
+func TestAccSecretsManagerCertificateV1Basic(t *testing.T) {
+	projectID := os.Getenv("INFRA_PROJECT_ID")
 	certificateName := acctest.RandomWithPrefix("tf-acc")
 	newCertificateName := acctest.RandomWithPrefix("tf-acc")
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:          func() { testAccSelectelPreCheck(t) },
+		PreCheck: func() {
+			testAccSelectelPreCheckWithAuth(t)
+			testAccSelectelPreCheckWithProjectID(t)
+		},
 		ProviderFactories: testAccProviders,
-		CheckDestroy:      testAccCheckVPCV2ProjectDestroy,
+		CheckDestroy:      testAccCheckSecretsManagerV1CertificateDestroy,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccSecretsManagerCertificateV1BasicConfig(projectName, certificateName),
+				Config: testAccSecretsManagerCertificateV1BasicConfig(projectID, certificateName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCV2ProjectExists("selectel_vpc_project_v2.project_tf_acc_test_1", &project),
 					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "name", certificateName),
 					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "version", "1"),
 				),
 			},
 			{
-				Config: testAccSecretsManagerCertificateV1UpdateConfig(projectName, newCertificateName),
+				Config: testAccSecretsManagerCertificateV1UpdateConfig(projectID, newCertificateName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVPCV2ProjectExists("selectel_vpc_project_v2.project_tf_acc_test_1", &project),
 					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "name", newCertificateName),
 					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "version", "2"),
 				),
@@ -41,12 +94,60 @@ func TestAccSecretsManagerCertificateV1Basic(t *testing.T) {
 	})
 }
 
-func testAccSecretsManagerCertificateV1BasicConfig(projectName, certificateName string) string {
-	return fmt.Sprintf(`
-		resource "selectel_vpc_project_v2" "project_tf_acc_test_1" {
-			name = "%s"
-		}
+func testAccSecretsManagerCertificateV1BasicConfig(projectID, certificateName string) string {
+	return testAccSecretsManagerCertificateV1VersioningConfig(projectID, certificateName, "")
+}
 
+func TestAccSecretsManagerCertificateV1Versioning(t *testing.T) {
+	projectID := os.Getenv("INFRA_PROJECT_ID")
+	certificateName := acctest.RandomWithPrefix("tf-acc")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			testAccSelectelPreCheckWithAuth(t)
+			testAccSelectelPreCheckWithProjectID(t)
+		},
+		ProviderFactories: testAccProviders,
+		CheckDestroy:      testAccCheckSecretsManagerV1CertificateDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecretsManagerCertificateV1VersioningConfig(projectID, certificateName, "is_current = false"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "version", "1"),
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "is_current", "false"),
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "name", certificateName),
+				),
+			},
+			{
+				Config: testAccSecretsManagerCertificateV1VersioningUpdateConfig(projectID, certificateName, "is_current = false"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "version", "1"),
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "is_current", "false"),
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "name", certificateName),
+				),
+			},
+			{
+				Config: testAccSecretsManagerCertificateV1VersioningUpdateConfig(projectID, certificateName, "is_current = true"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "version", "1"),
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "is_current", "true"),
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "name", certificateName),
+				),
+			},
+			{
+				Config: testAccSecretsManagerCertificateV1VersioningConfig(projectID, certificateName, "is_current = true"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "version", "3"),
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "is_current", "true"),
+					resource.TestCheckResourceAttr("selectel_secretsmanager_certificate_v1.certificate_tf_acc_test_1", "name", certificateName),
+				),
+			},
+		},
+	})
+}
+
+func testAccSecretsManagerCertificateV1VersioningConfig(projectID, certificateName, activationConfig string) string {
+	return fmt.Sprintf(`
 		resource "selectel_secretsmanager_certificate_v1" "certificate_tf_acc_test_1" {
 			name = "%s"
 			certificates = [
@@ -104,20 +205,22 @@ func testAccSecretsManagerCertificateV1BasicConfig(projectName, certificateName 
 			-----END PRIVATE KEY-----
 			EOF
 		
-			project_id = "${selectel_vpc_project_v2.project_tf_acc_test_1.id}"
+			project_id = %q
+			%s
 		}
 		`,
-		projectName,
 		certificateName,
+		projectID,
+		activationConfig,
 	)
 }
 
-func testAccSecretsManagerCertificateV1UpdateConfig(projectName, newCertificateName string) string {
-	return fmt.Sprintf(`
-		resource "selectel_vpc_project_v2" "project_tf_acc_test_1" {
-			name = "%s"
-		}
+func testAccSecretsManagerCertificateV1UpdateConfig(projectID, newCertificateName string) string {
+	return testAccSecretsManagerCertificateV1VersioningUpdateConfig(projectID, newCertificateName, "")
+}
 
+func testAccSecretsManagerCertificateV1VersioningUpdateConfig(projectID, newCertificateName, activationConfig string) string {
+	return fmt.Sprintf(`
 		resource "selectel_secretsmanager_certificate_v1" "certificate_tf_acc_test_1" {
 			name = "%s"
 			certificates = [
@@ -176,10 +279,12 @@ func testAccSecretsManagerCertificateV1UpdateConfig(projectName, newCertificateN
 			-----END PRIVATE KEY-----			
 			EOF
 		
-			project_id = "${selectel_vpc_project_v2.project_tf_acc_test_1.id}"
+			project_id = %q
+			%s
 		}
 		`,
-		projectName,
 		newCertificateName,
+		projectID,
+		activationConfig,
 	)
 }
