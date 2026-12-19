@@ -308,3 +308,143 @@ func TestFillPrivateDNSZoneV1DataKeepsConfiguredRecordsOrder(t *testing.T) {
 	}
 	assert.Equal(t, []string{"z.example.com.", "a.example.com.", "m.example.com."}, got)
 }
+
+func TestFilterManualPrivateDNSRecords(t *testing.T) {
+	rec := func(recType, domain string, ttl int, generated bool) *privatedns.Record {
+		return &privatedns.Record{
+			Type:      recType,
+			Domain:    domain,
+			TTL:       ttl,
+			Values:    []string{"10.0.0.1"},
+			Generated: generated,
+		}
+	}
+	domainsOf := func(records []*privatedns.Record) []string {
+		res := make([]string, 0, len(records))
+		for _, r := range records {
+			res = append(res, r.Domain)
+		}
+
+		return res
+	}
+
+	tests := []struct {
+		name  string
+		input []*privatedns.Record
+		want  []string
+	}{
+		{
+			name: "filters out generated records",
+			input: []*privatedns.Record{
+				rec("A", "manual-1.example.com.", 60, false),
+				rec("A", "amphora-1.example.com.", -1, true),
+				rec("CNAME", "manual-2.example.com.", 120, false),
+				rec("A", "port-1.example.com.", -1, true),
+			},
+			want: []string{"manual-1.example.com.", "manual-2.example.com."},
+		},
+		{
+			name: "only generated records yields empty slice",
+			input: []*privatedns.Record{
+				rec("A", "amphora-1.example.com.", -1, true),
+				rec("A", "port-1.example.com.", -1, true),
+			},
+			want: []string{},
+		},
+		{
+			name: "only manual records preserved",
+			input: []*privatedns.Record{
+				rec("A", "a.example.com.", 60, false),
+				rec("TXT", "t.example.com.", 300, false),
+			},
+			want: []string{"a.example.com.", "t.example.com."},
+		},
+		{
+			name:  "nil input yields empty slice",
+			input: nil,
+			want:  []string{},
+		},
+		{
+			name: "nil entries are skipped safely",
+			input: []*privatedns.Record{
+				nil,
+				rec("A", "a.example.com.", 60, false),
+				nil,
+				rec("A", "gen.example.com.", -1, true),
+			},
+			want: []string{"a.example.com."},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := filterManualPrivateDNSRecords(tt.input)
+			assert.Equal(t, tt.want, domainsOf(got))
+		})
+	}
+}
+
+func TestFilterManualPrivateDNSRecordsDoesNotMutateInput(t *testing.T) {
+	input := []*privatedns.Record{
+		{Type: "A", Domain: "gen.example.com.", TTL: -1, Generated: true},
+		{Type: "A", Domain: "manual.example.com.", TTL: 60, Generated: false},
+	}
+
+	got := filterManualPrivateDNSRecords(input)
+
+	assert.Len(t, input, 2)
+	assert.Equal(t, "gen.example.com.", input[0].Domain)
+	assert.Equal(t, "manual.example.com.", input[1].Domain)
+	assert.Len(t, got, 1)
+	assert.Equal(t, "manual.example.com.", got[0].Domain)
+}
+
+func TestFillPrivateDNSZoneV1DataFiltersGeneratedRecords(t *testing.T) {
+	t.Run("mixed manual and generated records", func(t *testing.T) {
+		d := schema.TestResourceDataRaw(t, resourcePrivateDNSZoneV1().Schema, map[string]any{
+			"domain": "example.com.",
+			"records": []any{
+				map[string]any{"domain": "z.example.com.", "type": "A", "ttl": 60, "values": []any{"10.0.0.1"}},
+				map[string]any{"domain": "a.example.com.", "type": "A", "ttl": 60, "values": []any{"10.0.0.2"}},
+			},
+		})
+
+		zone := &privatedns.ZoneDetails{
+			Records: []*privatedns.Record{
+				{Type: "A", Domain: "amphora-1.example.com.", TTL: -1, Values: []string{"10.0.0.10"}, Generated: true},
+				{Type: "A", Domain: "a.example.com.", TTL: 60, Values: []string{"10.0.0.2"}, Generated: false},
+				{Type: "A", Domain: "port-1.example.com.", TTL: -1, Values: []string{"10.0.0.11"}, Generated: true},
+				{Type: "A", Domain: "z.example.com.", TTL: 60, Values: []string{"10.0.0.1"}, Generated: false},
+			},
+		}
+		zone.Domain = "example.com."
+
+		fillPrivateDNSZoneV1Data(zone, d)
+
+		records := d.Get("records").([]any)
+		got := make([]string, 0, len(records))
+		for _, rec := range records {
+			got = append(got, rec.(map[string]any)["domain"].(string))
+		}
+		assert.Equal(t, []string{"z.example.com.", "a.example.com."}, got)
+	})
+
+	t.Run("only generated records", func(t *testing.T) {
+		d := schema.TestResourceDataRaw(t, resourcePrivateDNSZoneV1().Schema, map[string]any{
+			"domain": "example.com.",
+		})
+
+		zone := &privatedns.ZoneDetails{
+			Records: []*privatedns.Record{
+				{Type: "A", Domain: "amphora-1.example.com.", TTL: -1, Values: []string{"10.0.0.10"}, Generated: true},
+				{Type: "A", Domain: "port-1.example.com.", TTL: -1, Values: []string{"10.0.0.11"}, Generated: true},
+			},
+		}
+		zone.Domain = "example.com."
+
+		fillPrivateDNSZoneV1Data(zone, d)
+
+		records := d.Get("records").([]any)
+		assert.Empty(t, records)
+	})
+}

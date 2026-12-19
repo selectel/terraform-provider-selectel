@@ -256,6 +256,18 @@ func orderPrivateDNSRecordsLike(records []*privatedns.Record, prior []any) []*pr
 	return ordered
 }
 
+func filterManualPrivateDNSRecords(records []*privatedns.Record) []*privatedns.Record {
+	manual := make([]*privatedns.Record, 0, len(records))
+	for _, record := range records {
+		if record == nil || record.Generated {
+			continue
+		}
+		manual = append(manual, record)
+	}
+
+	return manual
+}
+
 func fillPrivateDNSZoneV1Data(zone *privatedns.ZoneDetails, d *schema.ResourceData) {
 	d.Set("domain", zone.Domain)
 	d.Set("serial_number", zone.SerialNumber)
@@ -271,7 +283,8 @@ func fillPrivateDNSZoneV1Data(zone *privatedns.ZoneDetails, d *schema.ResourceDa
 	d.Set("bindings", bindings)
 
 	priorRecords, _ := d.Get("records").([]any)
-	ordered := orderPrivateDNSRecordsLike(zone.Records, priorRecords)
+	manualRecords := filterManualPrivateDNSRecords(zone.Records)
+	ordered := orderPrivateDNSRecordsLike(manualRecords, priorRecords)
 
 	records := make([]any, 0, len(ordered))
 	for _, record := range ordered {
