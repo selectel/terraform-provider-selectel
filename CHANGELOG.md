@@ -11,6 +11,7 @@ FEATURES:
   * `selectel_mks_kube_versions_v2`
   * `selectel_mks_kubeconfig_v2`
 * Add the Managed Kubernetes `_v1` to `_v2` migration guide (`migrating_mks_to_v2`).
+* Add the `selectel_dedicated_price_plan_v1` data source ([#459](https://github.com/selectel/terraform-provider-selectel/pull/459)).
 
 ## 9.11.0 (December 17, 2026)
 
