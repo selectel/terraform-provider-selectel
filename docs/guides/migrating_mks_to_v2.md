@@ -45,16 +45,19 @@ Arguments and attributes not listed below are the same in `_v1` and `_v2`.
 
 | `selectel_mks_nodegroup_v1` | `selectel_mks_nodegroup_v2` | Note |
 |---|---|---|
-| `cluster_id` | `cluster_id` | Can reference either `selectel_mks_cluster_v1` or `selectel_mks_cluster_v2`. |
 | `project_id` | `project_id` | Optional in `_v2`: if omitted, the `project_id` of the provider configuration is used. |
 | `region` | `pool` | Required. Set it to the pool of the cluster, for example, `selectel_mks_cluster_v2.cluster_1.pool`. |
 | `availability_zone` | `segment` | |
-| `flavor_id`, `cpus`, `ram_mb`, `volume_gb`, `volume_type`, `local_volume` | `cloud_nodegroup_config = { ... }` | Same names inside the nested attribute. Switching from `cpus`/`ram_mb` to `flavor_id` replaces the node group. |
+| `flavor_id` | `cloud_nodegroup_config.flavor_id` | Switching from `cpus`/`ram_mb` to `flavor_id` replaces the node group. |
+| `cpus` | `cloud_nodegroup_config.cpus` | |
+| `ram_mb` | `cloud_nodegroup_config.ram_mb` | |
+| `volume_gb` | `cloud_nodegroup_config.volume_gb` | |
+| `volume_type` | `cloud_nodegroup_config.volume_type` | |
+| `local_volume` | `cloud_nodegroup_config.local_volume` | |
 | `affinity_policy`, `keypair_name` | — | Removed. Remove them from the configuration. |
 | — | `dedicated_nodegroup_config`, `cidr` | For dedicated node groups only. Do not set them for a `_v1` cloud node group. |
 | `labels` | `labels` | Removing `labels` from the configuration removes labels from the nodes. |
 | `taints { ... }` | `taints = [{ ... }]` | List of objects instead of repeated blocks. Removing `taints` removes taints from the nodes. |
-| `install_nvidia_device_plugin` | `install_nvidia_device_plugin` | Optional in `_v2`. |
 | `timeouts { ... }` | `timeouts { ... }` | Same syntax and `60m` defaults; for a dedicated node group, `create` and `update` default to `160m`. Not moved, as for the cluster. |
 
 ### Data sources
@@ -172,14 +175,11 @@ resource "selectel_mks_nodegroup_v2" "nodegroup_1" {
 6. Run `terraform plan` again and verify it reports no changes.
 7. Delete the `moved` blocks once every workspace that uses the configuration has applied them. A shared module should keep them until all callers have migrated.
 
-The provider moves state only from the `_v1` resources of the Selectel provider. A `moved` block from another provider fails with `Unable to Move Resource State`.
-
-### Warning about `-refresh=false` and `subnet_cidr`
+### Warning about `-refresh=false`
 
 The state move converts `_v1` state locally without API calls and leaves the new `_v2`-only fields (`kube_pods_cidr`, `kube_service_cidr`, `subnet_cidr`, `cloud_subnet_cidr`, `router_id`) null. During the first `terraform plan` with refresh enabled, the provider reads `kube_pods_cidr`, `kube_service_cidr`, and `router_id` from the API.
 
-- If you run `terraform plan -refresh=false` while `kube_pods_cidr` or `kube_service_cidr` is set in the configuration, Terraform sees null in state and plans to **replace the cluster**. Always run the first plan after `moved` with refresh enabled.
-- The API does not return `subnet_cidr`, so adding `subnet_cidr` to a migrated cluster replaces it both with and without refresh, unless `subnet_cidr` is listed in `lifecycle.ignore_changes`.
+If you run `terraform plan -refresh=false` while `kube_pods_cidr` or `kube_service_cidr` is set in the configuration, Terraform sees null in state and plans to **replace the cluster**. Always run the first plan after `moved` with refresh enabled.
 
 ## Remove and import (Terraform earlier than 1.8.0)
 
@@ -213,8 +213,4 @@ The state move converts `_v1` state locally without API calls and leaves the new
    See the **Import** sections of [selectel_mks_cluster_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/mks_cluster_v2) and [selectel_mks_nodegroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/mks_nodegroup_v2) for full examples.
 4. Run `terraform plan` and verify that it only imports and forgets resources, with no create, update, destroy, or replace actions, before running `terraform apply`.
 
-An import, unlike `moved`, cannot restore fields that the API does not return:
-
-- for a cluster configured with `subnet_cidr`, add `subnet_cidr` to `lifecycle.ignore_changes` (or omit it), otherwise the plan replaces the cluster;
-- for a cloud node group configured with `cloud_nodegroup_config.cpus` and `cloud_nodegroup_config.ram_mb`, add `cloud_nodegroup_config.cpus` and `cloud_nodegroup_config.ram_mb` to `lifecycle.ignore_changes` (or switch the configuration to `cloud_nodegroup_config.flavor_id` with the existing flavor ID), otherwise the plan replaces the node group;
-- for a dedicated node group configured with `dedicated_nodegroup_config.currency`, add `dedicated_nodegroup_config.currency` to `lifecycle.ignore_changes` (or omit it), otherwise the plan replaces the node group.
+An import, unlike `moved`, cannot restore `cpus` and `ram_mb` of a cloud node group, because the API does not return them. If the node group is configured with `cloud_nodegroup_config.cpus` and `cloud_nodegroup_config.ram_mb`, add both to `lifecycle.ignore_changes` (or switch the configuration to `cloud_nodegroup_config.flavor_id` with the existing flavor ID), otherwise the plan replaces the node group.
