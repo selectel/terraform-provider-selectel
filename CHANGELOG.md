@@ -1,4 +1,4 @@
-## 9.12.0 (Unreleased)
+## 9.12.0 (December 22, 2026)
 
 FEATURES:
 
