@@ -1,4 +1,10 @@
-## 9.10.2 (Unreleased)
+## 9.11.0 (December 17, 2026)
+
+FEATURES:
+
+* Add versioning support to `selectel_secretsmanager_certificate_v1` and `selectel_secretsmanager_secret_v1` ([#450](https://github.com/selectel/terraform-provider-selectel/pull/450)).
+* Add support for dedicated node groups to `selectel_mks_nodegroup_v2` ([#462](https://github.com/selectel/terraform-provider-selectel/pull/462)).
+* Add custom pod, service, and node subnet CIDRs to `selectel_mks_cluster_v2` ([#463](https://github.com/selectel/terraform-provider-selectel/pull/463)).
 
 BUG FIXES:
 
