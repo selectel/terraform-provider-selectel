@@ -95,7 +95,7 @@ func (d *kubeOptionsDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 				Optional: true,
 				Validators: []validator.String{
 					schemadoc.DescribeString(stringvalidator.RegexMatches(kubeVersionPattern, "must be in the x.y or x.y.z form"),
-						"The format is `x.y` or `x.y.z`."),
+						"The format is `x.y` or `x.y.z`, optionally prefixed with `v`."),
 				},
 			}, schemadoc.Field{
 				Definition: "Kubernetes version for which you get available " + d.title + ".",

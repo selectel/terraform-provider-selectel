@@ -99,7 +99,7 @@ func expandClusterCreateOpts(ctx context.Context, plan clusterModel) (*mksclient
 	opts := &mksclient.ClusterCreateStruct{
 		Name:                          plan.Name.ValueString(),
 		Pool:                          plan.Pool.ValueString(),
-		KubeVersion:                   plan.KubeVersion.ValueString(),
+		KubeVersion:                   strings.TrimPrefix(plan.KubeVersion.ValueString(), "v"),
 		NetworkType:                   workersTypes[plan.WorkersType.ValueString()],
 		NetworkId:                     plan.NetworkID.ValueString(),
 		SubnetId:                      plan.SubnetID.ValueString(),
@@ -117,13 +117,13 @@ func expandClusterCreateOpts(ctx context.Context, plan clusterModel) (*mksclient
 		opts.KubeServiceCidr = plan.KubeServiceCIDR.ValueStringPointer()
 	}
 	if !plan.ClusterType.IsNull() && !plan.ClusterType.IsUnknown() {
-		clusterType := mksclient.ClusterCreateStructClusterType(plan.ClusterType.ValueString())
+		clusterType := mksclient.ClusterCreateStructClusterType(strings.ToUpper(plan.ClusterType.ValueString()))
 		opts.ClusterType = &clusterType
 	}
 
 	var diags diag.Diagnostics
-	if !plan.CNIType.IsUnknown() {
-		opts.CniType = plan.CNIType.ValueStringPointer()
+	if !plan.CNIType.IsNull() && !plan.CNIType.IsUnknown() {
+		opts.CniType = new(strings.ToUpper(plan.CNIType.ValueString()))
 	}
 	opts.CniCiliumSettings, diags = expandCilium(ctx, plan.CNICiliumSettings)
 	kubeOptions, kubeOptionsDiags := expandKubeOptions(ctx, plan.KubernetesOptions)
@@ -243,10 +243,15 @@ func (m *clusterModel) fromAPI(ctx context.Context, c *mksclient.ClusterDetailed
 	}
 	apiMinor, _ := kubeVersionTrimToMinor(c.KubeVersion)
 	// A state version without the patch stays: it stands for any patch of its minor.
-	if !applied && (apiMinor == "" || prior.KubeVersion.ValueString() != apiMinor) {
+	priorVersion := strings.TrimPrefix(prior.KubeVersion.ValueString(), "v")
+	if !applied && (apiMinor == "" || priorVersion != apiMinor) && priorVersion != c.KubeVersion {
 		m.KubeVersion = types.StringValue(c.KubeVersion)
 	}
 	m.ClusterType = types.StringValue(string(c.ClusterType))
+	if strings.EqualFold(prior.ClusterType.ValueString(), string(c.ClusterType)) {
+		// The configured letter case stays, see enumCase.
+		m.ClusterType = prior.ClusterType
+	}
 	m.WorkersType = types.StringValue(string(c.NetworkType))
 	for workersType, networkType := range workersTypes {
 		if networkType == string(c.NetworkType) {
@@ -264,6 +269,9 @@ func (m *clusterModel) fromAPI(ctx context.Context, c *mksclient.ClusterDetailed
 	m.EnableAutorepair = types.BoolValue(c.EnableAutorepair)
 	m.EnablePatchVersionAutoUpgrade = types.BoolValue(c.EnablePatchVersionAutoUpgrade)
 	m.CNIType = types.StringValue(string(c.CniType))
+	if strings.EqualFold(prior.CNIType.ValueString(), string(c.CniType)) {
+		m.CNIType = prior.CNIType
+	}
 	m.Status = types.StringValue(string(c.Status))
 	m.KubeAPIIP = types.StringValue(c.KubeApiIp)
 	m.RouterID = types.StringValue(c.RouterId)

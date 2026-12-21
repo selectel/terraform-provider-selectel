@@ -20,8 +20,8 @@ import (
 	"github.com/terraform-providers/terraform-provider-selectel/selectel/internal/schemadoc"
 )
 
-// kubeVersionPattern is the x.y or x.y.z form of a Kubernetes version.
-var kubeVersionPattern = regexp.MustCompile(`^\d+\.\d+(\.\d+)?$`)
+// kubeVersionPattern is the x.y or x.y.z form of a Kubernetes version, with the optional v prefix v1 accepted.
+var kubeVersionPattern = regexp.MustCompile(`^v?\d+\.\d+(\.\d+)?$`)
 
 var maintenanceWindowPattern = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$`)
 
@@ -42,6 +42,11 @@ type keepState struct {
 var (
 	// nameCase exists because the API lower-cases the name, and v1 ignored the case too.
 	nameCase = keepState{
+		description: "A change of only the letter case keeps the state value.",
+		same:        strings.EqualFold,
+	}
+	// enumCase exists because v1 accepted cluster_type and cni_type in any letter case.
+	enumCase = keepState{
 		description: "A change of only the letter case keeps the state value.",
 		same:        strings.EqualFold,
 	}

@@ -114,7 +114,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Required: true,
 				Validators: []validator.String{
 					schemadoc.DescribeString(stringvalidator.RegexMatches(kubeVersionPattern, "must be in the x.y or x.y.z form"),
-						"The format is `x.y` or `x.y.z`."),
+						"The format is `x.y` or `x.y.z`, optionally prefixed with `v`."),
 				},
 			}, schemadoc.Field{
 				Definition: "Kubernetes version of the cluster. Changing this upgrades the cluster version.",
@@ -126,12 +126,12 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			"cluster_type": clusterDocs.String(schema.StringAttribute{
 				Optional: true,
 				Computed: true,
-				Validators: []validator.String{schemadoc.OneOf(
+				Validators: []validator.String{schemadoc.OneOfCaseInsensitive(
 					string(mksclient.ClusterCreateStructClusterTypeBASIC),
 					string(mksclient.ClusterCreateStructClusterTypeHIGHAVAILABILITY),
 					string(mksclient.ClusterCreateStructClusterTypeHIGHAVAILABILITYMULTIAZ),
 				)},
-				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), enumCase, schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Cluster type.",
 				Behavior: "`BASIC` is for a basic cluster with one master node. " +
@@ -265,10 +265,10 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			"cni_type": clusterDocs.String(schema.StringAttribute{
 				Optional: true,
 				Computed: true,
-				Validators: []validator.String{schemadoc.OneOf(
+				Validators: []validator.String{schemadoc.OneOfCaseInsensitive(
 					string(mksclient.ClusterCniTypeCALICO), string(mksclient.ClusterCniTypeCILIUM),
 				)},
-				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), enumCase, schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Type of CNI used by the cluster.",
 				Behavior:   "The default value is `CALICO`.",

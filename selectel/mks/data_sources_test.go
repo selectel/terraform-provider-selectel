@@ -260,7 +260,7 @@ func TestKubeOptionsDataSourcesRejectKubeVersionForm(t *testing.T) {
 	var resp validator.StringResponse
 	for _, rule := range dataSourceSchema(NewFeatureGatesDataSource()).Attributes["kube_version"].(schema.StringAttribute).Validators {
 		rule.ValidateString(context.Background(), validator.StringRequest{
-			Path: path.Root("kube_version"), ConfigValue: types.StringValue("v1.31"),
+			Path: path.Root("kube_version"), ConfigValue: types.StringValue("k1.31"),
 		}, &resp)
 	}
 

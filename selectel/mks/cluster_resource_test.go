@@ -510,6 +510,34 @@ func TestClusterMinorKubeVersion(t *testing.T) {
 	assert.Equal(t, types.StringValue("1.33.1"), readAt(upgraded, "1.33.1"))
 }
 
+func TestClusterAcceptsTheV1Spelling(t *testing.T) {
+	fake, r := fakeResource(t)
+	fake.seedKubeVersions(
+		mksclient.KubeVersionInfo{Version: new(testKubeVersionOld)},
+		mksclient.KubeVersionInfo{Version: new(testKubeVersion)},
+	)
+	plan := withKubeVersion(clusterPlan(), "v"+testKubeVersionOld)
+	plan.ClusterType = types.StringValue("high_availability")
+	plan.CNIType = types.StringValue("Calico")
+
+	created := mustCreate(t, r, plan)
+
+	bodyFields(t, fake.lastBody(routeCreateCluster), map[string]any{
+		"kube_version": testKubeVersionOld, "cluster_type": "HIGH_AVAILABILITY", "cni_type": "CALICO",
+	})
+	state, diags := readCluster(t, r, created)
+	require.False(t, diags.HasError(), "%v", diags)
+	got := readClusterModel(t, state)
+	assert.Equal(t, types.StringValue("v"+testKubeVersionOld), got.KubeVersion)
+	assert.Equal(t, types.StringValue("high_availability"), got.ClusterType)
+	assert.Equal(t, types.StringValue("Calico"), got.CNIType)
+
+	upgraded, diags := updateCluster(t, r, got, withKubeVersion(got, "v"+testKubeVersion))
+	require.False(t, diags.HasError(), "%v", diags)
+	assert.Equal(t, types.StringValue("v"+testKubeVersion), upgraded.KubeVersion)
+	assert.Equal(t, 1, fake.callCount(routeUpgradePatch))
+}
+
 func TestClusterUpdateUpgradesBeforeThePatch(t *testing.T) {
 	fake, r := fakeResource(t)
 	fake.seedKubeVersions(
