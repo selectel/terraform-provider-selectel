@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -370,6 +371,34 @@ func TestClusterKeepStateModifiers(t *testing.T) {
 				StateValue: tt.stateV, ConfigValue: tt.configV, PlanValue: tt.plan,
 			}, &resp)
 			assert.Equal(t, tt.expected, resp.PlanValue)
+		})
+	}
+}
+
+func TestClusterTypeCaseOnlyChangeKeepsTheCluster(t *testing.T) {
+	ctx := context.Background()
+	var cluster resource.SchemaResponse
+	(&clusterResource{}).Schema(ctx, resource.SchemaRequest{}, &cluster)
+	state := tfsdk.State{Raw: tftypes.NewValue(tftypes.Object{}, map[string]tftypes.Value{})}
+	plan := tfsdk.Plan{Raw: tftypes.NewValue(tftypes.Object{}, map[string]tftypes.Value{})}
+
+	for _, tt := range []struct {
+		name, field, stateV, configV string
+		replace                      bool
+	}{
+		{name: "a lower-case cluster type keeps the imported cluster", field: "cluster_type", stateV: "HIGH_AVAILABILITY", configV: "high_availability"},
+		{name: "a lower-case CNI type keeps the imported cluster", field: "cni_type", stateV: "CALICO", configV: "calico"},
+		{name: "another CNI type replaces the cluster", field: "cni_type", stateV: "CALICO", configV: "cilium", replace: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			resp := planmodifier.StringResponse{PlanValue: types.StringValue(tt.configV)}
+			for _, m := range cluster.Schema.Attributes[tt.field].(schema.StringAttribute).PlanModifiers {
+				m.PlanModifyString(ctx, planmodifier.StringRequest{
+					State: state, StateValue: types.StringValue(tt.stateV), Plan: plan,
+					PlanValue: resp.PlanValue, ConfigValue: types.StringValue(tt.configV),
+				}, &resp)
+			}
+			assert.Equal(t, tt.replace, resp.RequiresReplace)
 		})
 	}
 }
