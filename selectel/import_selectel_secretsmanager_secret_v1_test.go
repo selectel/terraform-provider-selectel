@@ -23,7 +23,10 @@ func TestAccSecretsManagerSecretV1ImportBasic(t *testing.T) {
 	secretDescription := acctest.RandomWithPrefix("tf-acc")
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:          func() { testAccSelectelPreCheck(t) },
+		PreCheck: func() {
+			testAccSelectelPreCheckWithAuth(t)
+			testAccSelectelPreCheckWithProjectID(t)
+		},
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckSecretsManagerV1SecretDestroy,
 		Steps: []resource.TestStep{
@@ -35,7 +38,7 @@ func TestAccSecretsManagerSecretV1ImportBasic(t *testing.T) {
 				ResourceName:            resourceName,
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"value"},
+				ImportStateVerifyIgnore: []string{"value", "is_current"},
 			},
 		},
 	})

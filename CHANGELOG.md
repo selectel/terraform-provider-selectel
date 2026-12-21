@@ -1,4 +1,4 @@
-## 9.11.0 (Unreleased)
+## 9.12.0 (Unreleased)
 
 FEATURES:
 
@@ -11,6 +11,14 @@ FEATURES:
   * `selectel_mks_kube_versions_v2`
   * `selectel_mks_kubeconfig_v2`
 * Add the Managed Kubernetes `_v1` to `_v2` migration guide (`migrating_mks_to_v2`).
+
+## 9.11.0 (December 17, 2026)
+
+FEATURES:
+
+* Add versioning support to `selectel_secretsmanager_certificate_v1` and `selectel_secretsmanager_secret_v1` ([#450](https://github.com/selectel/terraform-provider-selectel/pull/450)).
+* Add support for dedicated node groups to `selectel_mks_nodegroup_v2` ([#462](https://github.com/selectel/terraform-provider-selectel/pull/462)).
+* Add custom pod, service, and node subnet CIDRs to `selectel_mks_cluster_v2` ([#463](https://github.com/selectel/terraform-provider-selectel/pull/463)).
 
 BUG FIXES:
 
