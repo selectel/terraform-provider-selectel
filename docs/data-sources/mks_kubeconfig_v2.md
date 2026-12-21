@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_mks_kubeconfig_v2"
 description: |-
-  Provides a kubeconfig file and its fields for a Managed Kubernetes cluster. For more information about connecting to a cluster, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/connect-to-cluster/.
+  Provides a kubeconfig file and its fields for a cluster in Managed Kubernetes. For more information about connecting to a cluster, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/connect-to-cluster/.
 ---
 
 # selectel_mks_kubeconfig_v2
 
-Provides a kubeconfig file and its fields for a Managed Kubernetes cluster. For more information about connecting to a cluster, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/clusters/connect-to-cluster/).
+Provides a kubeconfig file and its fields for a cluster in Managed Kubernetes. For more information about connecting to a cluster, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/clusters/connect-to-cluster/).
 
 ## Example Usage
 

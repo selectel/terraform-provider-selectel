@@ -1,14 +1,14 @@
 ---
 page_title: "Selectel: selectel_mks_nodegroup_v2"
 description: |-
-  Creates and manages a Managed Kubernetes node group using public API v2. For more information about node groups, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/node-groups/.
+  Creates and manages a Managed Kubernetes node group using the v2 public API. For more information about node groups, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/node-groups/.
   A cluster with workers_type = "CLOUD" takes only cloud node groups, and a cluster with workers_type = "DEDICATED" takes only dedicated node groups.
   Dedicated node groups of one cluster are created one at a time: each waits within its create timeout until the other node groups are ACTIVE, and fails if one of them is in the ERROR status.
 ---
 
 # selectel_mks_nodegroup_v2
 
-Creates and manages a Managed Kubernetes node group using public API v2. For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).
+Creates and manages a Managed Kubernetes node group using the v2 public API. For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).
 
 A cluster with `workers_type = "CLOUD"` takes only cloud node groups, and a cluster with `workers_type = "DEDICATED"` takes only dedicated node groups.
 
@@ -81,13 +81,13 @@ resource "selectel_mks_nodegroup_v2" "nodegroup_1" {
 
 ### Optional
 
-- `autoscale_max_nodes` (Number) Maximum number of worker nodes in the node group. Cannot be set for a dedicated node group.
-- `autoscale_min_nodes` (Number) Minimum number of worker nodes in the node group. Cannot be set for a dedicated node group.
+- `autoscale_max_nodes` (Number) Maximum number of worker nodes in the node group. Required if `enable_autoscale` is `true`. Cannot be set for a dedicated node group.
+- `autoscale_min_nodes` (Number) Minimum number of worker nodes in the node group. Required if `enable_autoscale` is `true`. Cannot be set for a dedicated node group.
 - `cidr` (String) Subnet of the nodes of a dedicated node group in CIDR notation, for example, `10.2.0.0/24`. The minimum length is `1` character. This argument requires `dedicated_nodegroup_config`. If omitted, the API picks a free `/24` subnet. Changing this creates a new node group.
 - `cloud_nodegroup_config` (Attributes) Configuration of the cloud servers of the nodes. Set exactly one of `cloud_nodegroup_config` and `dedicated_nodegroup_config`. Changing any of its arguments creates a new node group. (see [below for nested schema](#nestedatt--cloud_nodegroup_config))
 - `dedicated_nodegroup_config` (Attributes) Configuration of the dedicated servers of the nodes. Set exactly one of `cloud_nodegroup_config` and `dedicated_nodegroup_config`. Changing any of its arguments creates a new node group. (see [below for nested schema](#nestedatt--dedicated_nodegroup_config))
 - `enable_autoscale` (Boolean) Enables or disables autoscaling of the node group. If `true`, `autoscale_min_nodes` and `autoscale_max_nodes` must be specified. Dedicated node groups do not support autoscaling. The default value is `false`. Learn more about [Autoscaling](https://docs.selectel.ru/en/managed-kubernetes/node-groups/autoscaling/).
-- `install_nvidia_device_plugin` (Boolean) Enables or disables installation of the NVIDIA Device Plugin and GPU drivers. Boolean flag: `true` - for flavors and dedicated servers with GPU enables installation of the NVIDIA Device Plugin and GPU drivers; `false` - disables installation of the NVIDIA Device Plugin and GPU drivers. If omitted, the API enables it for a GPU flavor or a dedicated server with a GPU. Learn more about [manual installation of GPU drivers](https://docs.selectel.ru/en/managed-kubernetes/node-groups/install-gpu-drivers/). Changing this creates a new node group.
+- `install_nvidia_device_plugin` (Boolean) Enables or disables installation of the NVIDIA Device Plugin and GPU drivers. Boolean flag: `true` - for flavors and dedicated servers with GPU enables installation of the NVIDIA Device Plugin and GPU drivers; `false` - disables installation of the NVIDIA Device Plugin and GPU drivers. If omitted, the API enables it for a GPU flavor or a dedicated server with a GPU. Learn more about [manual installation of GPU drivers](https://docs.selectel.ru/en/managed-kubernetes/node-groups/gpu-drivers/). Changing this creates a new node group.
 - `labels` (Map of String) List of Kubernetes labels applied to each node in the node group. Removing the argument removes the labels from the nodes.
 - `nodes_count` (Number) Number of worker nodes in the node group. Changing this resizes the node group if `enable_autoscale` is `false`. Required unless `enable_autoscale` is `true`. If omitted with autoscaling, the node group starts with `autoscale_min_nodes` nodes.
 - `preemptible` (Boolean) Enables or disables the use of preemptible nodes for the node group. Dedicated node groups cannot be preemptible. The default value is `false`. Learn more about [Preemptible node groups](https://docs.selectel.ru/en/managed-kubernetes/node-groups/preemptible-node-groups/). Changing this creates a new node group.

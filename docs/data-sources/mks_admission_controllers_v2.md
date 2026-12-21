@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_mks_admission_controllers_v2"
 description: |-
-  Provides a list of available admission controllers. For more information about admission controllers in Managed Kubernetes, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/admission-controllers/.
+  Provides a list of available admission controllers in Managed Kubernetes. For more information about admission controllers in Managed Kubernetes, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/admission-controllers/.
 ---
 
 # selectel_mks_admission_controllers_v2
 
-Provides a list of available admission controllers. For more information about admission controllers in Managed Kubernetes, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/clusters/admission-controllers/).
+Provides a list of available admission controllers in Managed Kubernetes. For more information about admission controllers in Managed Kubernetes, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/clusters/admission-controllers/).
 
 ## Example Usage
 

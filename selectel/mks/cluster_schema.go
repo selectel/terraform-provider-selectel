@@ -82,7 +82,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 	}
 
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Creates and manages a Managed Kubernetes cluster using public API v2. " +
+		MarkdownDescription: "Creates and manages a Managed Kubernetes cluster using the v2 public API. " +
 			"For more information about Managed Kubernetes, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/).",
 		Attributes: map[string]schema.Attribute{
 			"id": clusterDocs.ID(),
@@ -156,7 +156,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			"network_id": clusterDocs.String(schema.StringAttribute{
 				Optional:      true,
 				Computed:      true,
-				Validators:    []validator.String{schemadoc.UUID()},
+				Validators:    []validator.String{schemadoc.UUID(), schemadoc.ConflictsWith("subnet_cidr")},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Unique identifier of the associated OpenStack network.",
@@ -166,7 +166,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			"subnet_id": clusterDocs.String(schema.StringAttribute{
 				Optional:      true,
 				Computed:      true,
-				Validators:    []validator.String{schemadoc.UUID()},
+				Validators:    []validator.String{schemadoc.UUID(), schemadoc.ConflictsWith("subnet_cidr")},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Unique identifier of the associated OpenStack subnet.",
@@ -247,7 +247,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Definition: "Enables or disables node auto-repairing (worker nodes are automatically reinstalled). " +
 					"Auto-repairing is not available if you have one worker node. " +
 					"After auto-repairing, all data on the boot volumes are deleted.",
-				Behavior: "Boolean flag, the default value is `true`. Must be `false` or omitted if `workers_type` is `DEDICATED`.",
+				Behavior: "Boolean flag. If omitted, the API enables it for a `CLOUD` cluster. Must be `false` or omitted if `workers_type` is `DEDICATED`.",
 				Concept: schemadoc.Link{
 					Title: "Nodes auto-repairing",
 					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/reinstall-nodes/",

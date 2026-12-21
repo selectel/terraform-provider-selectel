@@ -79,7 +79,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 	blockChoice := schemadoc.ExactlyOneOf("cloud_nodegroup_config", "dedicated_nodegroup_config")
 
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Creates and manages a Managed Kubernetes node group using public API v2. " +
+		MarkdownDescription: "Creates and manages a Managed Kubernetes node group using the v2 public API. " +
 			"For more information about node groups, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/node-groups/).\n\n" +
 			"A cluster with `workers_type = \"CLOUD\"` takes only cloud node groups, and a cluster with `workers_type = \"DEDICATED\"` takes only dedicated node groups.\n\n" +
 			"Dedicated node groups of one cluster are created one at a time: each waits within its create timeout " +
@@ -170,11 +170,11 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"autoscale_min_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
 				Definition: "Minimum number of worker nodes in the node group.",
-				Behavior:   "Cannot be set for a dedicated node group.",
+				Behavior:   "Required if `enable_autoscale` is `true`. Cannot be set for a dedicated node group.",
 			}),
 			"autoscale_max_nodes": nodegroupDocs.Int64(autoscaleLimit, schemadoc.Field{
 				Definition: "Maximum number of worker nodes in the node group.",
-				Behavior:   "Cannot be set for a dedicated node group.",
+				Behavior:   "Required if `enable_autoscale` is `true`. Cannot be set for a dedicated node group.",
 			}),
 			"user_data": nodegroupDocs.String(replacedString(), schemadoc.Field{
 				Definition: "Base64-encoded script that worker nodes run on the first boot.",
@@ -190,7 +190,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				Behavior: "If omitted, the API enables it for a GPU flavor or a dedicated server with a GPU.",
 				Concept: schemadoc.Link{
 					Title: "manual installation of GPU drivers",
-					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/install-gpu-drivers/",
+					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/gpu-drivers/",
 				},
 			}),
 			"preemptible": nodegroupDocs.Bool(schema.BoolAttribute{

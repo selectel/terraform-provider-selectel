@@ -129,10 +129,12 @@ func TestClusterStringValidators(t *testing.T) {
 		{name: "a /11 service CIDR is rejected", field: "kube_service_cidr", value: "10.96.0.0/11", want: "prefix length from /12 to /24"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
+			config := tfsdk.Config(clusterStateOf(t, &clusterResource{}, clusterPlan()))
 			var resp validator.StringResponse
 			for _, rule := range s.Schema.Attributes[tt.field].(schema.StringAttribute).Validators {
 				rule.ValidateString(context.Background(), validator.StringRequest{
-					Path: path.Root(tt.field), ConfigValue: types.StringValue(tt.value),
+					Path: path.Root(tt.field), PathExpression: path.MatchRoot(tt.field),
+					ConfigValue: types.StringValue(tt.value), Config: config,
 				}, &resp)
 			}
 			if tt.want == "" {
