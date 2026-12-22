@@ -34,7 +34,7 @@ func (d *kubeVersionsDataSource) Schema(_ context.Context, _ datasource.SchemaRe
 			"id":              schema.StringAttribute{Computed: true, Description: "Pool of the Kubernetes versions."},
 			"pool":            dataSourceDocs.Region(),
 			"project_id":      dataSourceProjectID,
-			"latest_version":  schema.StringAttribute{Computed: true, Description: "Most recent version."},
+			"latest_version":  schema.StringAttribute{Computed: true, Description: "The most recent version."},
 			"default_version": schema.StringAttribute{Computed: true, Description: "Kubernetes version used by default."},
 			"versions": schema.ListAttribute{
 				Computed:    true,

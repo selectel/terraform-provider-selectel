@@ -105,11 +105,27 @@ func TestProviderServerSchema(t *testing.T) {
 			assert.Contains(t, resp.ResourceSchemas, "selectel_compute_volume_v3")
 			assert.Contains(t, resp.DataSourceSchemas, "selectel_compute_volume_v3")
 			assert.Contains(t, resp.DataSourceSchemas, "selectel_mux_test")
-			for _, name := range []string{"selectel_filestorage_share_v2", "selectel_filestorage_share_access_v2"} {
+			for _, name := range []string{
+				"selectel_filestorage_share_v2",
+				"selectel_filestorage_share_access_v2",
+				"selectel_mks_cluster_v1",
+				"selectel_mks_nodegroup_v1",
+				"selectel_mks_cluster_v2",
+				"selectel_mks_nodegroup_v2",
+			} {
 				assert.Contains(t, resp.ResourceSchemas, name)
 			}
 			for _, name := range []string{
-				"selectel_filestorage_share_v2", "selectel_filestorage_availability_zones_v2",
+				"selectel_filestorage_share_v2",
+				"selectel_filestorage_availability_zones_v2",
+				"selectel_mks_admission_controllers_v1",
+				"selectel_mks_feature_gates_v1",
+				"selectel_mks_kube_versions_v1",
+				"selectel_mks_kubeconfig_v1",
+				"selectel_mks_admission_controllers_v2",
+				"selectel_mks_feature_gates_v2",
+				"selectel_mks_kube_versions_v2",
+				"selectel_mks_kubeconfig_v2",
 			} {
 				assert.Contains(t, resp.DataSourceSchemas, name)
 			}

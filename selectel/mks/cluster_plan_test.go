@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -40,6 +41,13 @@ func TestClusterValidateConfigRules(t *testing.T) {
 		{name: "BASIC rejects patch version auto-upgrade", mutate: func(m *clusterModel) {
 			m.ClusterType, m.EnablePatchVersionAutoUpgrade = types.StringValue("BASIC"), types.BoolValue(true)
 		}, want: "Patch version auto-upgrade is not available for BASIC clusters"},
+		{name: "lower-case basic rejects patch version auto-upgrade", mutate: func(m *clusterModel) {
+			m.ClusterType, m.EnablePatchVersionAutoUpgrade = types.StringValue("basic"), types.BoolValue(true)
+		}, want: "Patch version auto-upgrade is not available for BASIC clusters"},
+		{name: "lower-case cilium accepts cilium settings", mutate: func(m *clusterModel) {
+			m.CNIType = types.StringValue("cilium")
+			m.CNICiliumSettings = ciliumObject(types.BoolValue(true), types.BoolValue(false))
+		}},
 		{name: "cloud cluster rejects cloud_subnet_cidr", mutate: func(m *clusterModel) {
 			m.WorkersType, m.CloudSubnetCIDR = types.StringValue("CLOUD"), types.StringValue("10.20.0.0/24")
 		}, want: "Cloud subnet CIDR is not available for cloud clusters"},
@@ -96,7 +104,12 @@ func TestClusterStringValidators(t *testing.T) {
 		{name: "a kube version with the patch is accepted", field: "kube_version", value: "1.31.8"},
 		{name: "a kube version without the minor is rejected", field: "kube_version", value: "1", want: "must be in the x.y or x.y.z form"},
 		{name: "a kube version with a placeholder is rejected", field: "kube_version", value: "1.31.x", want: "must be in the x.y or x.y.z form"},
-		{name: "a kube version with a prefix is rejected", field: "kube_version", value: "v1.31.8", want: "must be in the x.y or x.y.z form"},
+		{name: "a kube version with the v prefix is accepted", field: "kube_version", value: "v1.31.8"},
+		{name: "a kube version with another prefix is rejected", field: "kube_version", value: "k1.31.8", want: "must be in the x.y or x.y.z form"},
+		{name: "a lower-case cluster type is accepted", field: "cluster_type", value: "high_availability"},
+		{name: "an unknown cluster type is rejected", field: "cluster_type", value: "zonal", want: "value must be one of"},
+		{name: "a mixed-case CNI type is accepted", field: "cni_type", value: "Cilium"},
+		{name: "an unknown CNI type is rejected", field: "cni_type", value: "flannel", want: "value must be one of"},
 		{name: "an empty project ID is rejected", field: "project_id", value: "", want: "character count must be at least 1"},
 		{name: "an empty network ID is rejected", field: "network_id", value: "", want: "must be a lowercase UUID"},
 		{name: "an upper-case network ID is rejected", field: "network_id", value: strings.ToUpper(testClusterID), want: "must be a lowercase UUID"},
@@ -116,10 +129,12 @@ func TestClusterStringValidators(t *testing.T) {
 		{name: "a /11 service CIDR is rejected", field: "kube_service_cidr", value: "10.96.0.0/11", want: "prefix length from /12 to /24"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
+			config := tfsdk.Config(clusterStateOf(t, &clusterResource{}, clusterPlan()))
 			var resp validator.StringResponse
 			for _, rule := range s.Schema.Attributes[tt.field].(schema.StringAttribute).Validators {
 				rule.ValidateString(context.Background(), validator.StringRequest{
-					Path: path.Root(tt.field), ConfigValue: types.StringValue(tt.value),
+					Path: path.Root(tt.field), PathExpression: path.MatchRoot(tt.field),
+					ConfigValue: types.StringValue(tt.value), Config: config,
 				}, &resp)
 			}
 			if tt.want == "" {
@@ -237,6 +252,10 @@ func TestClusterModifyPlanMinorKubeVersion(t *testing.T) {
 		{name: "a lower minor version against a minor state changes nothing", state: "1.32", config: "1.31", want: "1.32"},
 		{name: "a higher minor version is planned", state: "1.31", config: "1.32", want: "1.32"},
 		{name: "a patch version against a minor state is planned", state: "1.31", config: "1.31.8", want: "1.31.8"},
+		{name: "the state version with the v prefix changes nothing", state: "1.31.8", config: "v1.31.8", want: "1.31.8"},
+		{name: "the state version without the v prefix changes nothing", state: "v1.31.8", config: "1.31.8", want: "v1.31.8"},
+		{name: "the minor of the state version with the v prefix changes nothing", state: "1.31.8", config: "v1.31", want: "1.31.8"},
+		{name: "a higher version with the v prefix is planned", state: "1.31.8", config: "v1.32", want: "v1.32"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			plan := withKubeVersion(clusterState(), tt.config)
@@ -340,6 +359,8 @@ func TestClusterKeepStateModifiers(t *testing.T) {
 	}{
 		{name: "a case-only name change keeps the state name", modify: nameCase, stateV: types.StringValue("test-cluster"), configV: types.StringNull(), plan: types.StringValue("Test-Cluster"), expected: types.StringValue("test-cluster")},
 		{name: "a case-only name change against another name is not rewritten", modify: nameCase, stateV: types.StringValue("test-cluster"), configV: types.StringNull(), plan: types.StringValue("other-cluster"), expected: types.StringValue("other-cluster")},
+		{name: "a case-only cluster type change keeps the state value", modify: enumCase, stateV: types.StringValue("BASIC"), configV: types.StringValue("basic"), plan: types.StringValue("basic"), expected: types.StringValue("BASIC")},
+		{name: "another cluster type is not rewritten", modify: enumCase, stateV: types.StringValue("BASIC"), configV: types.StringValue("high_availability"), plan: types.StringValue("high_availability"), expected: types.StringValue("high_availability")},
 		{name: "a dash-only project change keeps the state project", modify: sameProjectID, stateV: types.StringValue("a07abc12310546f1b9291ab301a7d75b"), configV: types.StringValue("a07abc12-3105-46f1-b929-1ab301a7d75b"), plan: types.StringValue("a07abc12-3105-46f1-b929-1ab301a7d75b"), expected: types.StringValue("a07abc12310546f1b9291ab301a7d75b")},
 		{name: "another project is not rewritten", modify: sameProjectID, stateV: types.StringValue("a07abc12310546f1b9291ab301a7d75b"), configV: types.StringValue("c07abc12310546f1b9291ab301a7d75b"), plan: types.StringValue("c07abc12310546f1b9291ab301a7d75b"), expected: types.StringValue("c07abc12310546f1b9291ab301a7d75b")},
 		{name: "a null state project keeps the plan", modify: sameProjectID, stateV: types.StringNull(), configV: types.StringValue("x"), plan: types.StringValue("x"), expected: types.StringValue("x")},
@@ -352,6 +373,34 @@ func TestClusterKeepStateModifiers(t *testing.T) {
 				StateValue: tt.stateV, ConfigValue: tt.configV, PlanValue: tt.plan,
 			}, &resp)
 			assert.Equal(t, tt.expected, resp.PlanValue)
+		})
+	}
+}
+
+func TestClusterTypeCaseOnlyChangeKeepsTheCluster(t *testing.T) {
+	ctx := context.Background()
+	var cluster resource.SchemaResponse
+	(&clusterResource{}).Schema(ctx, resource.SchemaRequest{}, &cluster)
+	state := tfsdk.State{Raw: tftypes.NewValue(tftypes.Object{}, map[string]tftypes.Value{})}
+	plan := tfsdk.Plan{Raw: tftypes.NewValue(tftypes.Object{}, map[string]tftypes.Value{})}
+
+	for _, tt := range []struct {
+		name, field, stateV, configV string
+		replace                      bool
+	}{
+		{name: "a lower-case cluster type keeps the imported cluster", field: "cluster_type", stateV: "HIGH_AVAILABILITY", configV: "high_availability"},
+		{name: "a lower-case CNI type keeps the imported cluster", field: "cni_type", stateV: "CALICO", configV: "calico"},
+		{name: "another CNI type replaces the cluster", field: "cni_type", stateV: "CALICO", configV: "cilium", replace: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			resp := planmodifier.StringResponse{PlanValue: types.StringValue(tt.configV)}
+			for _, m := range cluster.Schema.Attributes[tt.field].(schema.StringAttribute).PlanModifiers {
+				m.PlanModifyString(ctx, planmodifier.StringRequest{
+					State: state, StateValue: types.StringValue(tt.stateV), Plan: plan,
+					PlanValue: resp.PlanValue, ConfigValue: types.StringValue(tt.configV),
+				}, &resp)
+			}
+			assert.Equal(t, tt.replace, resp.RequiresReplace)
 		})
 	}
 }

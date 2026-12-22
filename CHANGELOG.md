@@ -1,3 +1,18 @@
+## 9.12.0 (December 22, 2026)
+
+FEATURES:
+
+* Add Managed Kubernetes resources on API v2 implemented with Terraform Plugin Framework, including custom cluster network CIDRs, dedicated node groups, `moved` state migration from `_v1` (Terraform 1.8.0+), and identity-based import (Terraform 1.12.0+) ([#452](https://github.com/selectel/terraform-provider-selectel/pull/452), [#458](https://github.com/selectel/terraform-provider-selectel/pull/458), [#461](https://github.com/selectel/terraform-provider-selectel/pull/461), [#462](https://github.com/selectel/terraform-provider-selectel/pull/462), [#463](https://github.com/selectel/terraform-provider-selectel/pull/463)):
+  * `selectel_mks_cluster_v2`
+  * `selectel_mks_nodegroup_v2`
+* Add Managed Kubernetes data sources on API v2 implemented with Terraform Plugin Framework ([#453](https://github.com/selectel/terraform-provider-selectel/pull/453)):
+  * `selectel_mks_admission_controllers_v2`
+  * `selectel_mks_feature_gates_v2`
+  * `selectel_mks_kube_versions_v2`
+  * `selectel_mks_kubeconfig_v2`
+* Add the Managed Kubernetes `_v1` to `_v2` migration guide (`migrating_mks_to_v2`).
+* Add the `selectel_dedicated_price_plan_v1` data source ([#459](https://github.com/selectel/terraform-provider-selectel/pull/459)).
+
 ## 9.11.0 (December 17, 2026)
 
 FEATURES:

@@ -351,6 +351,12 @@ func OneOf(values ...string) validator.String {
 	return DescribeString(stringvalidator.OneOf(values...), text)
 }
 
+// OneOfCaseInsensitive accepts the values in any letter case and documents them as given.
+func OneOfCaseInsensitive(values ...string) validator.String {
+	return DescribeString(stringvalidator.OneOfCaseInsensitive(values...),
+		"Available values are "+CodeList(values)+", in any letter case.")
+}
+
 func characters(n int) string {
 	if n == 1 {
 		return "character"

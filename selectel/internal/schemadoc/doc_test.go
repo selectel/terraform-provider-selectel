@@ -385,9 +385,13 @@ func TestFilter(t *testing.T) {
 func TestLint(t *testing.T) {
 	docs := schemadoc.Resource{Name: "network volume"}
 	documented := docs.String(schema.StringAttribute{
-		Required:      true,
-		Validators:    []validator.String{schemadoc.LengthAtMost(255)},
-		PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace(), stringplanmodifier.UseStateForUnknown()},
+		Required:   true,
+		Validators: []validator.String{schemadoc.LengthAtMost(255)},
+		PlanModifiers: []planmodifier.String{
+			schemadoc.RequiresReplace(),
+			stringplanmodifier.UseStateForUnknown(),
+			stringplanmodifier.UseNonNullStateForUnknown(),
+		},
 	}, schemadoc.Field{Definition: "Name."})
 	stale := documented
 	stale.Validators = []validator.String{schemadoc.LengthAtMost(128)}

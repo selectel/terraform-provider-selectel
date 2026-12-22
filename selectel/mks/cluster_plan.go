@@ -3,6 +3,7 @@ package mks
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -32,14 +33,14 @@ func (r *clusterResource) ValidateConfig(ctx context.Context, req resource.Valid
 
 	// The API stores Cilium settings only for a Cilium cluster.
 	if !cilium.IsNull() && !cilium.IsUnknown() && !cniType.IsUnknown() &&
-		cniType.ValueString() != string(mksclient.ClusterCniTypeCILIUM) {
+		!strings.EqualFold(cniType.ValueString(), string(mksclient.ClusterCniTypeCILIUM)) {
 		resp.Diagnostics.AddAttributeError(path.Root("cni_cilium_settings"),
 			"Cilium settings need the Cilium CNI",
 			"Set cni_type to CILIUM or remove cni_cilium_settings.")
 	}
 
 	// The API rejects auto-upgrade for a BASIC cluster.
-	if clusterType.ValueString() == string(mksclient.ClusterCreateStructClusterTypeBASIC) && autoUpgrade.ValueBool() {
+	if strings.EqualFold(clusterType.ValueString(), string(mksclient.ClusterCreateStructClusterTypeBASIC)) && autoUpgrade.ValueBool() {
 		resp.Diagnostics.AddAttributeError(path.Root("enable_patch_version_auto_upgrade"),
 			"Patch version auto-upgrade is not available for BASIC clusters",
 			"Set enable_patch_version_auto_upgrade to false or omit it when cluster_type is BASIC.")
@@ -83,8 +84,10 @@ func (r *clusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPla
 
 	if !plan.KubeVersion.IsUnknown() && !plan.KubeVersion.Equal(state.KubeVersion) {
 		order, err := compareKubeVersions(plan.KubeVersion.ValueString(), state.KubeVersion.ValueString())
-		if err == nil && (order < 0 || order == 0 && kubeVersionIsMinor(plan.KubeVersion.ValueString())) {
-			// Like the v1 diff suppress: a lower version, left behind by patch auto-upgrade, or the minor of the state version changes nothing.
+		samePatch := strings.TrimPrefix(plan.KubeVersion.ValueString(), "v") == strings.TrimPrefix(state.KubeVersion.ValueString(), "v")
+		if err == nil && (order < 0 || order == 0 && (kubeVersionIsMinor(plan.KubeVersion.ValueString()) || samePatch)) {
+			// Like the v1 diff suppress: a lower version, left behind by patch auto-upgrade, the minor of the state version,
+			// or the state version with the v prefix added or removed changes nothing.
 			plan.KubeVersion = state.KubeVersion
 			resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("kube_version"), state.KubeVersion)...)
 		}

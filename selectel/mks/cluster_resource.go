@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -170,7 +171,7 @@ func (r *clusterResource) Update(ctx context.Context, req resource.UpdateRequest
 
 	clusterID := state.ID.ValueString()
 	if !plan.KubeVersion.Equal(state.KubeVersion) {
-		err := upgradeKubeVersion(ctx, client, clusterID, plan.KubeVersion.ValueString(), r.pollInterval)
+		err := upgradeKubeVersion(ctx, client, clusterID, strings.TrimPrefix(plan.KubeVersion.ValueString(), "v"), r.pollInterval)
 		if err != nil {
 			resp.Diagnostics.AddError("Error upgrading cluster", errUpdatingObject(objectCluster, clusterID, err).Error())
 

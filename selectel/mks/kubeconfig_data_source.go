@@ -41,7 +41,7 @@ func (d *kubeconfigDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 	}
 
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a kubeconfig file and its fields in Managed Kubernetes. " +
+		MarkdownDescription: "Provides a kubeconfig file and its fields for a cluster in Managed Kubernetes. " +
 			"For more information about connecting to a cluster, see the [official Selectel documentation](https://docs.selectel.ru/en/managed-kubernetes/clusters/connect-to-cluster/).",
 		Attributes: map[string]schema.Attribute{
 			"id": dataSourceDocs.ID(),
