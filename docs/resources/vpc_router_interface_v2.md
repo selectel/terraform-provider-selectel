@@ -39,15 +39,15 @@ resource "selectel_vpc_router_interface_v2" "interface_2" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new router interface.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new router interface.
 - `region` (String) Pool where the router is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new router interface.
-- `router_id` (String) Unique identifier of the router the network is attached to. Retrieved from the [selectel_vpc_router_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_router_v2) resource. Changing this creates a new router interface.
+- `router_id` (String) Unique identifier of the router the network is attached to. You can retrieve the router ID from the [selectel_vpc_router_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_router_v2) resource. Changing this creates a new router interface.
 
 ### Optional
 
 - `force_destroy` (Boolean) Specifies if static routes of the router with the next hop in the attached subnet are deleted before the interface is detached. The default value is `false`.
-- `port_id` (String) Unique identifier of the port to attach. The port must have exactly one fixed IP address. Retrieved from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource. Specify either `port_id` or `subnet_id`. Changing this creates a new router interface.
-- `subnet_id` (String) Unique identifier of the subnet to attach. The port for the interface is created automatically. Retrieved from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource. Specify either `subnet_id` or `port_id`. Changing this creates a new router interface.
+- `port_id` (String) Unique identifier of the port to attach. The port must have exactly one fixed IP address. You can retrieve the port ID from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource. Specify either `port_id` or `subnet_id`. Changing this creates a new router interface.
+- `subnet_id` (String) Unique identifier of the subnet to attach. The port for the interface is created automatically. You can retrieve the subnet ID from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource. Specify either `subnet_id` or `port_id`. Changing this creates a new router interface.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only

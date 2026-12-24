@@ -64,7 +64,7 @@ func resourceVPCSecGroupV2() *schema.Resource {
 				Optional:    true,
 				Default:     false,
 				ForceNew:    true,
-				Description: "Specifies whether to delete the default egress rules.",
+				Description: "Specifies if the default egress rules are deleted when the security group is created.",
 			},
 			"tags": {
 				Type:        schema.TypeSet,

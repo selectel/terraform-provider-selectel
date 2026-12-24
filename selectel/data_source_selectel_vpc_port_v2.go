@@ -21,7 +21,7 @@ var vpcPortDataSourceDocs = dataSourceDocs{Name: "port"}
 func dataSourceVPCPortV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCPortV2Read,
-		Description: "Provides information about a port in Cloud Servers. " +
+		Description: "Provides information about a port in Cloud Servers. The search must return exactly one port. " +
 			portsMoreInfo + "\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{
@@ -99,10 +99,11 @@ func dataSourceVPCPortV2() *schema.Resource {
 				Description:  "One of the fixed IP addresses of the port, for example, `192.168.1.10`.",
 			},
 			"security_group_ids": {
-				Type:        schema.TypeSet,
-				Optional:    true,
-				Elem:        &schema.Schema{Type: schema.TypeString},
-				Description: "Unique identifiers of security groups, at least one of which must be assigned to the port.",
+				Type:     schema.TypeSet,
+				Optional: true,
+				Elem:     &schema.Schema{Type: schema.TypeString},
+				Description: "Unique identifiers of security groups, at least one of which must be assigned to the port. " +
+					secGroupIDFromControlPanel,
 			},
 			"tags": {
 				Type:        schema.TypeSet,

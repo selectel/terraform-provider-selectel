@@ -25,8 +25,8 @@ resource "selectel_vpc_port_v2" "port_1" {
 
 ### Required
 
-- `network_id` (String) Unique identifier of the network the port belongs to. Retrieved from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) resource. Changing this creates a new port.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new port.
+- `network_id` (String) Unique identifier of the network the port belongs to. You can retrieve the network ID from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) resource. Changing this creates a new port.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new port.
 - `region` (String) Pool where the port is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new port.
 
 ### Optional
@@ -41,9 +41,9 @@ resource "selectel_vpc_port_v2" "port_1" {
 - `fixed_ip` (Block List) Fixed IP addresses of the port. If neither `fixed_ip` nor `no_fixed_ip` is specified, an address is allocated automatically from one of the subnets of the network. Conflicts with `no_fixed_ip`. (see [below for nested schema](#nestedblock--fixed_ip))
 - `mac_address` (String) MAC address of the port, for example, `fa:16:3e:4c:2c:30`. If not specified, it is allocated automatically. Changing this creates a new port.
 - `name` (String) Name of the port.
-- `no_fixed_ip` (Boolean) Specifies whether to create the port without any fixed IP addresses. Conflicts with `fixed_ip`. The default value is `false`.
-- `no_security_groups` (Boolean) Specifies whether to create the port without any security group. Conflicts with `security_group_ids`. The default value is `false`.
-- `security_group_ids` (Set of String) Unique identifiers of security groups assigned to the port. If not specified, the default security group of the project is assigned. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource. Conflicts with `no_security_groups`.
+- `no_fixed_ip` (Boolean) Specifies if the port is created without any fixed IP addresses. Conflicts with `fixed_ip`. The default value is `false`.
+- `no_security_groups` (Boolean) Specifies if the port is created without any security group. Conflicts with `security_group_ids`. The default value is `false`.
+- `security_group_ids` (Set of String) Unique identifiers of security groups assigned to the port. If not specified, the default security group of the project is assigned. You can retrieve the security group ID from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource. Conflicts with `no_security_groups`.
 - `tags` (Set of String) Tags of the port.
 
 ### Read-Only
@@ -87,8 +87,8 @@ Optional:
 
 Optional:
 
-- `ip_address` (String) Specific address to assign, for example, `192.168.1.10`. If not specified, an address is allocated automatically from the subnet specified in `subnet_id`.
-- `subnet_id` (String) Unique identifier of the subnet from which the address is allocated. If not specified, a suitable subnet in the network is selected automatically. Retrieved from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource.
+- `ip_address` (String) Specific address to assign, for example, `192.168.1.10`. If not specified, an address is allocated automatically from the subnet specified in `subnet_id`. Specify at least one of `subnet_id` and `ip_address`.
+- `subnet_id` (String) Unique identifier of the subnet from which the address is allocated. If not specified, the subnet that contains `ip_address` is used. Specify at least one of `subnet_id` and `ip_address`. You can retrieve the subnet ID from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource.
 
 
 <a id="nestedatt--all_fixed_ips"></a>

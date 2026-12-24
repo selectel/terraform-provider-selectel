@@ -69,7 +69,7 @@ func resourceVPCRBACPolicyV2() *schema.Resource {
 				Required: true,
 				ForceNew: true,
 				Description: "Unique identifier of the object being shared. " +
-					"Retrieved from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) or [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource.",
+					"You can retrieve the object ID from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) or [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource.",
 			},
 			"target_project_id": {
 				Type:     schema.TypeString,

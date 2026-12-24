@@ -117,7 +117,7 @@ func resourceVPCNetworkSubnetV2() *schema.Resource {
 				Optional:      true,
 				Default:       false,
 				ConflictsWith: []string{"gateway_ip"},
-				Description:   "Specifies whether to create the subnet without a gateway.",
+				Description:   "Specifies if the subnet is created without a gateway.",
 			},
 			"ip_version": {
 				Type:     schema.TypeInt,

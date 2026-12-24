@@ -102,7 +102,7 @@ func resourceVPCPortV2() *schema.Resource {
 							Type:     schema.TypeString,
 							Optional: true,
 							Description: "Unique identifier of the subnet from which the address is allocated. " +
-								"If not specified, a suitable subnet in the network is selected automatically. " +
+								"If not specified, the subnet that contains `ip_address` is used. Specify at least one of `subnet_id` and `ip_address`. " +
 								networkSubnetIDFromResource,
 						},
 						"ip_address": {
@@ -111,7 +111,7 @@ func resourceVPCPortV2() *schema.Resource {
 							Computed:     true,
 							ValidateFunc: validation.IsIPAddress,
 							Description: "Specific address to assign, for example, `192.168.1.10`. " +
-								"If not specified, an address is allocated automatically from the subnet specified in `subnet_id`.",
+								"If not specified, an address is allocated automatically from the subnet specified in `subnet_id`. Specify at least one of `subnet_id` and `ip_address`.",
 						},
 					},
 				},
@@ -121,7 +121,7 @@ func resourceVPCPortV2() *schema.Resource {
 				Optional:      true,
 				Default:       false,
 				ConflictsWith: []string{"fixed_ip"},
-				Description:   "Specifies whether to create the port without any fixed IP addresses.",
+				Description:   "Specifies if the port is created without any fixed IP addresses.",
 			},
 			"all_fixed_ips": vpcComputedFixedIPsSchema("All fixed IP addresses of the port."),
 			"security_group_ids": {
@@ -138,7 +138,7 @@ func resourceVPCPortV2() *schema.Resource {
 				Optional:      true,
 				Default:       false,
 				ConflictsWith: []string{"security_group_ids"},
-				Description:   "Specifies whether to create the port without any security group.",
+				Description:   "Specifies if the port is created without any security group.",
 			},
 			"all_security_group_ids": {
 				Type:        schema.TypeSet,

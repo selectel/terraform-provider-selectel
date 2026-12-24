@@ -73,7 +73,7 @@ func resourceVPCRouterV2() *schema.Resource {
 				Type:     schema.TypeString,
 				Optional: true,
 				Description: "Unique identifier of the external network the gateway is attached to. " +
-					"Retrieved from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/vpc_network_v2) data source with `external = true` filter.",
+					"You can retrieve the network ID with the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/vpc_network_v2) data source with the `external = true` filter.",
 			},
 			"enable_snat": {
 				Type:         schema.TypeBool,

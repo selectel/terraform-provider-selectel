@@ -27,8 +27,8 @@ resource "selectel_vpc_network_subnet_v2" "subnet_1" {
 ### Required
 
 - `cidr` (String) CIDR of the subnet, for example, `10.0.0.0/8`. Changing this creates a new subnet.
-- `network_id` (String) Unique identifier of the parent network. Retrieved from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) resource. Changing this creates a new subnet.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new subnet.
+- `network_id` (String) Unique identifier of the parent network. You can retrieve the network ID from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) resource. Changing this creates a new subnet.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new subnet.
 - `region` (String) Pool where the subnet is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new subnet.
 
 ### Optional
@@ -42,7 +42,7 @@ resource "selectel_vpc_network_subnet_v2" "subnet_1" {
 - `ipv6_address_mode` (String) IPv6 address assignment mode. Requires `ip_version` to be `6`. Available modes are `slaac`, `dhcpv6-stateful`, and `dhcpv6-stateless`. Changing this creates a new subnet.
 - `ipv6_ra_mode` (String) IPv6 router advertisement mode. Requires `ip_version` to be `6`. Available modes are `slaac`, `dhcpv6-stateful`, and `dhcpv6-stateless`. Changing this creates a new subnet.
 - `name` (String) Name of the subnet.
-- `no_gateway` (Boolean) Specifies whether to create the subnet without a gateway. Conflicts with `gateway_ip`. The default value is `false`.
+- `no_gateway` (Boolean) Specifies if the subnet is created without a gateway. Conflicts with `gateway_ip`. The default value is `false`.
 - `tags` (Set of String) Tags of the subnet.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 

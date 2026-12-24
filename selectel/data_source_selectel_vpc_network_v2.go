@@ -21,7 +21,7 @@ var vpcNetworkDataSourceDocs = dataSourceDocs{Name: "network"}
 func dataSourceVPCNetworkV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCNetworkV2Read,
-		Description: "Provides information about a private network in Cloud Servers. " +
+		Description: "Provides information about a private network in Cloud Servers. The search must return exactly one network. " +
 			privateNetworksMoreInfo + "\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{

@@ -109,7 +109,7 @@ func resourceVPCSecGroupRuleV2() *schema.Resource {
 				Description: "Unique identifier of the remote security group. " +
 					"The rule matches traffic from or to the ports to which this group is assigned, depending on `direction`. " +
 					"Both security groups must be located in the same pool. " +
-					"Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/vpc_secgroup_v2) data source.",
+					secGroupIDFromResource,
 			},
 			"remote_ip_prefix": {
 				Type:             schema.TypeString,

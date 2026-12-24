@@ -102,7 +102,8 @@ func (r *flavorResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 	docs := schemadoc.Resource{Name: "flavor", Location: serverLocation}
 	replace := []planmodifier.String{schemadoc.RequiresReplace()}
 	replaceInt := []planmodifier.Int64{schemadoc.RequiresReplaceInt64()}
-	const lineBehavior = "This argument is not returned by the API or restored on import. Its effect is reflected in `extra_specs` and `availability_zones`."
+	const lineBehavior = "This argument is not returned by the API or restored on import. After import, leave it unset. Otherwise, the flavor is replaced. " +
+		"Its effect is reflected in `extra_specs` and `availability_zones`."
 	line := func(definition string) schema.BoolAttribute {
 		return docs.Bool(schema.BoolAttribute{
 			Optional:      true,

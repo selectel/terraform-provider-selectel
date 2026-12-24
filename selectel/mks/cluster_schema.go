@@ -96,7 +96,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				},
 				PlanModifiers: []planmodifier.String{nameCase, schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Cluster name. The cluster name is included into the names of the cluster entities: " +
+				Definition: "Cluster name. The cluster name is included in the names of the cluster entities: " +
 					"node groups, nodes, load balancers, networks, and volumes.",
 			}),
 			"pool": clusterDocs.Region(),

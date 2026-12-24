@@ -385,7 +385,8 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Automatic network allocation mode used instead of `network`.",
-				Behavior:   "This argument conflicts with `network`. Use `none` to create a cloud server without network interfaces, or `auto` to let the API select a network automatically. Import does not restore this argument.",
+				Behavior: "This argument conflicts with `network`. Use `none` to create a cloud server without network interfaces, or `auto` to let the API select a network automatically. Import does not restore this argument. " +
+					"After import, leave it unset and use `network` instead. Otherwise, the cloud server is replaced.",
 			}),
 			"access_ip_v4": docs.Computed("IPv4 access address of the cloud server."),
 			"access_ip_v6": docs.Computed("IPv6 access address of the cloud server."),

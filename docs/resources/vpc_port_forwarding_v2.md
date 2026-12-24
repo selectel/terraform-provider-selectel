@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_vpc_port_forwarding_v2"
 description: |-
-  Creates and manages a port-forwarding rule of a public floating IP address using the v2 public API.
+  Creates and manages a port forwarding rule of a public floating IP address using the v2 public API.
 ---
 
 # selectel_vpc_port_forwarding_v2
 
-Creates and manages a port-forwarding rule of a public floating IP address using the v2 public API. For more information about public floating IP addresses, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/public-floating-ip-addresses/).
+Creates and manages a port forwarding rule of a public floating IP address using the v2 public API. For more information about public floating IP addresses, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/public-floating-ip-addresses/).
 
 If you are upgrading from a version earlier than 9.1.0, follow the [upgrade guide](https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1) to migrate your resources from the OpenStack provider.
 
@@ -30,20 +30,20 @@ resource "selectel_vpc_port_forwarding_v2" "port_forwarding_1" {
 
 ### Required
 
-- `floatingip_id` (String) Unique identifier of the public floating IP address the rule belongs to. Retrieved from the [selectel_vpc_floatingip_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_floatingip_v2) resource. Changing this creates a new port forwarding rule.
+- `floatingip_id` (String) Unique identifier of the public floating IP address the rule belongs to. You can retrieve the floating IP ID from the [selectel_vpc_floatingip_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_floatingip_v2) resource. Changing this creates a new port forwarding rule.
 - `internal_ip_address` (String) IPv4 address to which traffic is forwarded. Must be one of the fixed IP addresses of the port specified in `internal_port_id`.
-- `internal_port_id` (String) Unique identifier of the port to which traffic is forwarded. Retrieved from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new port forwarding rule.
+- `internal_port_id` (String) Unique identifier of the port to which traffic is forwarded. You can retrieve the port ID from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new port forwarding rule.
 - `protocol` (String) Protocol of the forwarded traffic. Available values are `tcp`, `udp`, `icmp`, `ipv6-icmp`, `sctp`, and `dccp`.
 - `region` (String) Pool where the port forwarding rule is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new port forwarding rule.
 
 ### Optional
 
 - `description` (String) Description of the rule.
-- `external_port` (Number) Destination port number for incoming traffic. The available range is from 1 to 65535. Specify either `external_port` or `external_port_range`.
-- `external_port_range` (String) Destination port number range for incoming traffic, for example, `9000:9002`. Must have the same size as `internal_port_range`. The available range is from 1 to 65535. Specify either `external_port_range` or `external_port`.
-- `internal_port` (Number) Port number to which traffic is forwarded. The available range is from 1 to 65535. Specify either `internal_port` or `internal_port_range`.
-- `internal_port_range` (String) Port number range to which traffic is forwarded, for example, `8000:8002`. Must have the same size as `external_port_range`. To forward every port of `external_port_range` to one internal port, specify `internal_port` instead. The available range is from 1 to 65535. Specify either `internal_port_range` or `internal_port`.
+- `external_port` (Number) Destination port number for incoming traffic. The available range is from `1` to `65535`. Specify either `external_port` or `external_port_range`.
+- `external_port_range` (String) Destination port number range for incoming traffic, for example, `9000:9002`. If `internal_port_range` is specified, both ranges must have the same size. If `internal_port` is specified, every port of the range is forwarded to it. The available range is from `1` to `65535`. Specify either `external_port_range` or `external_port`.
+- `internal_port` (Number) Port number to which traffic is forwarded. If `external_port_range` is specified, every port of the range is forwarded to this port. The available range is from `1` to `65535`. Specify either `internal_port` or `internal_port_range`.
+- `internal_port_range` (String) Port number range to which traffic is forwarded, for example, `8000:8002`. Must have the same size as `external_port_range`. To forward every port of `external_port_range` to one internal port, specify `internal_port` instead. The available range is from `1` to `65535`. Specify either `internal_port_range` or `internal_port`.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only
@@ -81,7 +81,7 @@ import {
 #### Required
 
 - `floatingip_id` (String) Unique identifier of the public floating IP address the rule belongs to, for example, `b311ce58-2658-46b5-b733-7a0f418703f2`. To get the ID of the public floating IP address, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Public floating IP addresses** tab ⟶ copy the ID in the card of the required public floating IP address.
-- `id` (String) Unique identifier of the port forwarding rule, for example, `e3f2a1d4-5b6c-4d7e-8f90-a1b2c3d4e5f6`. To get the rule ID, use [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack floating ip port forwarding list <floatingip_id>` and copy the `ID` field.
+- `id` (String) Unique identifier of the port forwarding rule, for example, `e3f2a1d4-5b6c-4d7e-8f90-a1b2c3d4e5f6`. To get the rule ID, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack floating ip port forwarding list <floatingip_id>` and copy the `ID` field.
 - `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the port forwarding rule is located, for example, `ru-6`. To get the pool, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Public floating IP addresses** tab. The pool is in the card of the public floating IP address, under the IP address. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 

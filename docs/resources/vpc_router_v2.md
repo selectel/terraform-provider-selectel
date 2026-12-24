@@ -36,7 +36,7 @@ resource "selectel_vpc_router_v2" "router_1" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new router.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new router.
 - `region` (String) Pool where the router is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new router.
 
 ### Optional
@@ -45,7 +45,7 @@ resource "selectel_vpc_router_v2" "router_1" {
 - `availability_zone_hints` (List of String) Pool segments requested for allocating the router. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new router.
 - `description` (String) Description of the router.
 - `enable_snat` (Boolean) Specifies if source NAT is enabled on the gateway. Requires `external_network_id`.
-- `external_network_id` (String) Unique identifier of the external network the gateway is attached to. Retrieved from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/vpc_network_v2) data source with `external = true` filter.
+- `external_network_id` (String) Unique identifier of the external network the gateway is attached to. You can retrieve the network ID with the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/vpc_network_v2) data source with the `external = true` filter.
 - `ha` (Boolean) Specifies if the router runs in high availability mode. If not specified when the router is created, the value is `false`. Changing this on an existing router temporarily takes the router offline, so traffic through it is interrupted.
 - `name` (String) Name of the router.
 - `tags` (Set of String) Tags of the router.

@@ -11,7 +11,7 @@ import (
 const (
 	projectIDDescription = "Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`."
 
-	projectIDFromResource = "Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource."
+	projectIDFromResource = "You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource."
 
 	projectIDFromControlPanel = "To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project."
 

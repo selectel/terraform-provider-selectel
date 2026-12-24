@@ -91,7 +91,7 @@ func replaceString(validators ...validator.String) schema.StringAttribute {
 
 func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Creates and manages a file storage in File Storage using the v2 public API. The file storage is placed in a private network and is created without access rules, so no client can mount it until you add `selectel_filestorage_share_access_v2`. The size of the file storage can only be increased. For more information about file storage, see the [official Selectel documentation](" + aboutFileStorage + ").",
+		MarkdownDescription: "Creates and manages a file storage in File Storage using the v2 public API. The file storage is placed in a private network. It is created without access rules, so no client can mount it until you add `selectel_filestorage_share_access_v2`. The size of the file storage can only be increased. For more information about file storage, see the [official Selectel documentation](" + aboutFileStorage + ").",
 		Attributes: map[string]schema.Attribute{
 			"id": shareDocs.String(schema.StringAttribute{
 				Computed:      true,
@@ -151,7 +151,7 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
 				Definition: "Name of the file storage.",
-				Behavior:   "If omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
+				Behavior:   "If omitted, the resource keeps the current value, including the value of an imported file storage. In this case, the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
 			}),
 			"description": shareDocs.String(schema.StringAttribute{
 				Optional:      true,
@@ -160,7 +160,7 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
 				Definition: "Description of the file storage.",
-				Behavior:   "If omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
+				Behavior:   "If omitted, the resource keeps the current value, including the value of an imported file storage. In this case, the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
 			}),
 			"metadata": shareDocs.Map(schema.MapAttribute{
 				Optional:    true,
@@ -169,7 +169,7 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				Definition: "Key-value pairs of the file storage.",
 				// The list of reserved keys stays last: render appends nothing after
 				// Behavior here, because the field has no source, default or concept link.
-				Behavior: "The resource manages only the keys set here; other keys are available in `all_metadata`. Import does not restore this argument. " +
+				Behavior: "The resource manages only the keys set here. Other keys are available in `all_metadata`. Import does not restore this argument. " +
 					"These keys are reserved by the service or the provider and cannot be set:" + reservedMetadataList(),
 			}),
 			"all_metadata": schema.MapAttribute{

@@ -6,7 +6,7 @@ description: |-
 
 # selectel_filestorage_share_v2
 
-Creates and manages a file storage in File Storage using the v2 public API. The file storage is placed in a private network and is created without access rules, so no client can mount it until you add `selectel_filestorage_share_access_v2`. The size of the file storage can only be increased. For more information about file storage, see the [official Selectel documentation](https://docs.selectel.ru/en/file-storage/about/about-file-storage/).
+Creates and manages a file storage in File Storage using the v2 public API. The file storage is placed in a private network. It is created without access rules, so no client can mount it until you add `selectel_filestorage_share_access_v2`. The size of the file storage can only be increased. For more information about file storage, see the [official Selectel documentation](https://docs.selectel.ru/en/file-storage/about/about-file-storage/).
 
 ## Example Usage
 
@@ -84,16 +84,16 @@ resource "selectel_filestorage_share_v2" "share_1" {
 
 ### Optional
 
-- `description` (String) Description of the file storage. The maximum length is 255 characters. If omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.
+- `description` (String) Description of the file storage. The maximum length is 255 characters. If omitted, the resource keeps the current value, including the value of an imported file storage. In this case, the plan does not show changes made outside Terraform. To clear the value, set an empty string.
 - `ip` (String) IP address of the file storage in the subnet. The format is an IPv4 address, for example, `192.168.199.10`. If omitted, the first free address of the subnet is used. Changing this creates a new file storage.
-- `metadata` (Map of String) Key-value pairs of the file storage. The resource manages only the keys set here; other keys are available in `all_metadata`. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set:
+- `metadata` (Map of String) Key-value pairs of the file storage. The resource manages only the keys set here. Other keys are available in `all_metadata`. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set:
   - `delete_empty_share_network`
   - `neutron_subnet_id`
   - `volume_type`
   - `access_list_allow_all`
   - `ip`
   - `selectel_tf_create_token`
-- `name` (String) Name of the file storage. The maximum length is 255 characters. If omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.
+- `name` (String) Name of the file storage. The maximum length is 255 characters. If omitted, the resource keeps the current value, including the value of an imported file storage. In this case, the plan does not show changes made outside Terraform. To clear the value, set an empty string.
 - `timeouts` (Block, Optional) Timeouts for file storage operations. (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only

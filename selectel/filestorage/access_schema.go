@@ -91,6 +91,7 @@ func (r *shareAccessResource) Schema(ctx context.Context, _ resource.SchemaReque
 				PlanModifiers: replace,
 			}, schemadoc.Field{
 				Definition: "Pool of the file storage, for example, `ru-6`.",
+				Concept:    schemadoc.LocationLink("available pools", shareLocation),
 			}),
 			"share_id": accessDocs.String(schema.StringAttribute{
 				Required:      true,
@@ -106,7 +107,7 @@ func (r *shareAccessResource) Schema(ctx context.Context, _ resource.SchemaReque
 				PlanModifiers: replace,
 			}, schemadoc.Field{
 				Definition: "IP address or subnet that gets access, for example, `192.168.199.10` or `192.168.199.0/24`.",
-				Behavior: "`0.0.0.0/0` allows all addresses of the private subnet of the file storage and overrides narrower rules; no metadata key is needed for it. " +
+				Behavior: "`0.0.0.0/0` allows all addresses of the private subnet of the file storage and overrides narrower rules. No metadata key is needed for it. " +
 					"Addresses of other private subnets are allowed when they are routed to the subnet of the file storage, for example, through a global router.",
 			}),
 			"access_level": accessDocs.String(schema.StringAttribute{

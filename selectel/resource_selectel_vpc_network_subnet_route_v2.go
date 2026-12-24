@@ -46,8 +46,7 @@ func resourceVPCNetworkSubnetRouteV2() *schema.Resource {
 		},
 		Description: "Creates and manages a single route of a subnet using the v2 public API. " +
 			staticRoutesMoreInfo + "\n\n" +
-			"The resource manages exactly one entry in the subnet's `host_routes` list. All other entries are left unchanged. " +
-			"Do not manage the same `host_routes` entries with both this resource and the `host_routes` argument of `selectel_vpc_network_subnet_v2`.\n\n" +
+			"The resource manages exactly one entry in the subnet's `host_routes` list. All other entries are left unchanged.\n\n" +
 			upgradeGuideNote,
 		Schema: vpcNetworkSubnetRouteDocs.withDocsHints(map[string]*schema.Schema{
 			"id": {
