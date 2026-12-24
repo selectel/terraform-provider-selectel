@@ -48,7 +48,7 @@ data "selectel_vpc_router_v2" "router_1" {
 - `ha` (Boolean) Specifies if the router runs in high availability mode.
 - `id` (String) Unique identifier of the router.
 - `routes` (List of Object) Static routes of the router. (see [below for nested schema](#nestedatt--routes))
-- `status` (String) Status of the router.
+- `status` (String) Status of the router. Possible values are `ACTIVE` and `ERROR`.
 
 <a id="nestedatt--external_fixed_ip"></a>
 ### Nested Schema for `external_fixed_ip`

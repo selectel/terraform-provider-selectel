@@ -68,7 +68,7 @@ func (r *accessResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				Definition: "Unique identifier of the project that receives access.",
 				Source:     schemadoc.FromResource("selectel_vpc_project_v2", "project ID"),
 			}),
-			"status":     accessDocs.Computed("Status of the access: `pending`, `accepted`, or `rejected`. A new access is `pending`."),
+			"status":     accessDocs.Computed("Status of the access. Possible values are `pending`, `accepted`, and `rejected`. A new access is `pending`."),
 			"created_at": accessDocs.ComputedStable(accessGranted),
 			"updated_at": accessDocs.Computed(accessUpdated),
 		},

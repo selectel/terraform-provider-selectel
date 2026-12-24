@@ -55,7 +55,7 @@ resource "selectel_vpc_port_v2" "port_1" {
 - `dhcp_blocked` (Boolean) Specifies if DHCP is administratively blocked on the port.
 - `id` (String) Unique identifier of the port.
 - `port_security_enabled` (Boolean) Specifies if port security is enabled.
-- `status` (String) Status of the port.
+- `status` (String) Status of the port. Possible values are `ACTIVE` and `DOWN`.
 
 <a id="nestedblock--allowed_address_pairs"></a>
 ### Nested Schema for `allowed_address_pairs`

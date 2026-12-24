@@ -142,7 +142,7 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				},
 			}, schemadoc.Field{
 				Definition: "IP address of the file storage in the subnet.",
-				Behavior:   "When omitted, the first free address of the subnet is used.",
+				Behavior:   "If omitted, the first free address of the subnet is used.",
 			}),
 			"name": shareDocs.String(schema.StringAttribute{
 				Optional:      true,
@@ -151,7 +151,7 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
 				Definition: "Name of the file storage.",
-				Behavior:   "When omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
+				Behavior:   "If omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
 			}),
 			"description": shareDocs.String(schema.StringAttribute{
 				Optional:      true,
@@ -160,7 +160,7 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
 				Definition: "Description of the file storage.",
-				Behavior:   "When omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
+				Behavior:   "If omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
 			}),
 			"metadata": shareDocs.Map(schema.MapAttribute{
 				Optional:    true,
@@ -178,8 +178,9 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				Description: "All metadata of the file storage, including the keys added by the service.",
 			},
 			"status": schema.StringAttribute{
-				Computed:    true,
-				Description: "Status of the file storage.",
+				Computed: true,
+				Description: "Status of the file storage. Possible values are `creating`, `available`, `extending`, `shrinking`, `migrating`, `reimaging`, " +
+					"`deleting`, `error`, `extending_error`, `shrinking_error`, `error_reimaging`, and `error_deleting`.",
 			},
 			"availability_zone": schema.StringAttribute{
 				Computed:      true,

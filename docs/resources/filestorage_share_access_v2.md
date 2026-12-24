@@ -52,7 +52,7 @@ resource "selectel_filestorage_share_access_v2" "share_access_1" {
 ### Read-Only
 
 - `id` (String) Unique identifier of the access rule. Import uses it together with the file storage ID. If the API gives no definite answer to the create request, the resource looks for the access rule by the `selectel_tf_create_token` metadata key. If the access rule is not found, the apply operation fails, and the ID remains `pending:<token>` in the state. Refresh and destroy fail until the access rule appears. When it appears, the next refresh replaces the temporary ID with its UUID, and the next apply replaces the access rule. To keep it, run `terraform untaint` for the resource. If it does not appear, run `terraform state rm` for the resource, and the next apply creates it again. To get the access rule ID, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack share access list <share_id>` and copy the `ID` field.
-- `state` (String) State of the access rule, for example, `active`.
+- `state` (String) Status of the access rule. Possible values are `queued_to_apply`, `applying`, `active`, `error`, `queued_to_deny`, and `denying`.
 
 <a id="nestedblock--timeouts"></a>
 ### Nested Schema for `timeouts`

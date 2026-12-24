@@ -122,7 +122,7 @@ func (r *shareAccessResource) Schema(ctx context.Context, _ resource.SchemaReque
 			}),
 			"state": schema.StringAttribute{
 				Computed:    true,
-				Description: "State of the access rule, for example, `active`.",
+				Description: "Status of the access rule. Possible values are `queued_to_apply`, `applying`, `active`, `error`, `queued_to_deny`, and `denying`.",
 			},
 		},
 		Blocks: map[string]schema.Block{"timeouts": accessDocs.Timeouts(ctx, accessTimeouts)},

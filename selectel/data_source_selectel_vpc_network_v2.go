@@ -48,10 +48,11 @@ func dataSourceVPCNetworkV2() *schema.Resource {
 				Description: "Description of the network.",
 			},
 			"status": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "Status of the network. Available statuses are `ACTIVE`, `DOWN`, `BUILD`, or `ERROR`.",
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+				Description: "Exact API status to search for. Use an uppercase value, for example, `ACTIVE`. " +
+					"If omitted, the data source returns the status of the selected network.",
 			},
 			"external": {
 				Type:        schema.TypeBool,

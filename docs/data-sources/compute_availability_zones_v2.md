@@ -1,19 +1,19 @@
 ---
 page_title: "Selectel: selectel_compute_availability_zones_v2"
 description: |-
-  Provides a list of availability zones (pool segments) for a pool in Cloud Servers.
+  Provides a list of pool segments in Cloud Servers.
 ---
 
 # selectel_compute_availability_zones_v2
 
-Provides a list of availability zones (pool segments) for a pool in Cloud Servers. For more information about cloud server availability, see the [official Selectel documentation](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
+Provides a list of pool segments in Cloud Servers. For more information about cloud server availability, see the [official Selectel documentation](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
 
 ## Example Usage
 
 ```terraform
 data "selectel_compute_availability_zones_v2" "availability_zones_1" {
   project_id = selectel_vpc_project_v2.project_1.id
-  region     = "ru-9"
+  region     = "ru-6"
 }
 ```
 
@@ -23,13 +23,13 @@ data "selectel_compute_availability_zones_v2" "availability_zones_1" {
 ### Required
 
 - `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
-- `region` (String) Pool to list availability zones for, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
+- `region` (String) Pool containing the segments, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
 
 ### Optional
 
-- `state` (String) State of the availability zones to filter by. Available values are `available` and `unavailable`. If omitted, the data source returns availability zones in the `available` state.
+- `state` (String) State of the pool segments to filter by. Available values are `available` and `unavailable`. If omitted, the data source returns pool segments in the `available` state.
 
 ### Read-Only
 
-- `id` (String) Pool of the availability zones.
-- `names` (List of String) Sorted names of the availability zones, for example, `ru-9a`.
+- `id` (String) Pool of the segments.
+- `names` (List of String) Sorted names of the pool segments, for example, `ru-6a`.

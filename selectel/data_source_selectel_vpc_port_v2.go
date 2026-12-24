@@ -80,10 +80,11 @@ func dataSourceVPCPortV2() *schema.Resource {
 				Description:  "MAC address of the port, for example `fa:16:3e:4c:2c:30`.",
 			},
 			"status": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "Status of the port. Available statuses are `ACTIVE` or `DOWN`.",
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+				Description: "Status of the port to search for. Possible values are `ACTIVE` and `DOWN`. " +
+					"If omitted, the data source returns the status of the selected port.",
 			},
 			"dns_name": {
 				Type:        schema.TypeString,

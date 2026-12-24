@@ -58,7 +58,7 @@ resource "selectel_vpc_router_v2" "router_1" {
 - `blocked` (Boolean) Specifies if the router is administratively blocked.
 - `external_fixed_ip` (List of Object) Gateway addresses of the router. (see [below for nested schema](#nestedatt--external_fixed_ip))
 - `id` (String) Unique identifier of the router.
-- `status` (String) Status of the router.
+- `status` (String) Status of the router. Possible values are `ACTIVE` and `ERROR`.
 
 <a id="nestedblock--timeouts"></a>
 ### Nested Schema for `timeouts`

@@ -92,16 +92,16 @@ func (d *shareDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 			}),
 			"name": docs.String(filterString(byID), schemadoc.Field{
 				Definition: "Exact name of the file storage.",
-				Behavior:   "When omitted, it returns the name of the found file storage.",
+				Behavior:   "If omitted, the data source returns the name of the selected file storage.",
 				Source:     schemadoc.FromOpenStackCLI("file storage name", "openstack share list", "Name"),
 			}),
 			"description": docs.String(filterString(byID), schemadoc.Field{
 				Definition: "Exact description of the file storage.",
-				Behavior:   "When omitted, it returns the description of the found file storage.",
+				Behavior:   "If omitted, the data source returns the description of the selected file storage.",
 			}),
 			"status": docs.String(filterString(byID), schemadoc.Field{
-				Definition: "Status of the file storage, for example, `available`.",
-				Behavior:   "When omitted, it returns the status of the found file storage.",
+				Definition: "Exact API status to search for. Use a lowercase value, for example, `available`.",
+				Behavior:   "If omitted, the data source returns the status of the selected file storage.",
 			}),
 			"export_location_path": docs.String(schema.StringAttribute{
 				Optional:   true,
@@ -117,7 +117,7 @@ func (d *shareDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 			}, schemadoc.Field{
 				Definition: "Key-value pairs of the file storage.",
 				Behavior: "As a selector, it matches a file storage that contains all the specified key-value pairs, including the keys of the service. " +
-					"When omitted, it returns the keys of the found file storage without the reserved keys, so you can copy them to `selectel_filestorage_share_v2`.",
+					"If omitted, the data source returns the key-value pairs of the selected file storage without the reserved keys, so you can copy them to `selectel_filestorage_share_v2`.",
 			}),
 			"share_proto":       computed("File storage protocol."),
 			"share_type":        computed("Name of the file storage type, in the format expected by the `share_type` argument of `selectel_filestorage_share_v2`."),
@@ -308,24 +308,24 @@ func (d *availabilityZonesDataSource) Schema(
 ) {
 	docs := schemadoc.DataSource{Name: "file storage availability zone list", Location: shareLocation}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a list of the file storage availability zones in a pool in File Storage. For more information about file storage availability, see the [official Selectel documentation](" + schemadoc.LocationLink("", shareLocation).URL + ").",
+		MarkdownDescription: "Provides a list of pool segments in which you can create a file storage in File Storage. For more information about file storage availability, see the [official Selectel documentation](" + schemadoc.LocationLink("", shareLocation).URL + ").",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:    true,
-				Description: "Pool of the availability zones.",
+				Description: "Pool of the segments.",
 			},
 			"project_id": docs.ProjectID(),
 			"region": docs.String(schema.StringAttribute{
 				Required:   true,
 				Validators: []validator.String{schemadoc.NonEmptyTrimmed()},
 			}, schemadoc.Field{
-				Definition: "Pool in which the file storage availability zones are located, for example, `ru-6`.",
+				Definition: "Pool containing segments in which you can create a file storage, for example, `ru-6`.",
 				Concept:    schemadoc.LocationLink("available pools", shareLocation),
 			}),
 			"names": schema.ListAttribute{
 				Computed:    true,
 				ElementType: types.StringType,
-				Description: "Sorted names of the file storage availability zones, for example, `ru-6a`.",
+				Description: "Sorted names of the pool segments, for example, `ru-6a`.",
 			},
 		},
 	}

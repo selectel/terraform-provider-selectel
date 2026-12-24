@@ -322,6 +322,10 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"status": nodegroupDocs.String(computedString(), schemadoc.Field{
 				Definition: "Status of the node group.",
+				Concept: schemadoc.Link{
+					Title: "node group statuses",
+					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/node-group-statuses/",
+				},
 			}),
 			"nodes": schema.ListNestedAttribute{
 				Computed:            true,

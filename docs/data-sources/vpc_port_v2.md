@@ -41,7 +41,7 @@ data "selectel_vpc_port_v2" "port_1" {
 - `network_id` (String) Unique identifier of the network the port belongs to. To get the network ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ copy the ID under the network name.
 - `port_id` (String) Unique identifier of the port. To get the port ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ the **Ports** tab ⟶ copy the ID of the required port.
 - `security_group_ids` (Set of String) Unique identifiers of security groups of which the port must have at least one assigned.
-- `status` (String) Status of the port. Available statuses are `ACTIVE` or `DOWN`.
+- `status` (String) Status of the port to search for. Possible values are `ACTIVE` and `DOWN`. If omitted, the data source returns the status of the selected port.
 - `tags` (Set of String) Tags of the port.
 
 ### Read-Only

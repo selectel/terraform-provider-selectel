@@ -359,27 +359,27 @@ func (d *availabilityZonesDataSource) Metadata(_ context.Context, req datasource
 func (d *availabilityZonesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	docs := schemadoc.DataSource{Name: "availability zone", Location: serverLocation}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a list of availability zones (pool segments) for a pool in Cloud Servers. For more information about cloud server availability, see the [official Selectel documentation](" + schemadoc.LocationLink("", serverLocation).URL + ").",
+		MarkdownDescription: "Provides a list of pool segments in Cloud Servers. For more information about cloud server availability, see the [official Selectel documentation](" + schemadoc.LocationLink("", serverLocation).URL + ").",
 		Attributes: map[string]schema.Attribute{
-			"id":         docs.Computed("Pool of the availability zones."),
+			"id":         docs.Computed("Pool of the segments."),
 			"project_id": docs.ProjectID(),
 			"region": docs.String(schema.StringAttribute{
 				Required:   true,
 				Validators: []validator.String{schemadoc.NonEmptyTrimmed()},
 			}, schemadoc.Field{
-				Definition: "Pool to list availability zones for, for example, `ru-6`.",
+				Definition: "Pool containing the segments, for example, `ru-6`.",
 				Concept:    schemadoc.LocationLink("available pools", serverLocation),
 			}),
 			"state": docs.String(schema.StringAttribute{
 				Optional: true, Computed: true,
 				Validators: []validator.String{schemadoc.OneOf(zoneAvailable, zoneUnavailable)},
 			}, schemadoc.Field{
-				Definition: "State of the availability zones to filter by.",
-				Behavior:   "If omitted, the data source returns availability zones in the `available` state.",
+				Definition: "State of the pool segments to filter by.",
+				Behavior:   "If omitted, the data source returns pool segments in the `available` state.",
 			}),
 			"names": schema.ListAttribute{
 				Computed: true, ElementType: types.StringType,
-				Description: "Sorted names of the availability zones, for example, `ru-9a`.",
+				Description: "Sorted names of the pool segments, for example, `ru-6a`.",
 			},
 		},
 	}

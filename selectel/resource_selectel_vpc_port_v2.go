@@ -219,7 +219,7 @@ func resourceVPCPortV2() *schema.Resource {
 			"status": {
 				Type:        schema.TypeString,
 				Computed:    true,
-				Description: "Status of the port.",
+				Description: "Status of the port. Possible values are `ACTIVE` and `DOWN`.",
 			},
 			"port_security_enabled": {
 				Type:        schema.TypeBool,

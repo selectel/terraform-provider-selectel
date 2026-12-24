@@ -105,7 +105,7 @@ func resourceVPCRouterV2() *schema.Resource {
 			"status": {
 				Type:        schema.TypeString,
 				Computed:    true,
-				Description: "Status of the router.",
+				Description: "Status of the router. Possible values are `ACTIVE` and `ERROR`.",
 			},
 			"availability_zones": {
 				Type:        schema.TypeList,

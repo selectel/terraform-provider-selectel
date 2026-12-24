@@ -80,7 +80,7 @@ resource "selectel_mks_cluster_v2" "cluster_1" {
 - `kube_api_ip` (String) IP address of the Kube API.
 - `maintenance_window_end` (String) Time in UTC when maintenance in the cluster ends. The format is `hh:mm:ss`. Learn more about [the Maintenance window](https://docs.selectel.ru/en/managed-kubernetes/clusters/set-up-maintenance-window/).
 - `router_id` (String) Unique identifier of the router that the API created for the cluster subnet. Empty if the cluster uses a pre-created network and subnet, or if `workers_type` is `DEDICATED`.
-- `status` (String) Cluster status.
+- `status` (String) Status of the cluster. Learn more about [cluster statuses](https://docs.selectel.ru/en/managed-kubernetes/clusters/cluster-statuses/).
 
 <a id="nestedatt--cni_cilium_settings"></a>
 ### Nested Schema for `cni_cilium_settings`

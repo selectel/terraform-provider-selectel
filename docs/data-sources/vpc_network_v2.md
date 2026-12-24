@@ -36,7 +36,7 @@ data "selectel_vpc_network_v2" "network_1" {
 - `mtu` (Number) Maximum transmission unit of the network, for example `1500`.
 - `name` (String) Name of the network.
 - `network_id` (String) Unique identifier of the network. To get the network ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ copy the ID under the network name.
-- `status` (String) Status of the network. Available statuses are `ACTIVE`, `DOWN`, `BUILD`, or `ERROR`.
+- `status` (String) Exact API status to search for. Use an uppercase value, for example, `ACTIVE`. If omitted, the data source returns the status of the selected network.
 - `tags` (Set of String) Tags of the network.
 
 ### Read-Only

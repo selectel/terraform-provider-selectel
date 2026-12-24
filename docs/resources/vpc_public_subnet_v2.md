@@ -38,7 +38,7 @@ resource "selectel_vpc_public_subnet_v2" "subnet_1" {
 - `id` (String) Unique identifier of the public subnet.
 - `network_id` (String) Unique identifier of the parent service network.
 - `servers` (Set of Object) List of cloud servers that are located in the public subnet. (see [below for nested schema](#nestedatt--servers))
-- `status` (String) Status of the public subnet.
+- `status` (String) Status of the public subnet. Possible values are `ACTIVE` and `DOWN`.
 - `subnet_id` (String) Unique identifier of the associated subnet in the parent service network.
 
 <a id="nestedatt--servers"></a>

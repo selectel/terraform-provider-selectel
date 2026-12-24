@@ -70,7 +70,7 @@ func resourceVPCPublicSubnetV2() *schema.Resource {
 			"status": {
 				Type:        schema.TypeString,
 				Computed:    true,
-				Description: "Status of the public subnet.",
+				Description: "Status of the public subnet. Possible values are `ACTIVE` and `DOWN`.",
 			},
 			"servers": {
 				Type:     schema.TypeSet,

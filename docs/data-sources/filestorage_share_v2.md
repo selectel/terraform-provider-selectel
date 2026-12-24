@@ -28,12 +28,12 @@ data "selectel_filestorage_share_v2" "share_1" {
 
 ### Optional
 
-- `description` (String) Exact description of the file storage. The minimum length is one character. This argument conflicts with `share_id`. When omitted, it returns the description of the found file storage.
+- `description` (String) Exact description of the file storage. The minimum length is one character. This argument conflicts with `share_id`. If omitted, the data source returns the description of the selected file storage.
 - `export_location_path` (String) Mount path of the file storage, for example, `192.168.199.5:/shares/share-<id>`. The minimum length is one character. This argument conflicts with `share_id`.
-- `metadata` (Map of String) Key-value pairs of the file storage. This argument conflicts with `share_id`. As a selector, it matches a file storage that contains all the specified key-value pairs, including the keys of the service. When omitted, it returns the keys of the found file storage without the reserved keys, so you can copy them to `selectel_filestorage_share_v2`.
-- `name` (String) Exact name of the file storage. The minimum length is one character. This argument conflicts with `share_id`. When omitted, it returns the name of the found file storage. To get the file storage name, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack share list` and copy the `Name` field.
+- `metadata` (Map of String) Key-value pairs of the file storage. This argument conflicts with `share_id`. As a selector, it matches a file storage that contains all the specified key-value pairs, including the keys of the service. If omitted, the data source returns the key-value pairs of the selected file storage without the reserved keys, so you can copy them to `selectel_filestorage_share_v2`.
+- `name` (String) Exact name of the file storage. The minimum length is one character. This argument conflicts with `share_id`. If omitted, the data source returns the name of the selected file storage. To get the file storage name, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack share list` and copy the `Name` field.
 - `share_id` (String) Unique identifier of the file storage. The format is a lowercase UUID. This argument conflicts with `name`, `description`, `status`, `export_location_path`, and `metadata`. To get the file storage ID, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack share list` and copy the `ID` field.
-- `status` (String) Status of the file storage, for example, `available`. The minimum length is one character. This argument conflicts with `share_id`. When omitted, it returns the status of the found file storage.
+- `status` (String) Exact API status to search for. Use a lowercase value, for example, `available`. The minimum length is one character. This argument conflicts with `share_id`. If omitted, the data source returns the status of the selected file storage.
 
 ### Read-Only
 

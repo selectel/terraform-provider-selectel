@@ -29,7 +29,7 @@ output "share_1_mount_path" {
 }
 ```
 
-### Create an NFS file storage in a pool segment from the list of availability zones
+### Create an NFS file storage in the first available pool segment
 
 ```terraform
 data "selectel_filestorage_availability_zones_v2" "availability_zones_1" {
@@ -84,8 +84,8 @@ resource "selectel_filestorage_share_v2" "share_1" {
 
 ### Optional
 
-- `description` (String) Description of the file storage. The maximum length is 255 characters. When omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.
-- `ip` (String) IP address of the file storage in the subnet. The format is an IPv4 address, for example, `192.168.199.10`. When omitted, the first free address of the subnet is used. Changing this creates a new file storage.
+- `description` (String) Description of the file storage. The maximum length is 255 characters. If omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.
+- `ip` (String) IP address of the file storage in the subnet. The format is an IPv4 address, for example, `192.168.199.10`. If omitted, the first free address of the subnet is used. Changing this creates a new file storage.
 - `metadata` (Map of String) Key-value pairs of the file storage. The resource manages only the keys set here; other keys are available in `all_metadata`. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set:
   - `delete_empty_share_network`
   - `neutron_subnet_id`
@@ -93,7 +93,7 @@ resource "selectel_filestorage_share_v2" "share_1" {
   - `access_list_allow_all`
   - `ip`
   - `selectel_tf_create_token`
-- `name` (String) Name of the file storage. The maximum length is 255 characters. When omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.
+- `name` (String) Name of the file storage. The maximum length is 255 characters. If omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.
 - `timeouts` (Block, Optional) Timeouts for file storage operations. (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only
@@ -102,7 +102,7 @@ resource "selectel_filestorage_share_v2" "share_1" {
 - `availability_zone` (String) Pool segment of the file storage.
 - `export_locations` (Attributes List) Paths to mount the file storage. (see [below for nested schema](#nestedatt--export_locations))
 - `id` (String) Unique identifier of the file storage. If the API gives no definite answer to the create request, the resource looks for the file storage by the `selectel_tf_create_token` metadata key. If the file storage is not found, the apply operation fails, and the ID remains `pending:<token>` in the state. Refresh and destroy fail until the file storage appears. When it appears, the next refresh replaces the temporary ID with its UUID, and the next apply replaces the file storage. To keep it, run `terraform untaint` for the resource. If it does not appear, run `terraform state rm` for the resource, and the next apply creates it again.
-- `status` (String) Status of the file storage.
+- `status` (String) Status of the file storage. Possible values are `creating`, `available`, `extending`, `shrinking`, `migrating`, `reimaging`, `deleting`, `error`, `extending_error`, `shrinking_error`, `error_reimaging`, and `error_deleting`.
 
 <a id="nestedblock--timeouts"></a>
 ### Nested Schema for `timeouts`

@@ -195,7 +195,7 @@ func (r *imageResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				ElementType:         types.StringType,
 				MarkdownDescription: "All image properties returned by the API, including those that are not set in `properties`.",
 			},
-			"status":     imageDocs.ComputedStable("Status of the image."),
+			"status":     imageDocs.ComputedStable("Status of the image. Possible values are `queued`, `saving`, `importing`, `active`, and `deactivated`."),
 			"owner":      imageDocs.ComputedStable("Unique identifier of the project that owns the image."),
 			"checksum":   imageDocs.ComputedStable("MD5 checksum of the image data."),
 			"created_at": imageDocs.Created(),

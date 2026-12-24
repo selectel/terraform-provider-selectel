@@ -37,7 +37,7 @@ resource "selectel_compute_image_access_v2" "image_access_1" {
 
 - `created_at` (String) Time when the access was granted in the RFC 3339 format.
 - `id` (String) Unique identifier of the image access in the `<image_id>/<member_id>` format.
-- `status` (String) Status of the access: `pending`, `accepted`, or `rejected`. A new access is `pending`.
+- `status` (String) Status of the access. Possible values are `pending`, `accepted`, and `rejected`. A new access is `pending`.
 - `updated_at` (String) Time when the access was last updated in the RFC 3339 format.
 
 ## Import

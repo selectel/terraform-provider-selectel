@@ -390,7 +390,11 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
-				Definition: "Cluster status.",
+				Definition: "Status of the cluster.",
+				Concept: schemadoc.Link{
+					Title: "cluster statuses",
+					URL:   "https://docs.selectel.ru/en/managed-kubernetes/clusters/cluster-statuses/",
+				},
 			}),
 			"kube_api_ip": clusterDocs.String(schema.StringAttribute{
 				Computed:      true,

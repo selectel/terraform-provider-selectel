@@ -75,7 +75,7 @@ resource "selectel_compute_image_v2" "image_1" {
 - `owner` (String) Unique identifier of the project that owns the image.
 - `service_properties` (Map of String) All image properties returned by the API, including those that are not set in `properties`.
 - `size_bytes` (Number) Size of the image data in bytes.
-- `status` (String) Status of the image.
+- `status` (String) Status of the image. Possible values are `queued`, `saving`, `importing`, `active`, and `deactivated`.
 - `updated_at` (String) Time when the image was last updated in the RFC 3339 format.
 
 <a id="nestedblock--timeouts"></a>

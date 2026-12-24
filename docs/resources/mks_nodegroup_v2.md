@@ -101,7 +101,7 @@ resource "selectel_mks_nodegroup_v2" "nodegroup_1" {
 - `id` (String) Unique identifier of the node group in the `<cluster_id>/<nodegroup_id>` format.
 - `nodegroup_type` (String) Type of the node group. Available values are `STANDARD`, `GPU`, `DEDICATED`, and `DEDICATED_GPU`.
 - `nodes` (Attributes List) List of nodes in the node group. (see [below for nested schema](#nestedatt--nodes))
-- `status` (String) Status of the node group.
+- `status` (String) Status of the node group. Learn more about [node group statuses](https://docs.selectel.ru/en/managed-kubernetes/node-groups/node-group-statuses/).
 
 <a id="nestedatt--cloud_nodegroup_config"></a>
 ### Nested Schema for `cloud_nodegroup_config`
