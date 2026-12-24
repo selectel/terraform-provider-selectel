@@ -75,7 +75,7 @@ func resourceVPCPublicPortV1() *schema.Resource {
 				},
 				MaxItems: 20,
 				Description: "Unique identifiers of security groups associated with the public port. " +
-					"If not specified, the port gets the default security group of the project. " +
+					"If not specified, the default security group of the project is assigned. " +
 					secGroupIDFromResource,
 			},
 		}),

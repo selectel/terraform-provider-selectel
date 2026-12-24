@@ -66,8 +66,8 @@ func resourceVPCRouterV2() *schema.Resource {
 				Optional: true,
 				Computed: true,
 				Description: "Specifies if the router runs in high availability mode. " +
-					"Changing it on an existing router disables the router for the time of the change, so traffic through it is interrupted. " +
-					"If not specified, high availability is disabled.",
+					"If not specified when the router is created, the value is `false`. " +
+					"Changing this on an existing router temporarily takes the router offline, so traffic through it is interrupted.",
 			},
 			"external_network_id": {
 				Type:     schema.TypeString,

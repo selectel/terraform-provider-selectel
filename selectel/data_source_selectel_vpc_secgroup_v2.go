@@ -64,7 +64,7 @@ func dataSourceVPCSecGroupV2() *schema.Resource {
 			"shared": {
 				Type:        schema.TypeBool,
 				Computed:    true,
-				Description: "Specifies if another project has been granted access to this group.",
+				Description: "Specifies if an RBAC policy grants the project specified in `project_id` access to the security group.",
 			},
 			"security_group_rules": {
 				Type:        schema.TypeList,

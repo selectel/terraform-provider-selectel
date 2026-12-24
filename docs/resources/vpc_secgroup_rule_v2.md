@@ -46,8 +46,8 @@ resource "selectel_vpc_secgroup_rule_v2" "rule_2" {
 
 ### Required
 
-- `direction` (String) Direction of the traffic. Available values are `ingress` or `egress`. Changing this creates a new security group rule.
-- `ethertype` (String) Internet protocol version of the rule. Available values are `IPv4` or `IPv6`. Changing this creates a new security group rule.
+- `direction` (String) Direction of the traffic. Available values are `ingress` and `egress`. Changing this creates a new security group rule.
+- `ethertype` (String) Internet protocol version of the rule. Available values are `IPv4` and `IPv6`. Changing this creates a new security group rule.
 - `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new security group rule.
 - `region` (String) Pool where the security group rule is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new security group rule.
 - `security_group_id` (String) Unique identifier of the security group the rule belongs to. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource. Changing this creates a new security group rule.
@@ -58,8 +58,8 @@ resource "selectel_vpc_secgroup_rule_v2" "rule_2" {
 - `port_range_max` (Number) Upper bound of the port range. Available values are from `0` to `65535`. With `protocol = "icmp"`, specifies the ICMP **code** from `0` to `255`. Learn more about [Security group rules](https://docs.selectel.ru/en/cloud-servers/security-groups/about-security-groups/). Requires `protocol` and `port_range_min`. Changing this creates a new security group rule.
 - `port_range_min` (Number) Lower bound of the port range. Available values are from `0` to `65535`. With `protocol = "icmp"`, specifies the ICMP **type** from `0` to `255` and can be set without `port_range_max`. Learn more about [Security group rules](https://docs.selectel.ru/en/cloud-servers/security-groups/about-security-groups/). Requires `protocol`. Changing this creates a new security group rule.
 - `protocol` (String) Protocol of the rule. As an alternative, you can specify an IP protocol number from `0` to `255` as a string. If not specified, the rule matches any protocol. Learn more about [Security group rules](https://docs.selectel.ru/en/cloud-servers/security-groups/about-security-groups/). Changing this creates a new security group rule.
-- `remote_group_id` (String) Unique identifier of the security group whose members the rule matches. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/vpc_secgroup_v2) data source. Conflicts with `remote_ip_prefix`. Changing this creates a new security group rule.
-- `remote_ip_prefix` (String) CIDR the rule matches, for example `192.168.1.0/24`. Conflicts with `remote_group_id`. Changing this creates a new security group rule.
+- `remote_group_id` (String) Unique identifier of the remote security group. The rule matches traffic from or to the ports to which this group is assigned, depending on `direction`. Both security groups must be located in the same pool. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/vpc_secgroup_v2) data source. Conflicts with `remote_ip_prefix`. Changing this creates a new security group rule.
+- `remote_ip_prefix` (String) CIDR the rule matches, for example, `192.168.1.0/24`. Conflicts with `remote_group_id`. Changing this creates a new security group rule.
 
 ### Read-Only
 

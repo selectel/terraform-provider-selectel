@@ -77,7 +77,7 @@ func dataSourceVPCPortV2() *schema.Resource {
 				Optional:     true,
 				Computed:     true,
 				ValidateFunc: validation.IsMACAddress,
-				Description:  "MAC address of the port, for example `fa:16:3e:4c:2c:30`.",
+				Description:  "MAC address of the port, for example, `fa:16:3e:4c:2c:30`.",
 			},
 			"status": {
 				Type:     schema.TypeString,
@@ -96,13 +96,13 @@ func dataSourceVPCPortV2() *schema.Resource {
 				Type:         schema.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.IsIPAddress,
-				Description:  "Address among the port fixed IP addresses, for example `192.168.1.10`.",
+				Description:  "One of the fixed IP addresses of the port, for example, `192.168.1.10`.",
 			},
 			"security_group_ids": {
 				Type:        schema.TypeSet,
 				Optional:    true,
 				Elem:        &schema.Schema{Type: schema.TypeString},
-				Description: "Unique identifiers of security groups of which the port must have at least one assigned.",
+				Description: "Unique identifiers of security groups, at least one of which must be assigned to the port.",
 			},
 			"tags": {
 				Type:        schema.TypeSet,
@@ -110,7 +110,7 @@ func dataSourceVPCPortV2() *schema.Resource {
 				Elem:        &schema.Schema{Type: schema.TypeString},
 				Description: "Tags of the port.",
 			},
-			"all_fixed_ips": vpcComputedFixedIPsSchema("All fixed IPs of the port."),
+			"all_fixed_ips": vpcComputedFixedIPsSchema("All fixed IP addresses of the port."),
 			"all_security_group_ids": {
 				Type:        schema.TypeSet,
 				Computed:    true,

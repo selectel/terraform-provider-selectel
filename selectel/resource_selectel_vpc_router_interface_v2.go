@@ -47,10 +47,10 @@ func resourceVPCRouterInterfaceV2() *schema.Resource {
 			"id": {
 				Type:        schema.TypeString,
 				Computed:    true,
-				Description: "Unique identifier of the port the router is attached through, for example, `" + exampleResourceID + "`.",
+				Description: "Unique identifier of the interface port through which the router is connected to the network, for example, `" + exampleResourceID + "`.",
 			},
 			"project_id": routerInterfaceDocs.projectIDResourceSchema(),
-			"region":     routerInterfaceDocs.regionResourceSchema(),
+			"region":     routerDocs.regionResourceSchema(),
 			"router_id": {
 				Type:     schema.TypeString,
 				Required: true,
@@ -80,14 +80,14 @@ func resourceVPCRouterInterfaceV2() *schema.Resource {
 				ForceNew:     true,
 				ExactlyOneOf: []string{"subnet_id", "port_id"},
 				Description: "Unique identifier of the port to attach. " +
-					"The port must have exactly one fixed IP. " +
+					"The port must have exactly one fixed IP address. " +
 					portIDFromResource,
 			},
 			"force_destroy": {
 				Type:        schema.TypeBool,
 				Optional:    true,
 				Default:     false,
-				Description: "Specifies if static routes of the router that point into the attached subnet are deleted before the interface is detached.",
+				Description: "Specifies if static routes of the router with the next hop in the attached subnet are deleted before the interface is detached.",
 			},
 		}),
 	}

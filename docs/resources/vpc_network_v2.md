@@ -48,7 +48,7 @@ resource "selectel_vpc_network_v2" "network_1" {
 - `is_public` (Boolean) Specifies if the network is public.
 - `mtu` (Number) Maximum transmission unit of the network.
 - `port_security_enabled` (Boolean) Specifies if port security is enabled by default for the ports of the network.
-- `shared` (Boolean) Specifies if the network can be accessed by any project.
+- `shared` (Boolean) Specifies if an RBAC policy grants the project specified in `project_id` access to the network.
 - `status` (String) Status of the network.
 - `subnets` (List of String) Unique identifiers of the subnets within the network.
 

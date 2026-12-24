@@ -29,7 +29,7 @@ resource "selectel_vpc_public_port_v1" "port_1" {
 
 - `admin_state_up` (Boolean) Specifies if the port is administratively up. The default value is `true`.
 - `description` (String) Description of the public port. The default value is an empty string.
-- `security_group_ids` (List of String) Unique identifiers of security groups associated with the public port. If not specified, the port gets the default security group of the project. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource.
+- `security_group_ids` (List of String) Unique identifiers of security groups associated with the public port. If not specified, the default security group of the project is assigned. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource.
 
 ### Read-Only
 

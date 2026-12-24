@@ -32,9 +32,9 @@ func resourceVPCPortSecGroupAssociateV2() *schema.Resource {
 				return portV2Docs.identitySchemaByID(exampleResourceID, portIDFromControlPanel, networkRegionFromControlPanel)
 			},
 		},
-		Description: "Creates and manages the association between security groups and an existing port using the v2 public API. " +
+		Description: "Creates and manages the association between existing security groups and an existing port using the v2 public API. " +
 			securityGroupsMoreInfo + "\n\n" +
-			"The resource addresses the port by identifier, never creates or deletes it, and does not manage any of its other attributes. " +
+			"The resource addresses the port by its identifier. It never creates or deletes the port. It does not manage any other attributes of the port. " +
 			"Do not manage the same port with both this resource and the `security_group_ids` argument of `selectel_vpc_port_v2`.\n\n" +
 			upgradeGuideNote,
 		Schema: portSecGroupAssociateV2Docs.withDocsHints(map[string]*schema.Schema{
@@ -44,7 +44,7 @@ func resourceVPCPortSecGroupAssociateV2() *schema.Resource {
 				Description: "Unique identifier of the port, for example, `1a2b3c4d-5e6f-7081-92a3-b4c5d6e7f809`.",
 			},
 			"project_id": portSecGroupAssociateV2Docs.projectIDResourceSchema(),
-			"region":     portSecGroupAssociateV2Docs.regionResourceSchema(),
+			"region":     portV2Docs.regionResourceSchema(),
 			"port_id": {
 				Type:     schema.TypeString,
 				Required: true,
@@ -63,9 +63,9 @@ func resourceVPCPortSecGroupAssociateV2() *schema.Resource {
 				Type:     schema.TypeBool,
 				Optional: true,
 				Default:  false,
-				Description: "Specifies if `security_group_ids` replaces the port's list of security groups or is appended to it. " +
-					"If `false`, deleting the resource removes from the port only the groups listed in `security_group_ids`. " +
-					"If `true`, deleting the resource removes all security groups from the port.",
+				Description: "Specifies if `security_group_ids` replaces the security groups of the port or is added to them:\n\n" +
+					"  - `false` (default) — the groups in `security_group_ids` are added to the existing security groups of the port. When the resource is deleted, only these groups are removed from the port.\n" +
+					"  - `true` — the groups in `security_group_ids` replace all security groups of the port. When the resource is deleted, all security groups are removed from the port.",
 			},
 			"all_security_group_ids": {
 				Type:        schema.TypeSet,

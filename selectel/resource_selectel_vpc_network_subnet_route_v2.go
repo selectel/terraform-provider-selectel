@@ -31,7 +31,7 @@ func resourceVPCNetworkSubnetRouteV2() *schema.Resource {
 		},
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: func() map[string]*schema.Schema {
-				return vpcNetworkSubnetRouteDocs.identitySchema(networkRegionFromControlPanel, map[string]*schema.Schema{
+				return vpcNetworkSubnetDocs.identitySchema(networkRegionFromControlPanel, map[string]*schema.Schema{
 					"subnet_id": identityAttrSchema(
 						"Unique identifier of the subnet the route belongs to, for example, `"+exampleResourceID+"`.",
 						networkSubnetIDFromControlPanel),
@@ -39,15 +39,15 @@ func resourceVPCNetworkSubnetRouteV2() *schema.Resource {
 						"Destination CIDR of the route, for example, `10.0.0.0/8`.",
 						subnetRouteDestinationFromControlPanel),
 					"next_hop": identityAttrSchema(
-						"IP address of the next hop gateway, for example, `192.168.199.10`.",
+						"IP address of the gateway used as the next hop, for example, `192.168.199.10`.",
 						subnetRouteNextHopFromControlPanel),
 				})
 			},
 		},
 		Description: "Creates and manages a single route of a subnet using the v2 public API. " +
 			staticRoutesMoreInfo + "\n\n" +
-			"The resource manages a single entry of the subnet's `host_routes` list and leaves the other entries alone. " +
-			"Do not manage the same routes both with this resource and the `host_routes` argument of `selectel_vpc_network_subnet_v2`.\n\n" +
+			"The resource manages exactly one entry in the subnet's `host_routes` list. All other entries are left unchanged. " +
+			"Do not manage the same `host_routes` entries with both this resource and the `host_routes` argument of `selectel_vpc_network_subnet_v2`.\n\n" +
 			upgradeGuideNote,
 		Schema: vpcNetworkSubnetRouteDocs.withDocsHints(map[string]*schema.Schema{
 			"id": {
@@ -57,7 +57,7 @@ func resourceVPCNetworkSubnetRouteV2() *schema.Resource {
 					"for example, `" + exampleResourceID + "-route-10.0.0.0/8-192.168.199.10`.",
 			},
 			"project_id": vpcNetworkSubnetRouteDocs.projectIDResourceSchema(),
-			"region":     vpcNetworkSubnetRouteDocs.regionResourceSchema(),
+			"region":     vpcNetworkSubnetDocs.regionResourceSchema(),
 			"subnet_id": {
 				Type:     schema.TypeString,
 				Required: true,
@@ -77,7 +77,7 @@ func resourceVPCNetworkSubnetRouteV2() *schema.Resource {
 				Required:     true,
 				ForceNew:     true,
 				ValidateFunc: validation.IsIPAddress,
-				Description:  "IP address of the next hop gateway, for example, `192.168.199.10`.",
+				Description:  "IP address of the gateway used as the next hop, for example, `192.168.199.10`.",
 			},
 		}),
 	}

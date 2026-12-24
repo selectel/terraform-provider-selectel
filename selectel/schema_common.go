@@ -115,11 +115,12 @@ func (r resourceDocs) withDocsHints(s map[string]*schema.Schema) map[string]*sch
 		for _, hint := range dependencyHints(name, attr) {
 			attr.Description += " " + hint
 		}
+		// A list of values marks the default itself, so the sentence would repeat it.
+		if attr.Default != nil && !strings.Contains(attr.Description, defaultValueMark) {
+			attr.Description += defaultHint(attr.Default)
+		}
 		if attr.ForceNew {
 			attr.Description += fmt.Sprintf(" Changing this creates a new %s.", r.Name)
-		}
-		if attr.Default != nil {
-			attr.Description += defaultHint(attr.Default)
 		}
 		if nested, ok := attr.Elem.(*schema.Resource); ok {
 			r.withDocsHints(nested.Schema)
@@ -128,6 +129,9 @@ func (r resourceDocs) withDocsHints(s map[string]*schema.Schema) map[string]*sch
 
 	return s
 }
+
+// defaultValueMark marks the default value in a description that lists the values.
+const defaultValueMark = "(default)"
 
 func defaultHint(v any) string {
 	if v == "" {

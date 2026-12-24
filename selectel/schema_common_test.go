@@ -21,11 +21,24 @@ func TestWithDocsHints(t *testing.T) {
 			Default:     true,
 			Description: "Bool field.",
 		},
+		"force_new_with_default": {
+			Type:        schema.TypeInt,
+			Optional:    true,
+			ForceNew:    true,
+			Default:     29,
+			Description: "Int field.",
+		},
 		"empty_default": {
 			Type:        schema.TypeString,
 			Optional:    true,
 			Default:     "",
 			Description: "String field.",
+		},
+		"listed_default": {
+			Type:        schema.TypeBool,
+			Optional:    true,
+			Default:     false,
+			Description: "Bool field:\n\n  - `false` (default) — first.\n  - `true` — second.",
 		},
 		"plain": {
 			Type:        schema.TypeString,
@@ -50,7 +63,10 @@ func TestWithDocsHints(t *testing.T) {
 
 	assert.Equal(t, "Force new field. Changing this creates a new public port.", s["force_new"].Description)
 	assert.Equal(t, "Bool field. The default value is `true`.", s["with_default"].Description)
+	assert.Equal(t, "Int field. The default value is `29`. Changing this creates a new public port.",
+		s["force_new_with_default"].Description)
 	assert.Equal(t, "String field. The default value is an empty string.", s["empty_default"].Description)
+	assert.Equal(t, "Bool field:\n\n  - `false` (default) — first.\n  - `true` — second.", s["listed_default"].Description)
 	assert.Equal(t, "Computed field.", s["plain"].Description)
 	assert.Equal(t, "Inner field. Changing this creates a new public port.",
 		s["nested"].Elem.(*schema.Resource).Schema["inner"].Description)

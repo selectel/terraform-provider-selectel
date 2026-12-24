@@ -38,17 +38,17 @@ resource "selectel_vpc_port_v2" "port_1" {
 - `device_owner` (String) Owner of the device the port is attached to. Changing this creates a new port.
 - `dns_name` (String) DNS name of the port. Learn more about [Private DNS](https://docs.selectel.ru/en/cloud-servers/private-dns/).
 - `extra_dhcp_option` (Block Set) Extra DHCP options configured on the port. (see [below for nested schema](#nestedblock--extra_dhcp_option))
-- `fixed_ip` (Block List) Fixed IPs of the port. If neither is specified, allocates an address from one of the subnets of the network. Conflicts with `no_fixed_ip`. (see [below for nested schema](#nestedblock--fixed_ip))
-- `mac_address` (String) MAC address of the port, for example `fa:16:3e:4c:2c:30`. If not specified, it allocates one automatically. Changing this creates a new port.
+- `fixed_ip` (Block List) Fixed IP addresses of the port. If neither `fixed_ip` nor `no_fixed_ip` is specified, an address is allocated automatically from one of the subnets of the network. Conflicts with `no_fixed_ip`. (see [below for nested schema](#nestedblock--fixed_ip))
+- `mac_address` (String) MAC address of the port, for example, `fa:16:3e:4c:2c:30`. If not specified, it is allocated automatically. Changing this creates a new port.
 - `name` (String) Name of the port.
-- `no_fixed_ip` (Boolean) Specifies whether to create the port without any fixed IP. Conflicts with `fixed_ip`. The default value is `false`.
+- `no_fixed_ip` (Boolean) Specifies whether to create the port without any fixed IP addresses. Conflicts with `fixed_ip`. The default value is `false`.
 - `no_security_groups` (Boolean) Specifies whether to create the port without any security group. Conflicts with `security_group_ids`. The default value is `false`.
-- `security_group_ids` (Set of String) Unique identifiers of security groups assigned to the port. If not specified, the port gets the default security group of the project. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource. Conflicts with `no_security_groups`.
+- `security_group_ids` (Set of String) Unique identifiers of security groups assigned to the port. If not specified, the default security group of the project is assigned. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource. Conflicts with `no_security_groups`.
 - `tags` (Set of String) Tags of the port.
 
 ### Read-Only
 
-- `all_fixed_ips` (List of Object) All fixed IPs of the port. (see [below for nested schema](#nestedatt--all_fixed_ips))
+- `all_fixed_ips` (List of Object) All fixed IP addresses of the port. (see [below for nested schema](#nestedatt--all_fixed_ips))
 - `all_security_group_ids` (Set of String) All unique identifiers of security groups assigned to the port.
 - `all_tags` (Set of String) All tags of the port.
 - `blocked` (Boolean) Specifies if the port is administratively blocked.
@@ -66,7 +66,7 @@ Required:
 
 Optional:
 
-- `mac_address` (String) MAC address of the pair, for example, `00:11:22:33:44:55`. If not specified, the pair gets own port MAC address.
+- `mac_address` (String) MAC address of the pair, for example, `00:11:22:33:44:55`. If not specified, the MAC address of the port is used.
 
 
 <a id="nestedblock--extra_dhcp_option"></a>
@@ -79,7 +79,7 @@ Required:
 
 Optional:
 
-- `ip_version` (Number) Internet protocol version of the option. Available versions are `4` or `6`. The default value is `4`.
+- `ip_version` (Number) Internet protocol version of the option. Available versions are `4` and `6`. The default value is `4`.
 
 
 <a id="nestedblock--fixed_ip"></a>
@@ -87,8 +87,8 @@ Optional:
 
 Optional:
 
-- `ip_address` (String) Specific address to assign, for example `192.168.1.10`. If not specified, it allocates one from the subnet.
-- `subnet_id` (String) Unique identifier of the subnet the address is allocated from. If not specified, selects a suitable subnet of the network. Retrieved from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource.
+- `ip_address` (String) Specific address to assign, for example, `192.168.1.10`. If not specified, an address is allocated automatically from the subnet specified in `subnet_id`.
+- `subnet_id` (String) Unique identifier of the subnet from which the address is allocated. If not specified, a suitable subnet in the network is selected automatically. Retrieved from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource.
 
 
 <a id="nestedatt--all_fixed_ips"></a>

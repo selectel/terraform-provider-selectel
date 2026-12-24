@@ -32,8 +32,8 @@ data "selectel_vpc_network_v2" "network_1" {
 
 - `description` (String) Description of the network.
 - `external` (Boolean) Specifies if the network has an external routing facility.
-- `matching_subnet_cidr` (String) CIDR of a subnet within the network, for example `192.168.1.0/24`.
-- `mtu` (Number) Maximum transmission unit of the network, for example `1500`.
+- `matching_subnet_cidr` (String) CIDR of a subnet within the network, for example, `192.168.1.0/24`.
+- `mtu` (Number) Maximum transmission unit of the network, for example, `1500`.
 - `name` (String) Name of the network.
 - `network_id` (String) Unique identifier of the network. To get the network ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ copy the ID under the network name.
 - `status` (String) Exact API status to search for. Use an uppercase value, for example, `ACTIVE`. If omitted, the data source returns the status of the selected network.
@@ -51,5 +51,5 @@ data "selectel_vpc_network_v2" "network_1" {
 - `is_dns_enabled` (Boolean) Specifies if the Private DNS service is enabled for the network.
 - `is_public` (Boolean) Specifies if the network is public.
 - `port_security_enabled` (Boolean) Specifies if port security is enabled by default for the ports of the network.
-- `shared` (Boolean) Specifies if the network can be accessed by any project.
+- `shared` (Boolean) Specifies if an RBAC policy grants the project specified in `project_id` access to the network.
 - `subnets` (List of String) Unique identifiers of the subnets within the network.

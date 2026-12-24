@@ -65,14 +65,14 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 			"internal_port_id": {
 				Type:     schema.TypeString,
 				Required: true,
-				Description: "Unique identifier of the port traffic is forwarded to. " +
+				Description: "Unique identifier of the port to which traffic is forwarded. " +
 					portIDFromResource,
 			},
 			"internal_ip_address": {
 				Type:         schema.TypeString,
 				Required:     true,
 				ValidateFunc: validation.IsIPv4Address,
-				Description:  "IPv4 address to which traffic is forwarded. Must be one of the fixed IPs of the internal port `internal_port_id`.",
+				Description:  "IPv4 address to which traffic is forwarded. Must be one of the fixed IP addresses of the port specified in `internal_port_id`.",
 			},
 			"internal_port": {
 				Type:         schema.TypeInt,
@@ -80,7 +80,7 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 				Computed:     true,
 				ValidateFunc: validation.IntBetween(1, 65535),
 				ExactlyOneOf: []string{"internal_port", "internal_port_range"},
-				Description:  "Port traffic is forwarded to. The available range is from 1 to 65535.",
+				Description:  "Port number to which traffic is forwarded. The available range is from 1 to 65535.",
 			},
 			"internal_port_range": {
 				Type:         schema.TypeString,
@@ -88,7 +88,7 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 				Computed:     true,
 				ValidateFunc: validateVPCPortForwardingV2PortRange,
 				ExactlyOneOf: []string{"internal_port", "internal_port_range"},
-				Description: "Range of ports traffic is forwarded to, for example, `8000:8002`. " +
+				Description: "Port number range to which traffic is forwarded, for example, `8000:8002`. " +
 					"Must have the same size as `external_port_range`. " +
 					"To forward every port of `external_port_range` to one internal port, specify `internal_port` instead. " +
 					"The available range is from 1 to 65535.",
@@ -99,7 +99,7 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 				Computed:     true,
 				ValidateFunc: validation.IntBetween(1, 65535),
 				ExactlyOneOf: []string{"external_port", "external_port_range"},
-				Description: "Port traffic arrives at. " +
+				Description: "Destination port number for incoming traffic. " +
 					"The available range is from 1 to 65535.",
 			},
 			"external_port_range": {
@@ -108,8 +108,8 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 				Computed:     true,
 				ValidateFunc: validateVPCPortForwardingV2PortRange,
 				ExactlyOneOf: []string{"external_port", "external_port_range"},
-				Description: "Range of ports traffic arrives at, for example, `9000:9002`. " +
-					"Must have the same size as `internal_port_range`. If `internal_port` is specified instead, every port of the range is forwarded to it. " +
+				Description: "Destination port number range for incoming traffic, for example, `9000:9002`. " +
+					"Must have the same size as `internal_port_range`. " +
 					"The available range is from 1 to 65535.",
 			},
 			"protocol": {

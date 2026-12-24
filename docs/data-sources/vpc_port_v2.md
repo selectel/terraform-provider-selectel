@@ -35,18 +35,18 @@ data "selectel_vpc_port_v2" "port_1" {
 - `device_id` (String) Unique identifier of the device the port is attached to.
 - `device_owner` (String) Owner of the device the port is attached to.
 - `dns_name` (String) DNS name of the port. Learn more about [Private DNS](https://docs.selectel.ru/en/cloud-servers/private-dns/).
-- `fixed_ip` (String) Address among the port fixed IP addresses, for example `192.168.1.10`.
-- `mac_address` (String) MAC address of the port, for example `fa:16:3e:4c:2c:30`.
+- `fixed_ip` (String) One of the fixed IP addresses of the port, for example, `192.168.1.10`.
+- `mac_address` (String) MAC address of the port, for example, `fa:16:3e:4c:2c:30`.
 - `name` (String) Name of the port.
 - `network_id` (String) Unique identifier of the network the port belongs to. To get the network ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ copy the ID under the network name.
 - `port_id` (String) Unique identifier of the port. To get the port ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ the **Ports** tab ⟶ copy the ID of the required port.
-- `security_group_ids` (Set of String) Unique identifiers of security groups of which the port must have at least one assigned.
+- `security_group_ids` (Set of String) Unique identifiers of security groups, at least one of which must be assigned to the port.
 - `status` (String) Status of the port to search for. Possible values are `ACTIVE` and `DOWN`. If omitted, the data source returns the status of the selected port.
 - `tags` (Set of String) Tags of the port.
 
 ### Read-Only
 
-- `all_fixed_ips` (List of Object) All fixed IPs of the port. (see [below for nested schema](#nestedatt--all_fixed_ips))
+- `all_fixed_ips` (List of Object) All fixed IP addresses of the port. (see [below for nested schema](#nestedatt--all_fixed_ips))
 - `all_security_group_ids` (Set of String) All unique identifiers of security groups assigned to the port.
 - `all_tags` (Set of String) All tags of the port.
 - `allowed_address_pairs` (Set of Object) Additional IP and MAC address pairs allowed on the port. (see [below for nested schema](#nestedatt--allowed_address_pairs))

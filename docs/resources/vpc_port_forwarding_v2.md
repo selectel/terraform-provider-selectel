@@ -31,8 +31,8 @@ resource "selectel_vpc_port_forwarding_v2" "port_forwarding_1" {
 ### Required
 
 - `floatingip_id` (String) Unique identifier of the public floating IP address the rule belongs to. Retrieved from the [selectel_vpc_floatingip_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_floatingip_v2) resource. Changing this creates a new port forwarding rule.
-- `internal_ip_address` (String) IPv4 address to which traffic is forwarded. Must be one of the fixed IPs of the internal port `internal_port_id`.
-- `internal_port_id` (String) Unique identifier of the port traffic is forwarded to. Retrieved from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource.
+- `internal_ip_address` (String) IPv4 address to which traffic is forwarded. Must be one of the fixed IP addresses of the port specified in `internal_port_id`.
+- `internal_port_id` (String) Unique identifier of the port to which traffic is forwarded. Retrieved from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource.
 - `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new port forwarding rule.
 - `protocol` (String) Protocol of the forwarded traffic. Available values are `tcp`, `udp`, `icmp`, `ipv6-icmp`, `sctp`, and `dccp`.
 - `region` (String) Pool where the port forwarding rule is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new port forwarding rule.
@@ -40,10 +40,10 @@ resource "selectel_vpc_port_forwarding_v2" "port_forwarding_1" {
 ### Optional
 
 - `description` (String) Description of the rule.
-- `external_port` (Number) Port traffic arrives at. The available range is from 1 to 65535. Specify either `external_port` or `external_port_range`.
-- `external_port_range` (String) Range of ports traffic arrives at, for example, `9000:9002`. Must have the same size as `internal_port_range`. If `internal_port` is specified instead, every port of the range is forwarded to it. The available range is from 1 to 65535. Specify either `external_port_range` or `external_port`.
-- `internal_port` (Number) Port traffic is forwarded to. The available range is from 1 to 65535. Specify either `internal_port` or `internal_port_range`.
-- `internal_port_range` (String) Range of ports traffic is forwarded to, for example, `8000:8002`. Must have the same size as `external_port_range`. To forward every port of `external_port_range` to one internal port, specify `internal_port` instead. The available range is from 1 to 65535. Specify either `internal_port_range` or `internal_port`.
+- `external_port` (Number) Destination port number for incoming traffic. The available range is from 1 to 65535. Specify either `external_port` or `external_port_range`.
+- `external_port_range` (String) Destination port number range for incoming traffic, for example, `9000:9002`. Must have the same size as `internal_port_range`. The available range is from 1 to 65535. Specify either `external_port_range` or `external_port`.
+- `internal_port` (Number) Port number to which traffic is forwarded. The available range is from 1 to 65535. Specify either `internal_port` or `internal_port_range`.
+- `internal_port_range` (String) Port number range to which traffic is forwarded, for example, `8000:8002`. Must have the same size as `external_port_range`. To forward every port of `external_port_range` to one internal port, specify `internal_port` instead. The available range is from 1 to 65535. Specify either `internal_port_range` or `internal_port`.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only

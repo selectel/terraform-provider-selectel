@@ -73,8 +73,8 @@ func resourceVPCPortV2() *schema.Resource {
 				Computed:     true,
 				ForceNew:     true,
 				ValidateFunc: validation.IsMACAddress,
-				Description: "MAC address of the port, for example `fa:16:3e:4c:2c:30`. " +
-					"If not specified, it allocates one automatically.",
+				Description: "MAC address of the port, for example, `fa:16:3e:4c:2c:30`. " +
+					"If not specified, it is allocated automatically.",
 			},
 			"device_id": {
 				Type:        schema.TypeString,
@@ -94,15 +94,15 @@ func resourceVPCPortV2() *schema.Resource {
 				Type:          schema.TypeList,
 				Optional:      true,
 				ConflictsWith: []string{"no_fixed_ip"},
-				Description: "Fixed IPs of the port. " +
-					"If neither is specified, allocates an address from one of the subnets of the network.",
+				Description: "Fixed IP addresses of the port. " +
+					"If neither `fixed_ip` nor `no_fixed_ip` is specified, an address is allocated automatically from one of the subnets of the network.",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"subnet_id": {
 							Type:     schema.TypeString,
 							Optional: true,
-							Description: "Unique identifier of the subnet the address is allocated from. " +
-								"If not specified, selects a suitable subnet of the network. " +
+							Description: "Unique identifier of the subnet from which the address is allocated. " +
+								"If not specified, a suitable subnet in the network is selected automatically. " +
 								networkSubnetIDFromResource,
 						},
 						"ip_address": {
@@ -110,8 +110,8 @@ func resourceVPCPortV2() *schema.Resource {
 							Optional:     true,
 							Computed:     true,
 							ValidateFunc: validation.IsIPAddress,
-							Description: "Specific address to assign, for example `192.168.1.10`. " +
-								"If not specified, it allocates one from the subnet.",
+							Description: "Specific address to assign, for example, `192.168.1.10`. " +
+								"If not specified, an address is allocated automatically from the subnet specified in `subnet_id`.",
 						},
 					},
 				},
@@ -121,16 +121,16 @@ func resourceVPCPortV2() *schema.Resource {
 				Optional:      true,
 				Default:       false,
 				ConflictsWith: []string{"fixed_ip"},
-				Description:   "Specifies whether to create the port without any fixed IP.",
+				Description:   "Specifies whether to create the port without any fixed IP addresses.",
 			},
-			"all_fixed_ips": vpcComputedFixedIPsSchema("All fixed IPs of the port."),
+			"all_fixed_ips": vpcComputedFixedIPsSchema("All fixed IP addresses of the port."),
 			"security_group_ids": {
 				Type:          schema.TypeSet,
 				Optional:      true,
 				ConflictsWith: []string{"no_security_groups"},
 				Elem:          &schema.Schema{Type: schema.TypeString},
 				Description: "Unique identifiers of security groups assigned to the port. " +
-					"If not specified, the port gets the default security group of the project. " +
+					"If not specified, the default security group of the project is assigned. " +
 					secGroupIDFromResource,
 			},
 			"no_security_groups": {
@@ -164,7 +164,7 @@ func resourceVPCPortV2() *schema.Resource {
 							Computed:     true,
 							ValidateFunc: validation.IsMACAddress,
 							Description: "MAC address of the pair, for example, `00:11:22:33:44:55`. " +
-								"If not specified, the pair gets own port MAC address.",
+								"If not specified, the MAC address of the port is used.",
 						},
 					},
 				},
@@ -193,7 +193,7 @@ func resourceVPCPortV2() *schema.Resource {
 								vpcNetworkSubnetV2IPVersion4,
 								vpcNetworkSubnetV2IPVersion6,
 							}),
-							Description: "Internet protocol version of the option. Available versions are `4` or `6`.",
+							Description: "Internet protocol version of the option. Available versions are `4` and `6`.",
 						},
 					},
 				},

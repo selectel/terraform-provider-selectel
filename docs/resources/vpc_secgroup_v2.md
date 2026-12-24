@@ -44,9 +44,9 @@ resource "selectel_vpc_secgroup_v2" "secgroup_2" {
 
 ### Optional
 
-- `delete_default_rules` (Boolean) Specifies whether to delete the default egress rules. Changing this creates a new security group. The default value is `false`.
+- `delete_default_rules` (Boolean) Specifies whether to delete the default egress rules. The default value is `false`. Changing this creates a new security group.
 - `description` (String) Description of the security group.
-- `stateful` (Boolean) Specifies if the security group is stateful. If not specified, the security group is stateful.
+- `stateful` (Boolean) Specifies if the security group is stateful. If not specified when the security group is created, the value is `true`.
 - `tags` (Set of String) Tags of the security group.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
@@ -55,7 +55,7 @@ resource "selectel_vpc_secgroup_v2" "secgroup_2" {
 - `all_tags` (Set of String) All tags of the security group.
 - `id` (String) Unique identifier of the security group.
 - `security_group_rules` (List of String) Unique identifiers of rules contained in the security group.
-- `shared` (Boolean) Specifies if another project has been granted access to this group.
+- `shared` (Boolean) Specifies if an RBAC policy grants the project specified in `project_id` access to the security group.
 
 <a id="nestedblock--timeouts"></a>
 ### Nested Schema for `timeouts`
