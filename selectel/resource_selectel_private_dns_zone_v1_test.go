@@ -512,50 +512,29 @@ func TestFillPrivateDNSZoneV1DataFiltersGeneratedRecords(t *testing.T) {
 		assert.Equal(t, []string{"z.example.com.", "a.example.com."}, got)
 	})
 
-	t.Run("configured record marked as generated", func(t *testing.T) {
-		configured := []any{
-			map[string]any{"domain": "db.example.com.", "type": "A", "ttl": 60, "values": []any{"10.0.0.5"}},
-		}
-		d := schema.TestResourceDataRaw(t, resourcePrivateDNSZoneV1().Schema, map[string]any{
-			"domain":  "example.com.",
-			"records": configured,
+	for _, ttl := range []int{60, unsetRecordTTL} {
+		t.Run(fmt.Sprintf("configured record with TTL %d marked as generated", ttl), func(t *testing.T) {
+			configured := []any{
+				map[string]any{"domain": "db.example.com.", "type": "A", "ttl": ttl, "values": []any{"10.0.0.5"}},
+			}
+			d := schema.TestResourceDataRaw(t, resourcePrivateDNSZoneV1().Schema, map[string]any{
+				"domain":  "example.com.",
+				"records": configured,
+			})
+
+			zone := &privatedns.ZoneDetails{
+				Records: []*privatedns.Record{
+					{Type: "A", Domain: "db.example.com.", TTL: ttl, Values: []string{"10.0.0.5"}, Generated: true},
+					{Type: "A", Domain: "port-1.example.com.", TTL: -1, Values: []string{"10.0.0.11"}, Generated: true},
+				},
+			}
+			zone.Domain = "example.com."
+
+			fillPrivateDNSZoneV1Data(zone, d)
+
+			assert.Equal(t, configured, d.Get("records"))
 		})
-
-		zone := &privatedns.ZoneDetails{
-			Records: []*privatedns.Record{
-				{Type: "A", Domain: "db.example.com.", TTL: 60, Values: []string{"10.0.0.5"}, Generated: true},
-				{Type: "A", Domain: "port-1.example.com.", TTL: -1, Values: []string{"10.0.0.11"}, Generated: true},
-			},
-		}
-		zone.Domain = "example.com."
-
-		fillPrivateDNSZoneV1Data(zone, d)
-
-		assert.Equal(t, configured, d.Get("records"))
-	})
-
-	t.Run("configured record without a TTL marked as generated", func(t *testing.T) {
-		d := schema.TestResourceDataRaw(t, resourcePrivateDNSZoneV1().Schema, map[string]any{
-			"domain": "example.com.",
-			"records": []any{
-				map[string]any{"domain": "db.example.com.", "type": "A", "values": []any{"10.0.0.5"}},
-			},
-		})
-
-		zone := &privatedns.ZoneDetails{
-			Records: []*privatedns.Record{
-				{Type: "A", Domain: "port-1.example.com.", TTL: -1, Values: []string{"10.0.0.11"}, Generated: true},
-				{Type: "A", Domain: "db.example.com.", TTL: -1, Values: []string{"10.0.0.5"}, Generated: true},
-			},
-		}
-		zone.Domain = "example.com."
-
-		fillPrivateDNSZoneV1Data(zone, d)
-
-		assert.Equal(t, []any{
-			map[string]any{"domain": "db.example.com.", "type": "A", "ttl": -1, "values": []any{"10.0.0.5"}},
-		}, d.Get("records"))
-	})
+	}
 
 	t.Run("only generated records", func(t *testing.T) {
 		d := schema.TestResourceDataRaw(t, resourcePrivateDNSZoneV1().Schema, map[string]any{
@@ -578,140 +557,102 @@ func TestFillPrivateDNSZoneV1DataFiltersGeneratedRecords(t *testing.T) {
 }
 
 func TestPrivateDNSZoneV1TTLPlan(t *testing.T) {
-	const typeName = "selectel_private_dns_zone_v1"
-
 	zoneResource := resourcePrivateDNSZoneV1()
-	server := schema.NewGRPCProviderServer(&schema.Provider{
-		ResourcesMap: map[string]*schema.Resource{typeName: zoneResource},
-	})
-	stateType := zoneResource.CoreConfigSchema().ImpliedType()
 
-	unset := cty.NullVal(cty.Number)
-	ttl := cty.NumberIntVal
+	// A nil TTL means that it is not specified in the configuration.
+	config := func(zoneTTL, recordTTL any) map[string]any {
+		record := map[string]any{"domain": "app.example.com.", "type": "A", "values": []any{"10.0.0.5"}}
+		zone := map[string]any{
+			"region":     "ru-3",
+			"project_id": "project",
+			"domain":     "example.com.",
+			"records":    []any{record},
+		}
+		if zoneTTL != nil {
+			zone["ttl"] = zoneTTL
+		}
+		if recordTTL != nil {
+			record["ttl"] = recordTTL
+		}
 
-	object := func(id, serialNumber, bindings, zoneTTL, recordTTL cty.Value) cty.Value {
-		return cty.ObjectVal(map[string]cty.Value{
-			"id":            id,
-			"region":        cty.StringVal("ru-3"),
-			"project_id":    cty.StringVal("project"),
-			"domain":        cty.StringVal("example.com."),
-			"ttl":           zoneTTL,
-			"serial_number": serialNumber,
-			"bindings":      bindings,
-			"records": cty.ListVal([]cty.Value{cty.ObjectVal(map[string]cty.Value{
-				"domain": cty.StringVal("app.example.com."),
-				"type":   cty.StringVal("A"),
-				"ttl":    recordTTL,
-				"values": cty.ListVal([]cty.Value{cty.StringVal("10.0.0.5")}),
-			})}),
-		})
+		return zone
 	}
-	bindingsType := stateType.AttributeType("bindings")
-	existing := func(zoneTTL, recordTTL cty.Value) cty.Value {
-		return object(cty.StringVal("zone"), cty.NumberIntVal(1), cty.ListValEmpty(bindingsType.ElementType()), zoneTTL, recordTTL)
-	}
-	config := func(zoneTTL, recordTTL cty.Value) cty.Value {
-		return object(cty.NullVal(cty.String), cty.NullVal(cty.Number), cty.NullVal(bindingsType), zoneTTL, recordTTL)
-	}
-	encode := func(t *testing.T, value cty.Value) *tfprotov5.DynamicValue {
-		t.Helper()
-		data, err := msgpack.Marshal(value, stateType)
-		require.NoError(t, err)
+	existing := func(zoneTTL, recordTTL int) *terraform.InstanceState {
+		d := schema.TestResourceDataRaw(t, zoneResource.Schema, config(zoneTTL, recordTTL))
+		d.SetId("zone")
+		require.NoError(t, d.Set("ttl", zoneTTL))
+		require.NoError(t, d.Set("serial_number", 1))
+		require.NoError(t, d.Set("bindings", []any{}))
 
-		return &tfprotov5.DynamicValue{MsgPack: data}
+		return d.State()
 	}
 
 	tests := []struct {
 		name          string
-		prior         cty.Value
-		zoneTTL       cty.Value
-		recordTTL     cty.Value
-		wantZoneTTL   cty.Value
-		wantRecordTTL cty.Value
+		prior         *terraform.InstanceState
+		zoneTTL       any
+		recordTTL     any
+		wantZoneTTL   int
+		wantRecordTTL int
 		wantNoChanges bool
 	}{
-		{
-			name:  "create without a TTL",
-			prior: cty.NullVal(stateType), zoneTTL: unset, recordTTL: unset,
-			wantZoneTTL: ttl(3600), wantRecordTTL: ttl(-1),
-		},
-		{
-			name:  "create with zero TTL",
-			prior: cty.NullVal(stateType), zoneTTL: ttl(0), recordTTL: ttl(0),
-			wantZoneTTL: ttl(0), wantRecordTTL: ttl(0),
-		},
+		{name: "create without a TTL", wantZoneTTL: 3600, wantRecordTTL: -1},
+		{name: "create with zero TTL", zoneTTL: 0, recordTTL: 0},
 		{
 			name:  "no diff without a TTL",
-			prior: existing(ttl(3600), ttl(-1)), zoneTTL: unset, recordTTL: unset,
-			wantZoneTTL: ttl(3600), wantRecordTTL: ttl(-1), wantNoChanges: true,
+			prior: existing(3600, -1), wantZoneTTL: 3600, wantRecordTTL: -1, wantNoChanges: true,
 		},
 		{
 			name:  "no diff with zero TTL",
-			prior: existing(ttl(0), ttl(0)), zoneTTL: ttl(0), recordTTL: ttl(0),
-			wantZoneTTL: ttl(0), wantRecordTTL: ttl(0), wantNoChanges: true,
+			prior: existing(0, 0), zoneTTL: 0, recordTTL: 0, wantNoChanges: true,
 		},
 		{
 			name:  "zero TTL saved by the previous versions is fixed",
-			prior: existing(ttl(0), ttl(0)), zoneTTL: unset, recordTTL: unset,
-			wantZoneTTL: ttl(3600), wantRecordTTL: ttl(-1),
+			prior: existing(0, 0), wantZoneTTL: 3600, wantRecordTTL: -1,
 		},
 		{
 			name:  "TTL removed from the configuration is reset",
-			prior: existing(ttl(60), ttl(60)), zoneTTL: unset, recordTTL: unset,
-			wantZoneTTL: ttl(3600), wantRecordTTL: ttl(-1),
+			prior: existing(60, 60), wantZoneTTL: 3600, wantRecordTTL: -1,
 		},
 		{
 			name:  "default TTL is changed to zero",
-			prior: existing(ttl(3600), ttl(-1)), zoneTTL: ttl(0), recordTTL: ttl(0),
-			wantZoneTTL: ttl(0), wantRecordTTL: ttl(0),
+			prior: existing(3600, -1), zoneTTL: 0, recordTTL: 0,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			proposed := config(tt.zoneTTL, tt.recordTTL)
-			if !tt.prior.IsNull() {
-				proposed = existing(tt.zoneTTL, tt.recordTTL)
-			}
-
-			resp, err := server.PlanResourceChange(context.Background(), &tfprotov5.PlanResourceChangeRequest{
-				TypeName:         typeName,
-				PriorState:       encode(t, tt.prior),
-				ProposedNewState: encode(t, proposed),
-				Config:           encode(t, config(tt.zoneTTL, tt.recordTTL)),
-			})
+			raw := terraform.NewResourceConfigRaw(config(tt.zoneTTL, tt.recordTTL))
+			diff, err := zoneResource.Diff(context.Background(), tt.prior, raw, nil)
 			require.NoError(t, err)
-			require.Empty(t, resp.Diagnostics)
-
-			planned, err := msgpack.Unmarshal(resp.PlannedState.MsgPack, stateType)
+			planned, err := schema.InternalMap(zoneResource.Schema).Data(tt.prior, diff)
 			require.NoError(t, err)
 
-			recordTTL := planned.GetAttr("records").Index(cty.NumberIntVal(0)).GetAttr("ttl")
-			assert.True(t, planned.GetAttr("ttl").RawEquals(tt.wantZoneTTL), planned.GetAttr("ttl").GoString())
-			assert.True(t, recordTTL.RawEquals(tt.wantRecordTTL), recordTTL.GoString())
-			assert.Equal(t, tt.wantNoChanges, !tt.prior.IsNull() && planned.RawEquals(tt.prior))
+			assert.Equal(t, tt.wantZoneTTL, planned.Get("ttl"))
+			assert.Equal(t, tt.wantRecordTTL, planned.Get("records.0.ttl"))
+			assert.Equal(t, tt.wantNoChanges, diff.Empty())
 		})
 	}
 }
 
 func TestProcessPrivateDNSRecordChangesSendsTTL(t *testing.T) {
-	record := func(domain, ttl string) map[string]string {
-		return map[string]string{"domain": domain, "type": "A", "ttl": ttl, "values.#": "1", "values.0": "10.0.0.5"}
-	}
-	state := &terraform.InstanceState{ID: "zone", Attributes: map[string]string{"records.#": "3"}}
-	for i, rec := range []map[string]string{
-		record("reset.example.com.", "60"), record("zero.example.com.", "60"), record("deleted.example.com.", "-1"),
-	} {
-		for key, value := range rec {
-			state.Attributes[fmt.Sprintf("records.%d.%s", i, key)] = value
-		}
+	record := func(domain string, ttl int) map[string]any {
+		return map[string]any{"domain": domain, "type": "A", "ttl": ttl, "values": []any{"10.0.0.5"}}
 	}
 
 	zoneResource := resourcePrivateDNSZoneV1()
+	prior := schema.TestResourceDataRaw(t, zoneResource.Schema, map[string]any{
+		"records": []any{
+			record("reset.example.com.", 60), record("zero.example.com.", 60), record("deleted.example.com.", -1),
+		},
+	})
+	prior.SetId("zone")
+	state := prior.State()
+
 	diff, err := zoneResource.Diff(context.Background(), state, terraform.NewResourceConfigRaw(map[string]any{
 		"records": []any{
 			map[string]any{"domain": "reset.example.com.", "type": "A", "values": []any{"10.0.0.5"}},
-			map[string]any{"domain": "zero.example.com.", "type": "A", "ttl": 0, "values": []any{"10.0.0.5"}},
+			record("zero.example.com.", 0),
 		},
 	}), nil)
 	require.NoError(t, err)
@@ -720,11 +661,10 @@ func TestProcessPrivateDNSRecordChangesSendsTTL(t *testing.T) {
 
 	got := processPrivateDNSRecordChanges(d)
 
-	unsetTTL, zeroTTL := -1, 0
 	assert.Equal(t, &privatedns.PutRecordsDTO{
 		Set: []*privatedns.RecordSetDTO{
-			{Type: "A", Domain: "reset.example.com.", TTL: &unsetTTL, Values: []string{"10.0.0.5"}},
-			{Type: "A", Domain: "zero.example.com.", TTL: &zeroTTL, Values: []string{"10.0.0.5"}},
+			{Type: "A", Domain: "reset.example.com.", TTL: new(-1), Values: []string{"10.0.0.5"}},
+			{Type: "A", Domain: "zero.example.com.", TTL: new(0), Values: []string{"10.0.0.5"}},
 		},
 		Delete: []*privatedns.RecordDeleteDTO{{Type: "A", Domain: "deleted.example.com."}},
 	}, got)

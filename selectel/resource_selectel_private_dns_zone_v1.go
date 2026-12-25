@@ -129,19 +129,13 @@ func resourcePrivateDNSZoneV1Create(ctx context.Context, d *schema.ResourceData,
 	opts := &privatedns.ZoneCreateDTO{
 		Name:   d.Get("domain").(string),
 		Domain: d.Get("domain").(string),
-	}
-	if ttlVal := d.Get("ttl"); ttlVal != nil {
-		ttl := ttlVal.(int)
-		opts.TTL = &ttl
+		TTL:    new(d.Get("ttl").(int)),
 	}
 
-	recordsFields := d.Get("records")
-	if recordsFields != nil {
-		records := recordsFields.([]any)
-		opts.Records = make([]*privatedns.RecordSetDTO, 0, len(records))
-		for _, rec := range records {
-			opts.Records = append(opts.Records, objectMapToAddPrivateDNSRecord(rec.(map[string]any)))
-		}
+	records := d.Get("records").([]any)
+	opts.Records = make([]*privatedns.RecordSetDTO, 0, len(records))
+	for _, rec := range records {
+		opts.Records = append(opts.Records, objectMapToAddPrivateDNSRecord(rec.(map[string]any)))
 	}
 
 	log.Print(msgCreate(objectPrivateDNSZone, opts))
@@ -181,15 +175,9 @@ func resourcePrivateDNSZoneV1Update(ctx context.Context, d *schema.ResourceData,
 		return diagErr
 	}
 
-	opts := privatedns.ZoneUpdateDto{}
 	if d.HasChange("ttl") {
-		ttlVal := d.Get("ttl")
-		if ttlVal != nil {
-			ttl := ttlVal.(int)
-			opts.TTL = &ttl
-		}
-
-		err := client.UpdateZone(ctx, d.Id(), &opts)
+		opts := &privatedns.ZoneUpdateDto{TTL: new(d.Get("ttl").(int))}
+		err := client.UpdateZone(ctx, d.Id(), opts)
 		if err != nil {
 			return diag.FromErr(errUpdatingObject(objectPrivateDNSZone, d.Id(), err))
 		}
@@ -245,11 +233,17 @@ func buildPrivateDNSRecordKey(recType, domain string) string {
 	return recType + " " + domain
 }
 
-func orderPrivateDNSRecordsLike(records []*privatedns.Record, prior []any) []*privatedns.Record {
-	position := make(map[string]int, len(prior))
-	for i, rec := range prior {
-		position[privateDNSRecordKey(rec)] = i
+func privateDNSRecordPositions(records []any) map[string]int {
+	positions := make(map[string]int, len(records))
+	for i, rec := range records {
+		positions[privateDNSRecordKey(rec)] = i
 	}
+
+	return positions
+}
+
+func orderPrivateDNSRecordsLike(records []*privatedns.Record, prior []any) []*privatedns.Record {
+	position := privateDNSRecordPositions(prior)
 
 	ordered := slices.Clone(records)
 	slices.SortFunc(ordered, func(a, b *privatedns.Record) int {
@@ -275,10 +269,7 @@ func orderPrivateDNSRecordsLike(records []*privatedns.Record, prior []any) []*pr
 // also marks it, permanently, once a network port gets the same name. So the records that are already
 // in prior are kept.
 func filterManualPrivateDNSRecords(records []*privatedns.Record, prior []any) []*privatedns.Record {
-	known := make(map[string]struct{}, len(prior))
-	for _, rec := range prior {
-		known[privateDNSRecordKey(rec)] = struct{}{}
-	}
+	known := privateDNSRecordPositions(prior)
 
 	manual := make([]*privatedns.Record, 0, len(records))
 	for _, record := range records {
@@ -363,12 +354,7 @@ func objectMapToAddPrivateDNSRecord(recMap map[string]any) *privatedns.RecordSet
 	record := &privatedns.RecordSetDTO{
 		Type:   recMap["type"].(string),
 		Domain: recMap["domain"].(string),
-	}
-
-	ttlField := recMap["ttl"]
-	if ttlField != nil {
-		ttl := ttlField.(int)
-		record.TTL = &ttl
+		TTL:    new(recMap["ttl"].(int)),
 	}
 
 	valuesField := recMap["values"].([]any)
@@ -407,16 +393,12 @@ func privateDNSZoneV1StateTypeV0() cty.Type {
 // for the records from the configuration. Since version 1 these records can also have no TTL,
 // so this is the last moment when the two can be told apart.
 func upgradePrivateDNSZoneV1StateV0(_ context.Context, rawState map[string]any, _ any) (map[string]any, error) {
-	records, ok := rawState["records"].([]any)
-	if !ok {
-		return rawState, nil
-	}
-
+	records, _ := rawState["records"].([]any)
 	rawState["records"] = slices.DeleteFunc(records, func(rec any) bool {
-		record, ok := rec.(map[string]any)
+		record, _ := rec.(map[string]any)
 
 		// Numbers in the raw state are decoded from JSON as float64.
-		return ok && record["ttl"] == float64(unsetRecordTTL)
+		return record["ttl"] == float64(unsetRecordTTL)
 	})
 
 	return rawState, nil
