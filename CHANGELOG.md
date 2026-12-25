@@ -1,3 +1,9 @@
+## 9.12.1 (December 25, 2026)
+
+BUG FIXES:
+
+* Fix permanent drift of `selectel_private_dns_zone_v1` when the zone is connected to a network: records created automatically by Selectel are no longer added to `records` and deleted on apply ([#470](https://github.com/selectel/terraform-provider-selectel/pull/470)).
+
 ## 9.12.0 (December 22, 2026)
 
 FEATURES:

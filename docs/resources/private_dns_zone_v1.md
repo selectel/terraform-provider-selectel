@@ -37,7 +37,7 @@ resource "selectel_private_dns_zone_v1" "zone_1" {
 
 * `ttl` - (Optional) Time to live (TTL) in seconds for the zone, the default value is 3 600.
 
-* `records` - (Optional) List of the zone record sets:
+* `records` - (Optional) List of the zone record sets. Records that Selectel creates automatically when the zone is connected to a network, for example, records for network ports, are not included in the list and are not managed by the resource:
   * `domain` - (Required) Domain of the record set, must be an FQDN.
   * `type` - (Required) Record set type. Available types are `A`, `AAAA`, `MX`, `TXT`, `CNAME`.
   * `ttl` - (Optional) Time to live (TTL) in seconds for the record. If not specified, zone TTL is used for the record.
