@@ -1,3 +1,14 @@
+## 9.12.3 (Unreleased)
+
+BUG FIXES:
+
+* Fix the TTL in `selectel_private_dns_zone_v1` when it is not specified: the provider sent `0` instead of the documented defaults. Now a record without `ttl` uses the zone TTL (`-1` in the state), and a zone without `ttl` uses 3600 seconds. Removing `ttl` from the configuration resets it to the default.
+
+NOTES:
+
+* `selectel_private_dns_zone_v1`: if `ttl` is not specified for an existing zone or its records, the next `plan` will show `ttl` changing from `0` to the default. To keep the zero TTL, specify `ttl = 0`.
+* `selectel_private_dns_zone_v1`: the state is upgraded automatically to a new schema version, and records created by Selectel are removed from it. The records themselves are not deleted. After the first `apply`, earlier provider versions cannot read this state, so back it up if you may need to downgrade.
+
 ## 9.12.1 (December 25, 2026)
 
 BUG FIXES:
