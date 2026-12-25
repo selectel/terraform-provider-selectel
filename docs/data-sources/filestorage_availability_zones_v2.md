@@ -27,5 +27,5 @@ data "selectel_filestorage_availability_zones_v2" "availability_zones_1" {
 
 ### Read-Only
 
-- `id` (String) Pool of the segments.
+- `id` (String) Pool containing the segments.
 - `names` (List of String) Sorted names of the pool segments, for example, `ru-6a`.

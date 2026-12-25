@@ -361,7 +361,7 @@ func (d *availabilityZonesDataSource) Schema(_ context.Context, _ datasource.Sch
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Provides a list of pool segments in Cloud Servers. For more information about cloud server availability, see the [official Selectel documentation](" + schemadoc.LocationLink("", serverLocation).URL + ").",
 		Attributes: map[string]schema.Attribute{
-			"id":         docs.Computed("Pool of the segments."),
+			"id":         docs.Computed("Pool containing the segments."),
 			"project_id": docs.ProjectID(),
 			"region": docs.String(schema.StringAttribute{
 				Required:   true,

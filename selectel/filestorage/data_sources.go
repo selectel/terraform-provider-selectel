@@ -312,7 +312,7 @@ func (d *availabilityZonesDataSource) Schema(
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:    true,
-				Description: "Pool of the segments.",
+				Description: "Pool containing the segments.",
 			},
 			"project_id": docs.ProjectID(),
 			"region": docs.String(schema.StringAttribute{
