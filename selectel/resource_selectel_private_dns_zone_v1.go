@@ -17,6 +17,7 @@ import (
 const (
 	minRecordValues = 1
 	maxRecordValues = 100
+	unsetRecordTTL  = -1
 )
 
 func resourcePrivateDNSZoneV1() *schema.Resource {
@@ -256,10 +257,14 @@ func orderPrivateDNSRecordsLike(records []*privatedns.Record, prior []any) []*pr
 	return ordered
 }
 
+// filterManualPrivateDNSRecords drops the records created by the service itself.
+// The Generated flag alone is not enough: the service also sets it, permanently, on a record
+// from the configuration once a network port gets the same name. Such a record keeps its TTL,
+// while the records created by the service have no TTL.
 func filterManualPrivateDNSRecords(records []*privatedns.Record) []*privatedns.Record {
 	manual := make([]*privatedns.Record, 0, len(records))
 	for _, record := range records {
-		if record == nil || record.Generated {
+		if record == nil || (record.Generated && record.TTL == unsetRecordTTL) {
 			continue
 		}
 		manual = append(manual, record)

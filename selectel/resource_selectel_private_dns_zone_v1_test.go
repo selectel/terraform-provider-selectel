@@ -352,6 +352,15 @@ func TestFilterManualPrivateDNSRecords(t *testing.T) {
 			want: []string{},
 		},
 		{
+			name: "generated records with a TTL are preserved",
+			input: []*privatedns.Record{
+				rec("A", "port-1.example.com.", -1, true),
+				rec("A", "manual-1.example.com.", 60, true),
+				rec("A", "manual-2.example.com.", 0, true),
+			},
+			want: []string{"manual-1.example.com.", "manual-2.example.com."},
+		},
+		{
 			name: "only manual records preserved",
 			input: []*privatedns.Record{
 				rec("A", "a.example.com.", 60, false),
@@ -427,6 +436,28 @@ func TestFillPrivateDNSZoneV1DataFiltersGeneratedRecords(t *testing.T) {
 			got = append(got, rec.(map[string]any)["domain"].(string))
 		}
 		assert.Equal(t, []string{"z.example.com.", "a.example.com."}, got)
+	})
+
+	t.Run("configured record marked as generated", func(t *testing.T) {
+		configured := []any{
+			map[string]any{"domain": "db.example.com.", "type": "A", "ttl": 60, "values": []any{"10.0.0.5"}},
+		}
+		d := schema.TestResourceDataRaw(t, resourcePrivateDNSZoneV1().Schema, map[string]any{
+			"domain":  "example.com.",
+			"records": configured,
+		})
+
+		zone := &privatedns.ZoneDetails{
+			Records: []*privatedns.Record{
+				{Type: "A", Domain: "db.example.com.", TTL: 60, Values: []string{"10.0.0.5"}, Generated: true},
+				{Type: "A", Domain: "port-1.example.com.", TTL: -1, Values: []string{"10.0.0.11"}, Generated: true},
+			},
+		}
+		zone.Domain = "example.com."
+
+		fillPrivateDNSZoneV1Data(zone, d)
+
+		assert.Equal(t, configured, d.Get("records"))
 	})
 
 	t.Run("only generated records", func(t *testing.T) {
