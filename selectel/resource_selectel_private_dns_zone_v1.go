@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -17,7 +18,9 @@ import (
 const (
 	minRecordValues = 1
 	maxRecordValues = 100
-	unsetRecordTTL  = -1
+	// unsetRecordTTL is how the service stores a record without its own TTL: the zone TTL applies to it.
+	unsetRecordTTL = -1
+	defaultZoneTTL = 3600
 )
 
 func resourcePrivateDNSZoneV1() *schema.Resource {
@@ -28,6 +31,14 @@ func resourcePrivateDNSZoneV1() *schema.Resource {
 		UpdateContext: resourcePrivateDNSZoneV1Update,
 		Importer: &schema.ResourceImporter{
 			StateContext: resourcePrivateDNSZoneV1ImportState,
+		},
+		SchemaVersion: 1,
+		StateUpgraders: []schema.StateUpgrader{
+			{
+				Version: 0,
+				Type:    privateDNSZoneV1StateTypeV0(),
+				Upgrade: upgradePrivateDNSZoneV1StateV0,
+			},
 		},
 		Schema: map[string]*schema.Schema{
 			"region": {
@@ -48,6 +59,7 @@ func resourcePrivateDNSZoneV1() *schema.Resource {
 			"ttl": {
 				Type:     schema.TypeInt,
 				Optional: true,
+				Default:  defaultZoneTTL,
 			},
 			"serial_number": {
 				Type:     schema.TypeInt,
@@ -76,6 +88,7 @@ func resourcePrivateDNSZoneV1() *schema.Resource {
 						"ttl": {
 							Type:     schema.TypeInt,
 							Optional: true,
+							Default:  unsetRecordTTL,
 						},
 						"values": {
 							Type:     schema.TypeList,
@@ -116,19 +129,13 @@ func resourcePrivateDNSZoneV1Create(ctx context.Context, d *schema.ResourceData,
 	opts := &privatedns.ZoneCreateDTO{
 		Name:   d.Get("domain").(string),
 		Domain: d.Get("domain").(string),
-	}
-	if ttlVal := d.Get("ttl"); ttlVal != nil {
-		ttl := ttlVal.(int)
-		opts.TTL = &ttl
+		TTL:    new(d.Get("ttl").(int)),
 	}
 
-	recordsFields := d.Get("records")
-	if recordsFields != nil {
-		records := recordsFields.([]any)
-		opts.Records = make([]*privatedns.RecordSetDTO, 0, len(records))
-		for _, rec := range records {
-			opts.Records = append(opts.Records, objectMapToAddPrivateDNSRecord(rec.(map[string]any)))
-		}
+	records := d.Get("records").([]any)
+	opts.Records = make([]*privatedns.RecordSetDTO, 0, len(records))
+	for _, rec := range records {
+		opts.Records = append(opts.Records, objectMapToAddPrivateDNSRecord(rec.(map[string]any)))
 	}
 
 	log.Print(msgCreate(objectPrivateDNSZone, opts))
@@ -168,15 +175,9 @@ func resourcePrivateDNSZoneV1Update(ctx context.Context, d *schema.ResourceData,
 		return diagErr
 	}
 
-	opts := privatedns.ZoneUpdateDto{}
 	if d.HasChange("ttl") {
-		ttlVal := d.Get("ttl")
-		if ttlVal != nil {
-			ttl := ttlVal.(int)
-			opts.TTL = &ttl
-		}
-
-		err := client.UpdateZone(ctx, d.Id(), &opts)
+		opts := &privatedns.ZoneUpdateDto{TTL: new(d.Get("ttl").(int))}
+		err := client.UpdateZone(ctx, d.Id(), opts)
 		if err != nil {
 			return diag.FromErr(errUpdatingObject(objectPrivateDNSZone, d.Id(), err))
 		}
@@ -232,11 +233,17 @@ func buildPrivateDNSRecordKey(recType, domain string) string {
 	return recType + " " + domain
 }
 
-func orderPrivateDNSRecordsLike(records []*privatedns.Record, prior []any) []*privatedns.Record {
-	position := make(map[string]int, len(prior))
-	for i, rec := range prior {
-		position[privateDNSRecordKey(rec)] = i
+func privateDNSRecordPositions(records []any) map[string]int {
+	positions := make(map[string]int, len(records))
+	for i, rec := range records {
+		positions[privateDNSRecordKey(rec)] = i
 	}
+
+	return positions
+}
+
+func orderPrivateDNSRecordsLike(records []*privatedns.Record, prior []any) []*privatedns.Record {
+	position := privateDNSRecordPositions(prior)
 
 	ordered := slices.Clone(records)
 	slices.SortFunc(ordered, func(a, b *privatedns.Record) int {
@@ -257,14 +264,20 @@ func orderPrivateDNSRecordsLike(records []*privatedns.Record, prior []any) []*pr
 	return ordered
 }
 
-// filterManualPrivateDNSRecords drops the records created by the service itself.
-// The Generated flag alone is not enough: the service also sets it, permanently, on a record
-// from the configuration once a network port gets the same name. Such a record keeps its TTL,
-// while the records created by the service have no TTL.
-func filterManualPrivateDNSRecords(records []*privatedns.Record) []*privatedns.Record {
+// filterManualPrivateDNSRecords drops the records created by the service itself: they are marked
+// as generated and have no TTL. A record from the configuration can look the same, because the service
+// also marks it, permanently, once a network port gets the same name. So the records that are already
+// in prior are kept.
+func filterManualPrivateDNSRecords(records []*privatedns.Record, prior []any) []*privatedns.Record {
+	known := privateDNSRecordPositions(prior)
+
 	manual := make([]*privatedns.Record, 0, len(records))
 	for _, record := range records {
-		if record == nil || (record.Generated && record.TTL == unsetRecordTTL) {
+		if record == nil {
+			continue
+		}
+		_, isKnown := known[buildPrivateDNSRecordKey(record.Type, record.Domain)]
+		if record.Generated && record.TTL == unsetRecordTTL && !isKnown {
 			continue
 		}
 		manual = append(manual, record)
@@ -288,7 +301,7 @@ func fillPrivateDNSZoneV1Data(zone *privatedns.ZoneDetails, d *schema.ResourceDa
 	d.Set("bindings", bindings)
 
 	priorRecords, _ := d.Get("records").([]any)
-	manualRecords := filterManualPrivateDNSRecords(zone.Records)
+	manualRecords := filterManualPrivateDNSRecords(zone.Records, priorRecords)
 	ordered := orderPrivateDNSRecordsLike(manualRecords, priorRecords)
 
 	records := make([]any, 0, len(ordered))
@@ -341,12 +354,7 @@ func objectMapToAddPrivateDNSRecord(recMap map[string]any) *privatedns.RecordSet
 	record := &privatedns.RecordSetDTO{
 		Type:   recMap["type"].(string),
 		Domain: recMap["domain"].(string),
-	}
-
-	ttlField := recMap["ttl"]
-	if ttlField != nil {
-		ttl := ttlField.(int)
-		record.TTL = &ttl
+		TTL:    new(recMap["ttl"].(int)),
 	}
 
 	valuesField := recMap["values"].([]any)
@@ -356,4 +364,42 @@ func objectMapToAddPrivateDNSRecord(recMap map[string]any) *privatedns.RecordSet
 	}
 
 	return record
+}
+
+// privateDNSZoneV1StateTypeV0 is the state type of schema version 0. Do not change it along with the schema.
+func privateDNSZoneV1StateTypeV0() cty.Type {
+	return cty.Object(map[string]cty.Type{
+		"id":            cty.String,
+		"region":        cty.String,
+		"project_id":    cty.String,
+		"domain":        cty.String,
+		"ttl":           cty.Number,
+		"serial_number": cty.Number,
+		"records": cty.List(cty.Object(map[string]cty.Type{
+			"domain": cty.String,
+			"type":   cty.String,
+			"ttl":    cty.Number,
+			"values": cty.List(cty.String),
+		})),
+		"bindings": cty.List(cty.Object(map[string]cty.Type{
+			"resource_id":   cty.String,
+			"resource_type": cty.String,
+		})),
+	})
+}
+
+// upgradePrivateDNSZoneV1StateV0 removes the records without a TTL from the state. The provider used to save
+// all the records of the zone, including the ones created by the service, but it always sent a TTL
+// for the records from the configuration. Since version 1 these records can also have no TTL,
+// so this is the last moment when the two can be told apart.
+func upgradePrivateDNSZoneV1StateV0(_ context.Context, rawState map[string]any, _ any) (map[string]any, error) {
+	records, _ := rawState["records"].([]any)
+	rawState["records"] = slices.DeleteFunc(records, func(rec any) bool {
+		record, _ := rec.(map[string]any)
+
+		// Numbers in the raw state are decoded from JSON as float64.
+		return record["ttl"] == float64(unsetRecordTTL)
+	})
+
+	return rawState, nil
 }
