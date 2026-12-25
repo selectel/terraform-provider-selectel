@@ -29,7 +29,7 @@ resource "selectel_vpc_floatingip_associate_v2" "association_1" {
 
 ### Required
 
-- `floating_ip` (String) Public floating IP address to associate, for example, `192.168.1.10`. You can retrieve the floating IP ID from the [selectel_vpc_floatingip_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_floatingip_v2) resource. Changing this creates a new association.
+- `floating_ip` (String) Public floating IP address to associate, for example, `192.168.1.10`. You can retrieve the floating IP address from the [selectel_vpc_floatingip_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_floatingip_v2) resource. Changing this creates a new association.
 - `port_id` (String) Unique identifier of the existing port. You can retrieve the port ID from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource.
 - `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new association.
 - `region` (String) Pool where the public floating IP address and port are located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new association.

@@ -61,7 +61,7 @@ func resourceVPCFloatingIPAssociateV2() *schema.Resource {
 				ForceNew:     true,
 				ValidateFunc: validation.IsIPAddress,
 				Description: "Public floating IP address to associate, for example, `192.168.1.10`. " +
-					floatingIPIDFromResource,
+					floatingIPAddrFromResource,
 			},
 			"port_id": {
 				Type:     schema.TypeString,
