@@ -54,10 +54,10 @@ func webURL() validator.String {
 // adds as well.
 func tagsRules() []validator.Set {
 	return []validator.Set{
-		schemadoc.DescribeSet(setvalidator.SizeAtMost(128), "The maximum number of tags is `128`."),
+		schemadoc.DescribeSet(setvalidator.SizeAtMost(128), "The maximum number of tags is 128."),
 		schemadoc.DescribeSet(
 			setvalidator.ValueStringsAre(schemadoc.LengthAtLeast(1), schemadoc.LengthAtMost(255)),
-			"Each tag must contain from `1` to `255` characters.",
+			"Each tag must contain from 1 to 255 characters.",
 		),
 	}
 }
@@ -65,7 +65,7 @@ func tagsRules() []validator.Set {
 func propertiesLimit() validator.Map {
 	return schemadoc.DescribeMap(
 		mapvalidator.SizeAtMost(128),
-		"The maximum number of properties is `128`, including the properties added by the API.",
+		"The maximum number of properties is 128, including the properties added by the API.",
 	)
 }
 
@@ -75,7 +75,7 @@ func propertiesLimit() validator.Map {
 func propertyKeys() validator.Map {
 	return schemadoc.DescribeMap(
 		mapvalidator.KeysAre(schemadoc.NonEmptyTrimmed(), schemadoc.LengthAtMost(255)),
-		"Each key must contain from `1` to `255` characters and cannot start or end with whitespace.",
+		"Each key must contain from 1 to 255 characters and cannot start or end with whitespace.",
 	)
 }
 
@@ -102,7 +102,7 @@ func sortOrder() validator.String {
 		stringvalidator.RegexMatches(regexp.MustCompile(`^`+item+`(,`+item+`)*$`), "must be a comma-separated list of <key>[:<direction>] items"),
 		"The format is a comma-separated list of `<key>` or `<key>:<direction>` items. Available keys are "+
 			schemadoc.CodeList(sortKeys)+". Available directions are `asc` and `desc`. "+
-			"An item without a direction is sorted in the `desc` direction.",
+			"Items without a direction are sorted in the `desc` direction.",
 	)
 }
 

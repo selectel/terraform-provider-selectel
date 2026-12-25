@@ -113,7 +113,7 @@ func resourceVPCNetworkV2() *schema.Resource {
 			"shared": {
 				Type:        schema.TypeBool,
 				Computed:    true,
-				Description: "Specifies if the network can be accessed by any project.",
+				Description: "Specifies if an RBAC policy grants the project specified in `project_id` access to the network.",
 			},
 			"external": {
 				Type:        schema.TypeBool,

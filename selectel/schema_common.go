@@ -11,11 +11,11 @@ import (
 const (
 	projectIDDescription = "Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`."
 
-	projectIDFromResource = "Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource."
+	projectIDFromResource = "You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource."
 
 	projectIDFromControlPanel = "To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project."
 
-	projectIDLearnMore = "Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/)."
+	projectIDLearnMore = "Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/)."
 	regionLearnMore    = "Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/)."
 
 	upgradeGuideNote = "If you are upgrading from a version earlier than 9.1.0, follow the [upgrade guide](https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1) to migrate your resources from the OpenStack provider."
@@ -115,11 +115,12 @@ func (r resourceDocs) withDocsHints(s map[string]*schema.Schema) map[string]*sch
 		for _, hint := range dependencyHints(name, attr) {
 			attr.Description += " " + hint
 		}
+		// A list of values marks the default itself, so the sentence would repeat it.
+		if attr.Default != nil && !strings.Contains(attr.Description, defaultValueMark) {
+			attr.Description += defaultHint(attr.Default)
+		}
 		if attr.ForceNew {
 			attr.Description += fmt.Sprintf(" Changing this creates a new %s.", r.Name)
-		}
-		if attr.Default != nil {
-			attr.Description += defaultHint(attr.Default)
 		}
 		if nested, ok := attr.Elem.(*schema.Resource); ok {
 			r.withDocsHints(nested.Schema)
@@ -128,6 +129,9 @@ func (r resourceDocs) withDocsHints(s map[string]*schema.Schema) map[string]*sch
 
 	return s
 }
+
+// defaultValueMark marks the default value in a description that lists the values.
+const defaultValueMark = "(default)"
 
 func defaultHint(v any) string {
 	if v == "" {

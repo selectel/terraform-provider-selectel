@@ -21,7 +21,7 @@ var vpcNetworkDataSourceDocs = dataSourceDocs{Name: "network"}
 func dataSourceVPCNetworkV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCNetworkV2Read,
-		Description: "Provides a private network. " +
+		Description: "Provides information about a private network in Cloud Servers. The search must return exactly one network. " +
 			privateNetworksMoreInfo + "\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{
@@ -48,10 +48,11 @@ func dataSourceVPCNetworkV2() *schema.Resource {
 				Description: "Description of the network.",
 			},
 			"status": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "Status of the network. Available statuses are `ACTIVE`, `DOWN`, `BUILD`, or `ERROR`.",
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+				Description: "Exact API status to search for. Use an uppercase value, for example, `ACTIVE`. " +
+					"If omitted, the data source returns the status of the selected network.",
 			},
 			"external": {
 				Type:        schema.TypeBool,
@@ -63,7 +64,7 @@ func dataSourceVPCNetworkV2() *schema.Resource {
 				Type:        schema.TypeInt,
 				Optional:    true,
 				Computed:    true,
-				Description: "Maximum transmission unit of the network, for example `1500`.",
+				Description: "Maximum transmission unit of the network, for example, `1500`.",
 			},
 			"tags": {
 				Type:        schema.TypeSet,
@@ -75,7 +76,7 @@ func dataSourceVPCNetworkV2() *schema.Resource {
 				Type:         schema.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.IsCIDR,
-				Description:  "CIDR of a subnet within the network, for example `192.168.1.0/24`.",
+				Description:  "CIDR of a subnet within the network, for example, `192.168.1.0/24`.",
 			},
 			"admin_state_up": {
 				Type:        schema.TypeBool,
@@ -114,7 +115,7 @@ func dataSourceVPCNetworkV2() *schema.Resource {
 			"shared": {
 				Type:        schema.TypeBool,
 				Computed:    true,
-				Description: "Specifies if the network can be accessed by any project.",
+				Description: "Specifies if an RBAC policy grants the project specified in `project_id` access to the network.",
 			},
 			"port_security_enabled": {
 				Type:        schema.TypeBool,

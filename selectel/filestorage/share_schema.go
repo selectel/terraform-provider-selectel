@@ -91,9 +91,15 @@ func replaceString(validators ...validator.String) schema.StringAttribute {
 
 func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Creates and manages a file storage in File Storage using the v2 public API. The file storage is placed in a private network and is created without access rules, so no client can mount it until you add `selectel_filestorage_share_access_v2`. The size can only increase. For more information about file storage, see the [official Selectel documentation](" + aboutFileStorage + ").",
+		MarkdownDescription: "Creates and manages a file storage in File Storage using the v2 public API. The file storage is placed in a private network. It is created without access rules, so no client can mount it until you add `selectel_filestorage_share_access_v2`. The size of the file storage can only be increased. For more information about file storage, see the [official Selectel documentation](" + aboutFileStorage + ").",
 		Attributes: map[string]schema.Attribute{
-			"id":         shareDocs.ID(),
+			"id": shareDocs.String(schema.StringAttribute{
+				Computed:      true,
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+			}, schemadoc.Field{
+				Definition: "Unique identifier of the file storage.",
+				Behavior:   uncertainCreation("file storage"),
+			}),
 			"project_id": shareDocs.ProjectID(),
 			"region":     shareDocs.Region(),
 			"share_proto": shareDocs.String(replaceString(schemadoc.OneOf(protoNFS, protoCIFS)), schemadoc.Field{
@@ -104,7 +110,7 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				Validators: []validator.Int64{schemadoc.AtLeast(shareMinSize)},
 			}, schemadoc.Field{
 				Definition: "Size of the file storage in GB.",
-				Behavior:   "Only increases are supported. Unmount the file storage from all clients before increasing the size and mount it again after.",
+				Behavior:   "The size can only be increased. Unmount the file storage from all clients before increasing its size, then mount it again.",
 			}),
 			"share_type": shareDocs.String(replaceString(schemadoc.NonEmptyTrimmed()), schemadoc.Field{
 				Definition: "Name of the file storage type.",
@@ -136,7 +142,7 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				},
 			}, schemadoc.Field{
 				Definition: "IP address of the file storage in the subnet.",
-				Behavior:   "When omitted, the first free address of the subnet is used.",
+				Behavior:   "If omitted, the first free address of the subnet is used.",
 			}),
 			"name": shareDocs.String(schema.StringAttribute{
 				Optional:      true,
@@ -145,7 +151,7 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
 				Definition: "Name of the file storage.",
-				Behavior:   "When omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
+				Behavior:   "If omitted, the resource keeps the current value, including the value of an imported file storage. In this case, the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
 			}),
 			"description": shareDocs.String(schema.StringAttribute{
 				Optional:      true,
@@ -154,15 +160,17 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
 				Definition: "Description of the file storage.",
-				Behavior:   "When omitted, the resource keeps the current value, so an imported file storage keeps the value set in the control panel, and the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
+				Behavior:   "If omitted, the resource keeps the current value, including the value of an imported file storage. In this case, the plan does not show changes made outside Terraform. To clear the value, set an empty string.",
 			}),
 			"metadata": shareDocs.Map(schema.MapAttribute{
 				Optional:    true,
 				ElementType: types.StringType,
 			}, schemadoc.Field{
 				Definition: "Key-value pairs of the file storage.",
-				Behavior: "The resource manages only the keys set here; other keys are available in `all_metadata`. Import does not restore this argument. " +
-					"These keys are reserved by the service or the provider and cannot be set: " + schemadoc.CodeList(reservedMetadataKeys) + ".",
+				// The list of reserved keys stays last: render appends nothing after
+				// Behavior here, because the field has no source, default or concept link.
+				Behavior: "The resource manages only the keys set here. Other keys are available in `all_metadata`. Import does not restore this argument. " +
+					"These keys are reserved by the service or the provider and cannot be set:" + reservedMetadataList(),
 			}),
 			"all_metadata": schema.MapAttribute{
 				Computed:    true,
@@ -170,8 +178,9 @@ func (r *shareResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				Description: "All metadata of the file storage, including the keys added by the service.",
 			},
 			"status": schema.StringAttribute{
-				Computed:    true,
-				Description: "Status of the file storage.",
+				Computed: true,
+				Description: "Status of the file storage. Possible values are `creating`, `available`, `extending`, `shrinking`, `migrating`, `reimaging`, " +
+					"`deleting`, `error`, `extending_error`, `shrinking_error`, `error_reimaging`, and `error_deleting`.",
 			},
 			"availability_zone": schema.StringAttribute{
 				Computed:      true,

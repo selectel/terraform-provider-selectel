@@ -24,7 +24,7 @@ var projectIDField = schemadoc.Field{
 	Behavior:   "If omitted, the `project_id` of the provider configuration is used.",
 	Source:     schemadoc.FromResource("selectel_vpc_project_v2", "project ID"),
 	Concept: schemadoc.Link{
-		Title: "Projects",
+		Title: "projects",
 		URL:   "https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/",
 	},
 }
@@ -96,7 +96,7 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				},
 				PlanModifiers: []planmodifier.String{nameCase, schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
-				Definition: "Cluster name. The cluster name is included into the names of the cluster entities: " +
+				Definition: "Cluster name. The cluster name is included in the names of the cluster entities: " +
 					"node groups, nodes, load balancers, networks, and volumes.",
 			}),
 			"pool": clusterDocs.Region(),
@@ -390,7 +390,11 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			}, schemadoc.Field{
-				Definition: "Cluster status.",
+				Definition: "Status of the cluster.",
+				Concept: schemadoc.Link{
+					Title: "cluster statuses",
+					URL:   "https://docs.selectel.ru/en/managed-kubernetes/clusters/cluster-statuses/",
+				},
 			}),
 			"kube_api_ip": clusterDocs.String(schema.StringAttribute{
 				Computed:      true,

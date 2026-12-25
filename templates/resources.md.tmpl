@@ -1,7 +1,11 @@
 ---
 page_title: "Selectel: {{.Name}}"
 description: |-
-{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+{{- /* The summary is the first sentence of the description. */}}
+{{- $sentences := split (index (split (trimspace .Description) "\n") 0) ". " }}
+{{- $summary := index $sentences 0 }}
+{{- if gt (len $sentences) 1 }}{{ $summary = printf "%s." $summary }}{{ end }}
+{{ $summary | plainmarkdown | trimspace | prefixlines "  " }}
 ---
 
 # {{.Name}}

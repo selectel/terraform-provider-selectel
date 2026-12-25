@@ -1,8 +1,7 @@
 ---
 page_title: "Selectel: selectel_vpc_port_v2"
 description: |-
-  Creates and manages a port using the v2 public API. For more information about ports, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/cloud-networks/ports/.
-  If you are upgrading from a version earlier than 9.1.0, follow the upgrade guide https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1 to migrate your resources from the OpenStack provider.
+  Creates and manages a port using the v2 public API.
 ---
 
 # selectel_vpc_port_v2
@@ -26,8 +25,8 @@ resource "selectel_vpc_port_v2" "port_1" {
 
 ### Required
 
-- `network_id` (String) Unique identifier of the network the port belongs to. Retrieved from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) resource. Changing this creates a new port.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new port.
+- `network_id` (String) Unique identifier of the network the port belongs to. You can retrieve the network ID from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) resource. Changing this creates a new port.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new port.
 - `region` (String) Pool where the port is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new port.
 
 ### Optional
@@ -39,24 +38,24 @@ resource "selectel_vpc_port_v2" "port_1" {
 - `device_owner` (String) Owner of the device the port is attached to. Changing this creates a new port.
 - `dns_name` (String) DNS name of the port. Learn more about [Private DNS](https://docs.selectel.ru/en/cloud-servers/private-dns/).
 - `extra_dhcp_option` (Block Set) Extra DHCP options configured on the port. (see [below for nested schema](#nestedblock--extra_dhcp_option))
-- `fixed_ip` (Block List) Fixed IPs of the port. If neither is specified, allocates an address from one of the subnets of the network. Conflicts with `no_fixed_ip`. (see [below for nested schema](#nestedblock--fixed_ip))
-- `mac_address` (String) MAC address of the port, for example `fa:16:3e:4c:2c:30`. If not specified, it allocates one automatically. Changing this creates a new port.
+- `fixed_ip` (Block List) Fixed IP addresses of the port. If neither `fixed_ip` nor `no_fixed_ip` is specified, an address is allocated automatically from one of the subnets of the network. Conflicts with `no_fixed_ip`. (see [below for nested schema](#nestedblock--fixed_ip))
+- `mac_address` (String) MAC address of the port, for example, `fa:16:3e:4c:2c:30`. If not specified, it is allocated automatically. Changing this creates a new port.
 - `name` (String) Name of the port.
-- `no_fixed_ip` (Boolean) Specifies whether to create the port without any fixed IP. Conflicts with `fixed_ip`. The default value is `false`.
-- `no_security_groups` (Boolean) Specifies whether to create the port without any security group. Conflicts with `security_group_ids`. The default value is `false`.
-- `security_group_ids` (Set of String) Unique identifiers of security groups assigned to the port. If not specified, the port gets the default security group of the project. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource. Conflicts with `no_security_groups`.
+- `no_fixed_ip` (Boolean) Specifies if the port is created without any fixed IP addresses. Conflicts with `fixed_ip`. The default value is `false`.
+- `no_security_groups` (Boolean) Specifies if the port is created without any security group. Conflicts with `security_group_ids`. The default value is `false`.
+- `security_group_ids` (Set of String) Unique identifiers of security groups assigned to the port. If not specified, the default security group of the project is assigned. You can retrieve the security group ID from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource. Conflicts with `no_security_groups`.
 - `tags` (Set of String) Tags of the port.
 
 ### Read-Only
 
-- `all_fixed_ips` (List of Object) All fixed IPs of the port. (see [below for nested schema](#nestedatt--all_fixed_ips))
+- `all_fixed_ips` (List of Object) All fixed IP addresses of the port. (see [below for nested schema](#nestedatt--all_fixed_ips))
 - `all_security_group_ids` (Set of String) All unique identifiers of security groups assigned to the port.
 - `all_tags` (Set of String) All tags of the port.
 - `blocked` (Boolean) Specifies if the port is administratively blocked.
 - `dhcp_blocked` (Boolean) Specifies if DHCP is administratively blocked on the port.
 - `id` (String) Unique identifier of the port.
 - `port_security_enabled` (Boolean) Specifies if port security is enabled.
-- `status` (String) Status of the port.
+- `status` (String) Status of the port. Possible values are `ACTIVE` and `DOWN`.
 
 <a id="nestedblock--allowed_address_pairs"></a>
 ### Nested Schema for `allowed_address_pairs`
@@ -67,7 +66,7 @@ Required:
 
 Optional:
 
-- `mac_address` (String) MAC address of the pair, for example, `00:11:22:33:44:55`. If not specified, the pair gets own port MAC address.
+- `mac_address` (String) MAC address of the pair, for example, `00:11:22:33:44:55`. If not specified, the MAC address of the port is used.
 
 
 <a id="nestedblock--extra_dhcp_option"></a>
@@ -80,7 +79,7 @@ Required:
 
 Optional:
 
-- `ip_version` (Number) Internet protocol version of the option. Available versions are `4` or `6`. The default value is `4`.
+- `ip_version` (Number) Internet protocol version of the option. Available versions are `4` and `6`. The default value is `4`.
 
 
 <a id="nestedblock--fixed_ip"></a>
@@ -88,8 +87,8 @@ Optional:
 
 Optional:
 
-- `ip_address` (String) Specific address to assign, for example `192.168.1.10`. If not specified, it allocates one from the subnet.
-- `subnet_id` (String) Unique identifier of the subnet the address is allocated from. If not specified, selects a suitable subnet of the network. Retrieved from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource.
+- `ip_address` (String) Specific address to assign, for example, `192.168.1.10`. If not specified, an address is allocated automatically from the subnet specified in `subnet_id`. Specify at least one of `subnet_id` and `ip_address`.
+- `subnet_id` (String) Unique identifier of the subnet from which the address is allocated. If not specified, the subnet that contains `ip_address` is used. Specify at least one of `subnet_id` and `ip_address`. You can retrieve the subnet ID from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource.
 
 
 <a id="nestedatt--all_fixed_ips"></a>
@@ -123,7 +122,7 @@ import {
 #### Required
 
 - `id` (String) Unique identifier of the port, for example, `b311ce58-2658-46b5-b733-7a0f418703f2`. To get the port ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ the **Ports** tab ⟶ copy the ID of the required port.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the port is located, for example, `ru-6`. To get the pool, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page. The pool is under the network name, before the ID. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 
 ### In Terraform 1.5.0 and later

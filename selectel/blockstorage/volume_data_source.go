@@ -49,7 +49,7 @@ func (d *volumeDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 	docs := schemadoc.DataSource{Name: "network volume", Location: volumeLocation}
 	byID := schemadoc.ConflictsWith("volume_id")
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a network volume in Cloud Servers. The data source finds the volume by `volume_id` or by any combination of `name`, `status`, and `metadata`. The search must return exactly one network volume. If `volume_id` and search criteria are not specified, there must be exactly one network volume in the specified project and pool. For more information about network volumes, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/).",
+		MarkdownDescription: "Provides information about a network volume in Cloud Servers. The data source finds the volume by `volume_id` or by any combination of `name`, `status`, and `metadata`. The search must return exactly one network volume. If `volume_id` and search criteria are not specified, there must be exactly one network volume in the specified project and pool. For more information about network volumes, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/).",
 		Attributes: map[string]schema.Attribute{
 			"id":         docs.ID(),
 			"project_id": docs.ProjectID(),

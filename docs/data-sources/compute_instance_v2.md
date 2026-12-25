@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_compute_instance_v2"
 description: |-
-  Provides a cloud server in Cloud Servers. This data source finds a cloud server in the project by its ID. For more information about cloud servers, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/about/about-cloud-server/.
+  Provides information about a cloud server in Cloud Servers.
 ---
 
 # selectel_compute_instance_v2
 
-Provides a cloud server in Cloud Servers. This data source finds a cloud server in the project by its ID. For more information about cloud servers, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/about/about-cloud-server/).
+Provides information about a cloud server in Cloud Servers. This data source finds a cloud server in the project by its ID. For more information about cloud servers, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/about/about-cloud-server/).
 
 ## Example Usage
 
@@ -24,7 +24,7 @@ data "selectel_compute_instance_v2" "instance_1" {
 ### Required
 
 - `id` (String) Unique identifier of the cloud server. The format is a lowercase UUID. You can retrieve the cloud server ID from the [selectel_compute_instance_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_instance_v2) resource.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the cloud server is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
 
 ### Read-Only

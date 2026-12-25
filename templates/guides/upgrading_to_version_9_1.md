@@ -159,7 +159,7 @@ The Selectel resources have attributes that the OpenStack schema does not have. 
 | [router](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_router_v2) | `status`, `availability_zones`, `blocked` |
 | [security group](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) | `shared`, `security_group_rules` |
 
-A security group has no `blocked` attribute. Its `shared` attribute reports whether an RBAC policy grants another project access to the group. Manage that access with `selectel_vpc_rbac_policy_v2`, not on the group itself. `security_group_rules` contains the identifiers of the rules that belong to the group.
+A security group has no `blocked` attribute. Its `shared` attribute reports whether an RBAC policy grants the project specified in `project_id` access to the group. Manage that access with `selectel_vpc_rbac_policy_v2`, not on the group itself. `security_group_rules` contains the identifiers of the rules that belong to the group.
 
 #### Attributes that are new and configurable
 

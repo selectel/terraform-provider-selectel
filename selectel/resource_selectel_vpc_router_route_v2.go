@@ -31,7 +31,7 @@ func resourceVPCRouterRouteV2() *schema.Resource {
 		},
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: func() map[string]*schema.Schema {
-				return routerRouteDocs.identitySchema(routerRegionFromControlPanel, map[string]*schema.Schema{
+				return routerDocs.identitySchema(routerRegionFromControlPanel, map[string]*schema.Schema{
 					"router_id": identityAttrSchema(
 						"Unique identifier of the router the route belongs to, for example, `"+exampleResourceID+"`.",
 						routerIDFromControlPanel),
@@ -39,14 +39,14 @@ func resourceVPCRouterRouteV2() *schema.Resource {
 						"Destination CIDR of the route, for example, `10.0.0.0/8`.",
 						routerRouteDestinationFromOpenStackCLI),
 					"next_hop": identityAttrSchema(
-						"IP address of the next hop gateway, for example, `192.168.199.10`.",
+						"IP address of the gateway used as the next hop, for example, `192.168.199.10`.",
 						routerRouteNextHopFromOpenStackCLI),
 				})
 			},
 		},
 		Description: "Creates and manages a single static route of a cloud router using the v2 public API. " +
 			staticRoutesMoreInfo + "\n\n" +
-			"Do not manage the same router with both resources: `selectel_vpc_router_route_v2` and `selectel_vpc_router_routes_v2`.\n\n" +
+			"Do not manage the same router with both this resource and `selectel_vpc_router_routes_v2`.\n\n" +
 			upgradeGuideNote,
 		Schema: routerRouteDocs.withDocsHints(map[string]*schema.Schema{
 			"id": {
@@ -56,7 +56,7 @@ func resourceVPCRouterRouteV2() *schema.Resource {
 					"for example, `" + exampleResourceID + "-route-10.0.0.0/8-192.168.199.10`.",
 			},
 			"project_id": routerRouteDocs.projectIDResourceSchema(),
-			"region":     routerRouteDocs.regionResourceSchema(),
+			"region":     routerDocs.regionResourceSchema(),
 			"router_id": {
 				Type:     schema.TypeString,
 				Required: true,
@@ -76,8 +76,8 @@ func resourceVPCRouterRouteV2() *schema.Resource {
 				Required:     true,
 				ForceNew:     true,
 				ValidateFunc: validation.IsIPAddress,
-				Description: "Next hop IP address for the route, for example, `192.168.199.10`. " +
-					"Must be an address in a subnet connected to one of the router's internal interfaces. " +
+				Description: "IP address of the gateway used as the next hop, for example, `192.168.199.10`. " +
+					"Must be an address in a private subnet connected to one of the router's internal interfaces. " +
 					"Cannot be an address from the router's external gateway subnet.",
 			},
 		}),

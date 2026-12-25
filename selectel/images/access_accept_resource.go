@@ -62,7 +62,7 @@ func (r *accessAcceptResource) Schema(_ context.Context, _ resource.SchemaReques
 			"If the image owner changes the image visibility from `shared`, the access is hidden from the receiving project: Terraform removes the resource from the state and creates it again after the image is shared again.",
 		Attributes: map[string]schema.Attribute{
 			"id":         acceptDocs.ComputedStable(accessID),
-			"project_id": acceptDocs.ProjectID(),
+			"project_id": acceptDocs.ProjectIDOf("project that accepts access"),
 			"region":     acceptDocs.Region(),
 			"image_id": acceptDocs.String(schema.StringAttribute{
 				Required:      true,
@@ -85,7 +85,7 @@ func (r *accessAcceptResource) Schema(_ context.Context, _ resource.SchemaReques
 					schemadoc.RequiresReplace(),
 				},
 			}, schemadoc.Field{
-				Definition: "Unique identifier of the project that received access.",
+				Definition: "Unique identifier of the project that accepts access.",
 				Behavior:   "A project can change only its own access, so the value must match `project_id`. If omitted, the provider uses `project_id`.",
 			}),
 			"status": acceptDocs.String(schema.StringAttribute{
@@ -93,7 +93,7 @@ func (r *accessAcceptResource) Schema(_ context.Context, _ resource.SchemaReques
 				Validators: []validator.String{schemadoc.OneOf(member.StatusAccepted, member.StatusRejected, member.StatusPending)},
 			}, schemadoc.Field{
 				Definition: "Status of the access.",
-				Behavior:   "With `accepted`, the image appears in the default image list of the project.",
+				Behavior:   "With `accepted`, the image appears in the available images list of the project.",
 			}),
 			"created_at": acceptDocs.ComputedStable(accessGranted),
 			"updated_at": acceptDocs.Computed(accessUpdated),

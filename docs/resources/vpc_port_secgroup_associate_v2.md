@@ -1,16 +1,14 @@
 ---
 page_title: "Selectel: selectel_vpc_port_secgroup_associate_v2"
 description: |-
-  Creates and manages the association between security groups and an existing port using the v2 public API. For more information about security groups, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/security-groups/.
-  The resource addresses the port by identifier, never creates or deletes it, and does not manage any of its other attributes. Do not manage the same port with both this resource and the security_group_ids argument of selectel_vpc_port_v2.
-  If you are upgrading from a version earlier than 9.1.0, follow the upgrade guide https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1 to migrate your resources from the OpenStack provider.
+  Creates and manages the association between existing security groups and an existing port using the v2 public API.
 ---
 
 # selectel_vpc_port_secgroup_associate_v2
 
-Creates and manages the association between security groups and an existing port using the v2 public API. For more information about security groups, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/security-groups/).
+Creates and manages the association between existing security groups and an existing port using the v2 public API. For more information about security groups, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/security-groups/).
 
-The resource addresses the port by identifier, never creates or deletes it, and does not manage any of its other attributes. Do not manage the same port with both this resource and the `security_group_ids` argument of `selectel_vpc_port_v2`.
+The resource addresses the port by its identifier. It never creates or deletes the port. It does not manage any other attributes of the port. Do not manage the same port with both this resource and the `security_group_ids` argument of `selectel_vpc_port_v2`.
 
 If you are upgrading from a version earlier than 9.1.0, follow the [upgrade guide](https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1) to migrate your resources from the OpenStack provider.
 
@@ -44,14 +42,17 @@ resource "selectel_vpc_port_secgroup_associate_v2" "associate_2" {
 
 ### Required
 
-- `port_id` (String) Unique identifier of the port. Retrieved from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource. Changing this creates a new port security group association.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new port security group association.
-- `region` (String) Pool where the port security group association is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new port security group association.
-- `security_group_ids` (Set of String) Unique identifiers of the security groups this resource manages on the port. Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource.
+- `port_id` (String) Unique identifier of the port. You can retrieve the port ID from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource. Changing this creates a new port security group association.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new port security group association.
+- `region` (String) Pool where the port is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new port security group association.
+- `security_group_ids` (Set of String) Unique identifiers of the security groups this resource manages on the port. You can retrieve the security group ID from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_secgroup_v2) resource.
 
 ### Optional
 
-- `enforce` (Boolean) Specifies if `security_group_ids` replaces the port's list of security groups or is appended to it. If `false`, deleting the resource removes from the port only the groups listed in `security_group_ids`. If `true`, deleting the resource removes all security groups from the port. The default value is `false`.
+- `enforce` (Boolean) Specifies if `security_group_ids` replaces the security groups of the port or is added to them:
+
+  - `false` (default) — the groups in `security_group_ids` are added to the existing security groups of the port. When the resource is deleted, only these groups are removed from the port.
+  - `true` — the groups in `security_group_ids` replace all security groups of the port. When the resource is deleted, all security groups are removed from the port.
 
 ### Read-Only
 
@@ -81,7 +82,7 @@ import {
 #### Required
 
 - `id` (String) Unique identifier of the port, for example, `b311ce58-2658-46b5-b733-7a0f418703f2`. To get the port ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ the **Ports** tab ⟶ copy the ID of the required port.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the port is located, for example, `ru-6`. To get the pool, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page. The pool is under the network name, before the ID. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 
 ### In Terraform 1.5.0 and later

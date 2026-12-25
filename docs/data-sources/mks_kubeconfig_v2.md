@@ -1,7 +1,7 @@
 ---
 page_title: "Selectel: selectel_mks_kubeconfig_v2"
 description: |-
-  Provides a kubeconfig file and its fields for a cluster in Managed Kubernetes. For more information about connecting to a cluster, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/connect-to-cluster/.
+  Provides a kubeconfig file and its fields for a cluster in Managed Kubernetes.
 ---
 
 # selectel_mks_kubeconfig_v2
@@ -40,7 +40,7 @@ output "kubeconfig" {
 
 ### Optional
 
-- `project_id` (String) Unique identifier of the associated project. The minimum length is `1` character. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project. The minimum length is one character. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 
 ### Read-Only
 

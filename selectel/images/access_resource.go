@@ -50,7 +50,7 @@ func (r *accessResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			"To revoke access, destroy the resource before you change the image visibility. To manage hidden access after the image is shared again, import it: creating it fails because the access already exists.",
 		Attributes: map[string]schema.Attribute{
 			"id":         accessDocs.ComputedStable(accessID),
-			"project_id": accessDocs.ProjectID(),
+			"project_id": accessDocs.ProjectIDOf("project that owns the image"),
 			"region":     accessDocs.Region(),
 			"image_id": accessDocs.String(schema.StringAttribute{
 				Required:      true,
@@ -68,7 +68,7 @@ func (r *accessResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				Definition: "Unique identifier of the project that receives access.",
 				Source:     schemadoc.FromResource("selectel_vpc_project_v2", "project ID"),
 			}),
-			"status":     accessDocs.Computed("Status of the access: `pending`, `accepted`, or `rejected`. A new access is `pending`."),
+			"status":     accessDocs.Computed("Status of the access. Possible values are `pending`, `accepted`, and `rejected`. A new access is `pending`."),
 			"created_at": accessDocs.ComputedStable(accessGranted),
 			"updated_at": accessDocs.Computed(accessUpdated),
 		},

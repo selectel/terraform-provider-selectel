@@ -1,7 +1,7 @@
 ---
 page_title: "Selectel: selectel_compute_servergroup_v2"
 description: |-
-  Creates and manages a placement group in Cloud Servers using the v2 public API. A placement group distributes cloud servers across different hosts. A project can have up to 100 placement groups, and each group can contain up to 15 cloud servers at a time. Changing any argument creates a new placement group. For more information about placement groups, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/placement-groups/about-placement-groups/.
+  Creates and manages a placement group in Cloud Servers using the v2 public API.
 ---
 
 # selectel_compute_servergroup_v2
@@ -30,9 +30,9 @@ resource "selectel_compute_servergroup_v2" "servergroup_1" {
 
 ### Required
 
-- `name` (String) Name of the placement group. The value cannot be empty or start or end with whitespace. The maximum length is `255` characters. Changing this creates a new placement group.
+- `name` (String) Name of the placement group. The value cannot be empty or start or end with whitespace. The maximum length is 255 characters. Changing this creates a new placement group.
 - `policies` (List of String) Placement policy of the placement group. The list must contain exactly one policy. Available values are `anti-affinity` and `soft-anti-affinity`. With `anti-affinity`, cloud server creation fails if no host satisfies the policy. With `soft-anti-affinity`, cloud servers are placed on hosts that already run group members when no separate host is available. Do not set `rules` with `soft-anti-affinity`. Changing this creates a new placement group.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new placement group.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new placement group.
 - `region` (String) Pool where the placement group is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers). Changing this creates a new placement group.
 
 ### Optional

@@ -68,7 +68,7 @@ func resourceVPCNetworkSubnetV2() *schema.Resource {
 				Required:     true,
 				ForceNew:     true,
 				ValidateFunc: validateVPCNetworkSubnetV2CIDR,
-				Description:  "CIDR of the subnet, for example `10.0.0.0/8`.",
+				Description:  "CIDR of the subnet, for example, `10.0.0.0/8`.",
 			},
 			"name": {
 				Type:        schema.TypeString,
@@ -117,7 +117,7 @@ func resourceVPCNetworkSubnetV2() *schema.Resource {
 				Optional:      true,
 				Default:       false,
 				ConflictsWith: []string{"gateway_ip"},
-				Description:   "Specifies whether to create the subnet without a gateway.",
+				Description:   "Specifies if the subnet is created without a gateway.",
 			},
 			"ip_version": {
 				Type:     schema.TypeInt,
@@ -128,7 +128,7 @@ func resourceVPCNetworkSubnetV2() *schema.Resource {
 					vpcNetworkSubnetV2IPVersion4,
 					vpcNetworkSubnetV2IPVersion6,
 				}),
-				Description: "Internet protocol version. Available versions are `4` or `6`.",
+				Description: "Internet protocol version. Available versions are `4` and `6`.",
 			},
 			"enable_dhcp": {
 				Type:        schema.TypeBool,
@@ -152,7 +152,7 @@ func resourceVPCNetworkSubnetV2() *schema.Resource {
 				ForceNew:     true,
 				ValidateFunc: validation.StringInSlice(vpcNetworkSubnetV2IPv6Modes, false),
 				Description: "IPv6 address assignment mode. Requires `ip_version` to be `6`. " +
-					"Available modes are `slaac`, `dhcpv6-stateful`, or `dhcpv6-stateless`.",
+					"Available modes are `slaac`, `dhcpv6-stateful`, and `dhcpv6-stateless`.",
 			},
 			"ipv6_ra_mode": {
 				Type:         schema.TypeString,
@@ -161,7 +161,7 @@ func resourceVPCNetworkSubnetV2() *schema.Resource {
 				ForceNew:     true,
 				ValidateFunc: validation.StringInSlice(vpcNetworkSubnetV2IPv6Modes, false),
 				Description: "IPv6 router advertisement mode. Requires `ip_version` to be `6`. " +
-					"Available modes are `slaac`, `dhcpv6-stateful`, or `dhcpv6-stateless`.",
+					"Available modes are `slaac`, `dhcpv6-stateful`, and `dhcpv6-stateless`.",
 			},
 			"tags": {
 				Type:        schema.TypeSet,
