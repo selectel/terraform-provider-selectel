@@ -49,6 +49,8 @@ Blocks: map[string]schema.Block{
    - Фильтр data source: `Filter(what, field, validators...)` — Optional и Computed,
      с предложением «If omitted, the data source returns the <what> of the selected …».
      Для фильтра другого вида это предложение даёт `IfOmitted(what)`.
+   - Выбор последнего из найденных объектов в data source: `MostRecent()`. При равном
+     времени создания реализация должна выбирать объект с наименьшим ID.
    У ресурса и data source с одним существительным описания совпадают дословно.
 3. Остальные атрибуты оборачивайте в `String`, `Int64`, `Bool`, `Map`, `Set` или `List`
    **после** того, как заданы validators, default и plan modifiers.

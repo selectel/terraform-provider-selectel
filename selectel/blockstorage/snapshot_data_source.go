@@ -64,10 +64,7 @@ func (d *snapshotDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 				Behavior:   "The data source filters snapshots by this source volume.",
 				Source:     schemadoc.FromDataSource("selectel_compute_volume_v3", "source volume ID"),
 			}, schemadoc.UUID()),
-			"most_recent": schema.BoolAttribute{
-				Optional:            true,
-				MarkdownDescription: "Specifies if the most recent matching snapshot is selected. If omitted or `false`, multiple matches cause an error. If multiple snapshots share the most recent timestamp, the snapshot with the lexicographically smallest UUID is selected.",
-			},
+			"most_recent": docs.MostRecent(),
 			"description": docs.Computed("Snapshot description."),
 			"size":        schema.Int64Attribute{Computed: true, Description: "Snapshot size in GB."},
 			"metadata":    schema.MapAttribute{Computed: true, ElementType: types.StringType, Description: "Custom key-value pairs of the snapshot."},

@@ -305,6 +305,47 @@ func TestObjectExactlyOneOf(t *testing.T) {
 	}
 }
 
+func TestListExactlyOneOf(t *testing.T) {
+	choice := schemadoc.ExactlyOneOf("network", "network_mode")
+	network := schemadoc.Resource{Name: "cloud server"}.List(schema.ListAttribute{
+		Optional: true, ElementType: types.StringType, Validators: []validator.List{choice},
+	}, schemadoc.Field{Definition: "Networks."})
+	assert.Equal(t, "Networks. Specify either `network` or `network_mode`, but not both.", network.MarkdownDescription)
+
+	s := schema.Schema{Attributes: map[string]schema.Attribute{"network": network, "network_mode": schema.StringAttribute{Optional: true}}}
+	listType := tftypes.List{ElementType: tftypes.String}
+	for name, tt := range map[string]struct {
+		network types.List
+		mode    any
+		wantErr bool
+	}{
+		"only the list is accepted":            {network: types.ListValueMust(types.StringType, []attr.Value{types.StringValue("net")})},
+		"both are rejected":                    {network: types.ListValueMust(types.StringType, []attr.Value{types.StringValue("net")}), mode: "auto", wantErr: true},
+		"neither is rejected":                  {network: types.ListNull(types.StringType), wantErr: true},
+		"an unknown value delays the decision": {network: types.ListValueMust(types.StringType, []attr.Value{types.StringValue("net")}), mode: tftypes.UnknownValue},
+	} {
+		t.Run(name, func(t *testing.T) {
+			list, err := tt.network.ToTerraformValue(context.Background())
+			require.NoError(t, err)
+			raw := tftypes.NewValue(tftypes.Object{AttributeTypes: map[string]tftypes.Type{"network": listType, "network_mode": tftypes.String}},
+				map[string]tftypes.Value{"network": list, "network_mode": tftypes.NewValue(tftypes.String, tt.mode)})
+			var response validator.ListResponse
+			network.Validators[0].ValidateList(context.Background(), validator.ListRequest{
+				Path: path.Root("network"), PathExpression: path.MatchRoot("network"), ConfigValue: tt.network, Config: tfsdk.Config{Schema: s, Raw: raw},
+			}, &response)
+			assert.Equal(t, tt.wantErr, response.Diagnostics.HasError(), "%v", response.Diagnostics)
+		})
+	}
+}
+
+func TestMostRecent(t *testing.T) {
+	attribute := schemadoc.DataSource{Name: "snapshot"}.MostRecent()
+	assert.True(t, attribute.Optional)
+	assert.False(t, attribute.Computed)
+	assert.Equal(t, "Specifies if the most recently created matching snapshot is selected. If omitted or `false`, multiple matches cause an error. "+
+		"If multiple snapshots share the most recent timestamp, the snapshot with the lexicographically smallest UUID is selected.", attribute.MarkdownDescription)
+}
+
 func TestEnumInDataSource(t *testing.T) {
 	// Adding a format changes both the accepted configuration and its documentation.
 	for _, formats := range [][]string{{"raw"}, {"raw", "qcow2"}, {"raw", "qcow2", "vmdk"}} {

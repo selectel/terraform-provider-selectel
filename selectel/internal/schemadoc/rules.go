@@ -132,8 +132,10 @@ func AtLeast(minimum int64) validator.Int64 {
 type relationValidator interface {
 	validator.Bool
 	validator.Int64
+	validator.List
 	validator.Map
 	validator.Object
+	validator.Set
 	validator.String
 }
 

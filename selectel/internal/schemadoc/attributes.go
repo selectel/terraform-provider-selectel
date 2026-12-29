@@ -159,6 +159,16 @@ func (d DataSource) IfOmitted(what string) string {
 	return "If omitted, the data source returns the " + what + " of the selected " + d.Name + "."
 }
 
+// MostRecent lets a search that finds several objects select the one created
+// last. The data source breaks ties by the smallest ID, so the choice is stable.
+func (d DataSource) MostRecent() dsschema.BoolAttribute {
+	return d.Bool(dsschema.BoolAttribute{Optional: true}, Field{
+		Definition: "Specifies if the most recently created matching " + d.Name + " is selected.",
+		Behavior: "If omitted or `false`, multiple matches cause an error. " +
+			"If multiple " + d.Name + "s share the most recent timestamp, the " + d.Name + " with the lexicographically smallest UUID is selected.",
+	})
+}
+
 // Timeouts are the operation timeouts used when the timeouts block omits them.
 // A zero duration leaves the operation out of the block.
 type Timeouts struct {

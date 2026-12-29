@@ -335,7 +335,10 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			"network": docs.ListNested(schema.ListNestedAttribute{
 				Optional: true, Computed: true,
 				PlanModifiers: []planmodifier.List{listplanmodifier.UseStateForUnknown()},
-				Validators:    []validator.List{schemadoc.DescribeList(listvalidator.SizeAtLeast(1), "The list must contain at least one item.")},
+				Validators: []validator.List{
+					schemadoc.DescribeList(listvalidator.SizeAtLeast(1), "The list must contain at least one item."),
+					schemadoc.ExactlyOneOf("network", "network_mode"),
+				},
 				NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
 					"uuid": docs.String(schema.StringAttribute{
 						Optional: true, Computed: true, PlanModifiers: keep,
@@ -373,7 +376,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				}},
 			}, schemadoc.Field{
 				Definition: "Network interfaces attached to the cloud server.",
-				Behavior: "Specify either `network` or `network_mode`, but not both. Each item must specify at least one of `uuid`, `name`, or `port`. " +
+				Behavior: "Each item must specify at least one of `uuid`, `name`, or `port`. " +
 					"On creation, network interfaces are attached in the listed order. " +
 					"Adding an item that does not match an existing network interface replaces the cloud server, whereas reordering or removing items does not replace the cloud server or detach its interfaces. " +
 					"Interfaces attached separately, for example, with the [selectel_compute_interface_attach_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_interface_attach_v2) resource, are not listed here. " +
@@ -381,11 +384,11 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			}),
 			"network_mode": docs.String(schema.StringAttribute{
 				Optional:      true,
-				Validators:    []validator.String{schemadoc.OneOf(networkAuto, networkNone)},
+				Validators:    []validator.String{schemadoc.OneOf(networkAuto, networkNone), schemadoc.ExactlyOneOf("network", "network_mode")},
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Automatic network allocation mode used instead of `network`.",
-				Behavior: "This argument conflicts with `network`. Use `none` to create a cloud server without network interfaces, or `auto` to let the API select a network automatically. Import does not restore this argument. " +
+				Behavior: "Use `none` to create a cloud server without network interfaces, or `auto` to let the API select a network automatically. Import does not restore this argument. " +
 					"After import, leave it unset and use `network` instead. Otherwise, the cloud server is replaced.",
 			}),
 			"access_ip_v4": docs.Computed("IPv4 access address of the cloud server."),

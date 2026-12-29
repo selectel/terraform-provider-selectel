@@ -43,13 +43,10 @@ type imageDataModel struct {
 func (d *imageDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	docs := schemadoc.DataSource{Name: "image"}
 	attributes := map[string]schema.Attribute{
-		"id":         docs.ID(),
-		"project_id": docs.ProjectID(),
-		"region":     docs.Region(),
-		"most_recent": schema.BoolAttribute{
-			Optional:            true,
-			MarkdownDescription: "Specifies if the data source selects the image with the latest `created_at` timestamp when several images match. If multiple images share the most recent timestamp, the image with the lexicographically smallest `id` is selected. If omitted or `false`, the search must return exactly one image.",
-		},
+		"id":          docs.ID(),
+		"project_id":  docs.ProjectID(),
+		"region":      docs.Region(),
+		"most_recent": docs.MostRecent(),
 		"protected":   schema.BoolAttribute{Computed: true, Description: "Whether the image is protected from deletion."},
 		"min_disk_gb": schema.Int64Attribute{Computed: true, Description: "Minimum disk size in GB required to boot the image."},
 		"min_ram_mb":  schema.Int64Attribute{Computed: true, Description: "Minimum RAM in MB required to boot the image."},
