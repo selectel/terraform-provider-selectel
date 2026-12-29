@@ -18,7 +18,7 @@ var vpcSecGroupDataSourceDocs = dataSourceDocs{Name: "security group"}
 func dataSourceVPCSecGroupV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCSecGroupV2Read,
-		Description: "Provides a security group. " +
+		Description: "Provides information about a security group in Cloud Servers. The search must return exactly one security group. " +
 			securityGroupsMoreInfo + "\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{
@@ -64,7 +64,7 @@ func dataSourceVPCSecGroupV2() *schema.Resource {
 			"shared": {
 				Type:        schema.TypeBool,
 				Computed:    true,
-				Description: "Specifies if another project has been granted access to this group.",
+				Description: "Specifies if an RBAC policy grants the project specified in `project_id` access to the security group.",
 			},
 			"security_group_rules": {
 				Type:        schema.TypeList,

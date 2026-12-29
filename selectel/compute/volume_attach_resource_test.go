@@ -1,7 +1,10 @@
 package compute
 
 import (
+	"context"
 	"net/http"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -9,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	sdk "github.com/selectel/compute-go/pkg/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -340,7 +344,7 @@ func TestVolumeAttachDelete(t *testing.T) {
 		f := newFakeAPI(t)
 		detaching(f, 1_000_000)
 		state := volumeAttachState()
-		state.Timeouts = attachTimeoutsValue("", "50ms")
+		state.Timeouts = attachTimeoutsValue("", "200ms")
 
 		started := time.Now()
 		diags := deleteResource(t, volumeAttach(f), state)
@@ -350,6 +354,52 @@ func TestVolumeAttachDelete(t *testing.T) {
 		assert.Contains(t, diags[0].Detail(), "the last detach request was refused", "the error tells why the request never passed")
 		assert.Regexp(t, "task_state (detaching|rebooting)", diags[0].Detail())
 	})
+}
+
+// expiringContext expires in two steps: Err reports the deadline at once, and
+// Done closes later. A real deadline does both at the same moment, so whether
+// the wait sees the request that the deadline cut off is a matter of chance.
+type expiringContext struct {
+	context.Context
+	expired atomic.Bool
+	done    chan struct{}
+}
+
+func (c *expiringContext) Done() <-chan struct{} { return c.done }
+
+func (c *expiringContext) Err() error {
+	if c.expired.Load() {
+		return context.DeadlineExceeded
+	}
+
+	return nil
+}
+
+func TestDetachReportsTheLastRefusal(t *testing.T) {
+	parent, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	ctx := &expiringContext{Context: parent, done: make(chan struct{})}
+	requests := 0
+	finish := sync.OnceFunc(func() { close(ctx.done) })
+
+	err := detach(ctx, time.Millisecond, "port", func() error {
+		requests++
+		switch requests {
+		case 1:
+			return &sdk.Error{Kind: sdk.KindInvalidRequest, StatusCode: http.StatusBadRequest, Message: "Instance is in task_state rebooting"}
+		case 2:
+			ctx.expired.Store(true)
+		default:
+			// The result of the second request is recorded by now.
+			finish()
+		}
+
+		return &sdk.Error{Kind: sdk.KindTimeout, Message: "the request timed out", Err: context.DeadlineExceeded}
+	}, func() error { return nil })
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "the last detach request was refused")
+	assert.Contains(t, err.Error(), "task_state rebooting")
+	assert.NotContains(t, err.Error(), "deadline exceeded", "a request that the deadline cut off is not a refusal")
 }
 
 func TestVolumeAttachImport(t *testing.T) {

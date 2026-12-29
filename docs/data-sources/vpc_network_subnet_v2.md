@@ -1,13 +1,12 @@
 ---
 page_title: "Selectel: selectel_vpc_network_subnet_v2"
 description: |-
-  Provides a subnet of a private network. For more information about private network subnets, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/cloud-networks/private-networks-and-subnets/.
-  If you are upgrading from a version earlier than 9.1.0, follow the upgrade guide https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1 to migrate your resources from the OpenStack provider.
+  Provides information about a subnet of a private network in Cloud Servers.
 ---
 
 # selectel_vpc_network_subnet_v2
 
-Provides a subnet of a private network. For more information about private network subnets, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/private-networks-and-subnets/).
+Provides information about a subnet of a private network in Cloud Servers. The search must return exactly one subnet. For more information about private network subnets, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/private-networks-and-subnets/).
 
 If you are upgrading from a version earlier than 9.1.0, follow the [upgrade guide](https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1) to migrate your resources from the OpenStack provider.
 
@@ -26,18 +25,18 @@ data "selectel_vpc_network_subnet_v2" "subnet_1" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the subnet is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 
 ### Optional
 
-- `cidr` (String) CIDR of the subnet, for example `192.168.1.0/24`.
+- `cidr` (String) CIDR of the subnet, for example, `192.168.1.0/24`.
 - `description` (String) Description of the subnet.
 - `enable_dhcp` (Boolean) Specifies if DHCP is enabled for the subnet.
-- `gateway_ip` (String) Gateway of the subnet, for example `192.168.1.1`.
-- `ip_version` (Number) Internet protocol version. Available versions are `4` or `6`.
-- `ipv6_address_mode` (String) IPv6 address assignment mode. Available modes are `slaac`, `dhcpv6-stateful`, or `dhcpv6-stateless`.
-- `ipv6_ra_mode` (String) IPv6 router advertisement mode. Available modes are `slaac`, `dhcpv6-stateful`, or `dhcpv6-stateless`.
+- `gateway_ip` (String) Gateway of the subnet, for example, `192.168.1.1`.
+- `ip_version` (Number) Internet protocol version. Available versions are `4` and `6`.
+- `ipv6_address_mode` (String) IPv6 address assignment mode. Available modes are `slaac`, `dhcpv6-stateful`, and `dhcpv6-stateless`.
+- `ipv6_ra_mode` (String) IPv6 router advertisement mode. Available modes are `slaac`, `dhcpv6-stateful`, and `dhcpv6-stateless`.
 - `name` (String) Name of the subnet.
 - `network_id` (String) Unique identifier of the parent network. To get the network ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ copy the ID under the network name.
 - `subnet_id` (String) Unique identifier of the subnet. To get the subnet ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ the **Subnets** tab ⟶ copy the ID of the required subnet.

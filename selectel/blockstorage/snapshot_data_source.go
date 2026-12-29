@@ -41,7 +41,7 @@ type snapshotDataModel struct {
 func (d *snapshotDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	docs := schemadoc.DataSource{Name: "snapshot", Location: volumeLocation}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a network volume snapshot in Cloud Servers. The data source filters snapshots by name, status, or source volume. Multiple matches cause an error unless `most_recent` is `true`. For more information about snapshots, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/snapshots/).",
+		MarkdownDescription: "Provides information about a network volume snapshot in Cloud Servers. The data source filters snapshots by name, status, or source volume. Multiple matches cause an error unless `most_recent` is `true`. For more information about snapshots, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/snapshots/).",
 		Attributes: map[string]schema.Attribute{
 			"id":         docs.ID(),
 			"project_id": docs.ProjectID(),
@@ -49,7 +49,7 @@ func (d *snapshotDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 			"name": docs.Filter("name", schemadoc.Field{
 				Definition: "Exact snapshot name to search for.",
 				Source:     schemadoc.FromOpenStackCLI("snapshot name", "openstack volume snapshot list", "Name"),
-			}, schemadoc.LengthAtLeast(1)),
+			}, schemadoc.NonEmpty()),
 			"status": docs.Filter("status", schemadoc.Field{
 				Definition: "Exact API status to search for.",
 				Behavior:   "Use a lowercase value, for example, `available`.",
@@ -58,19 +58,16 @@ func (d *snapshotDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 					Title: "snapshot statuses",
 					URL:   "https://docs.selectel.ru/en/cloud-servers/volumes/snapshots/#snapshot-statuses",
 				},
-			}, schemadoc.LengthAtLeast(1)),
+			}, schemadoc.NonEmpty()),
 			"volume_id": docs.Filter("source volume ID", schemadoc.Field{
 				Definition: "Unique identifier of the source network volume.",
 				Behavior:   "The data source filters snapshots by this source volume.",
 				Source:     schemadoc.FromDataSource("selectel_compute_volume_v3", "source volume ID"),
 			}, schemadoc.UUID()),
-			"most_recent": schema.BoolAttribute{
-				Optional:            true,
-				MarkdownDescription: "Specifies if the most recent matching snapshot is selected. If omitted or `false`, multiple matches cause an error. Equal timestamps are resolved by the lexicographically smallest UUID.",
-			},
+			"most_recent": docs.MostRecent(),
 			"description": docs.Computed("Snapshot description."),
 			"size":        schema.Int64Attribute{Computed: true, Description: "Snapshot size in GB."},
-			"metadata":    schema.MapAttribute{Computed: true, ElementType: types.StringType, Description: "Snapshot metadata returned by the API."},
+			"metadata":    schema.MapAttribute{Computed: true, ElementType: types.StringType, Description: "Custom key-value pairs of the snapshot."},
 		},
 	}
 }

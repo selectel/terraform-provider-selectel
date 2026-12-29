@@ -194,7 +194,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			}, schemadoc.Field{Definition: "Name of the cloud server.", Behavior: "Changing this renames the cloud server in place."}),
 			"flavor_id": docs.String(schema.StringAttribute{
 				Optional: true, Computed: true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Unique identifier of the flavor.",
 				Behavior: "Set either `flavor_id` or `flavor_name`. If you set both, they must refer to the same flavor. " +
@@ -203,7 +203,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			}),
 			"flavor_name": docs.String(schema.StringAttribute{
 				Optional: true, Computed: true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Name of the flavor.",
 				Behavior: "Set either `flavor_id` or `flavor_name`. If you set both, they must refer to the same flavor. The name must match exactly one flavor. " +
@@ -224,7 +224,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			}),
 			"image_name": docs.String(schema.StringAttribute{
 				Optional: true, Computed: true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Name of the image written to the local disk of the cloud server.",
 				Behavior: "This argument conflicts with a bootable network volume in `block_device`. If you also set `image_id`, both arguments must refer to the same image. " +
@@ -266,14 +266,14 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			}, schemadoc.Field{Definition: "Specifies if the cloud server receives its metadata from a configuration drive."}),
 			"user_data": docs.String(schema.StringAttribute{
 				Optional: true, Sensitive: true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Cloud-init script or configuration passed to the cloud server as user data.",
 				Behavior:   "Plain text is automatically Base64-encoded, while values that are already Base64-encoded are sent as is. Changing or removing this argument updates the cloud server in place without a restart and takes effect on the next boot that runs cloud-init. Changes made outside Terraform appear in the plan. On import, valid UTF-8 data is restored as plain text and binary data is restored as Base64.",
 			}),
 			"admin_pass_wo": docs.String(schema.StringAttribute{
 				Optional: true, Sensitive: true, WriteOnly: true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Administrator password for the cloud server.",
 				Behavior: "This write-only argument is not stored in state and requires Terraform " + minTerraformWO + " or later. " +
@@ -317,8 +317,9 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				Default: schemadoc.StaticBool(false),
 			}, schemadoc.Field{
 				Definition: "Specifies if the cloud server is preemptible.",
-				Behavior:   "You can toggle this argument in place. After preemptible mode is disabled, you may not be able to re-enable it until the time in `preemptible_forbidden_until`.",
-				Concept:    schemadoc.Link{Title: "Preemptible cloud servers", URL: preemptibleDocsURL},
+				Behavior: "You can toggle this argument in place. After preemptible mode is disabled, you may not be able to re-enable it until the time in `preemptible_forbidden_until`. " +
+					"After import, set this argument to match the cloud server. Otherwise, the default value disables preemptible mode on the next apply.",
+				Concept: schemadoc.Link{Title: "Preemptible cloud servers", URL: preemptibleDocsURL},
 			}),
 			"preemptible_forbidden_until": docs.Computed(
 				"Time until which preemptible mode cannot be re-enabled for the cloud server. The value is empty when there is no restriction."),
@@ -328,12 +329,16 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				Validators: []validator.String{schemadoc.OneOf(powerActive, powerShutoff, powerPaused, powerShelved)},
 			}, schemadoc.Field{
 				Definition: "Power state of the cloud server.",
-				Behavior:   "Changing this value starts, stops, pauses, shelves, or unshelves the cloud server in place. `shelved_offloaded` is supported only for cloud servers that boot from a network volume.",
+				Behavior: "Changing this value starts, stops, pauses, shelves, or unshelves the cloud server in place. `shelved_offloaded` is supported only for cloud servers that boot from a network volume. " +
+					"After import, set this argument to match the cloud server. Otherwise, the default value starts the cloud server on the next apply.",
 			}),
 			"network": docs.ListNested(schema.ListNestedAttribute{
 				Optional: true, Computed: true,
 				PlanModifiers: []planmodifier.List{listplanmodifier.UseStateForUnknown()},
-				Validators:    []validator.List{schemadoc.DescribeList(listvalidator.SizeAtLeast(1), "The list must contain at least one item.")},
+				Validators: []validator.List{
+					schemadoc.DescribeList(listvalidator.SizeAtLeast(1), "The list must contain at least one item."),
+					schemadoc.ExactlyOneOf("network", "network_mode"),
+				},
 				NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
 					"uuid": docs.String(schema.StringAttribute{
 						Optional: true, Computed: true, PlanModifiers: keep,
@@ -345,7 +350,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 					}),
 					"name": docs.String(schema.StringAttribute{
 						Optional: true, Computed: true, PlanModifiers: keep,
-						Validators: []validator.String{nonEmpty()},
+						Validators: []validator.String{schemadoc.NonEmpty()},
 					}, schemadoc.Field{
 						Definition: "Name of the network.",
 						Behavior:   sameNetwork + " The name must match exactly one network.",
@@ -371,18 +376,20 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				}},
 			}, schemadoc.Field{
 				Definition: "Network interfaces attached to the cloud server.",
-				Behavior: "Set either `network` or `network_mode`. Each item must specify at least one of `uuid`, `name`, or `port`. " +
+				Behavior: "Each item must specify at least one of `uuid`, `name`, or `port`. " +
 					"On creation, network interfaces are attached in the listed order. " +
 					"Adding an item that does not match an existing network interface replaces the cloud server, whereas reordering or removing items does not replace the cloud server or detach its interfaces. " +
-					"Interfaces attached separately, for example, with the [selectel_compute_interface_attach_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_interface_attach_v2) resource, are not listed here.",
+					"Interfaces attached separately, for example, with the [selectel_compute_interface_attach_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_interface_attach_v2) resource, are not listed here. " +
+					"Import is an exception: it lists every attached interface, including interfaces attached separately. After import, you can keep any subset of these interfaces in any order without replacing the cloud server.",
 			}),
 			"network_mode": docs.String(schema.StringAttribute{
 				Optional:      true,
-				Validators:    []validator.String{schemadoc.OneOf(networkAuto, networkNone)},
+				Validators:    []validator.String{schemadoc.OneOf(networkAuto, networkNone), schemadoc.ExactlyOneOf("network", "network_mode")},
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Automatic network allocation mode used instead of `network`.",
-				Behavior:   "This argument conflicts with `network`. Use `none` to create a cloud server without network interfaces, or `auto` to let the API select a network automatically. Import does not restore this argument.",
+				Behavior: "Use `none` to create a cloud server without network interfaces, or `auto` to let the API select a network automatically. Import does not restore this argument. " +
+					"After import, leave it unset and use `network` instead. Otherwise, the cloud server is replaced.",
 			}),
 			"access_ip_v4": docs.Computed("IPv4 access address of the cloud server."),
 			"access_ip_v6": docs.Computed("IPv6 access address of the cloud server."),
@@ -430,7 +437,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 					}, schemadoc.Field{Definition: "File system of a blank local device."}),
 					"volume_type": docs.String(schema.StringAttribute{
 						Optional:   true,
-						Validators: []validator.String{nonEmpty()},
+						Validators: []validator.String{schemadoc.NonEmpty()},
 					}, schemadoc.Field{
 						Definition: "Volume type for the network volume.",
 						Behavior:   "Import stores the exact type name returned by the API, for example, `fast.ru-9a`. After import, specify that exact name rather than a regional alias or UUID to avoid replacing the cloud server.",
@@ -449,7 +456,9 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				Definition: "Block devices attached to the cloud server at creation.",
 				Behavior: "A bootable network volume (`destination_type = \"volume\"` and `boot_index = 0`) conflicts with `image_id` and `image_name`. " +
 					"Flavors without a local disk require booting from a network volume, while flavors with a local disk boot only from an image on the local disk. " +
-					"Import restores only the bootable network volume. Manage additional network volumes with the [selectel_compute_volume_attach_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_volume_attach_v2) resource.",
+					"Import restores only the bootable network volume with `source_type = \"image\"`, `destination_type = \"volume\"`, `boot_index = 0`, and the actual `uuid`, `volume_size`, `volume_type`, and `delete_on_termination` values. " +
+					"After import, match these values or omit `block_device` to avoid replacing the cloud server. " +
+					"Manage additional network volumes with the [selectel_compute_volume_attach_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_volume_attach_v2) resource.",
 			}),
 			"scheduler_hints": schema.SingleNestedAttribute{
 				Optional:            true,

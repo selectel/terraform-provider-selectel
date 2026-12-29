@@ -21,7 +21,7 @@ var vpcPortDataSourceDocs = dataSourceDocs{Name: "port"}
 func dataSourceVPCPortV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCPortV2Read,
-		Description: "Provides a port. " +
+		Description: "Provides information about a port in Cloud Servers. The search must return exactly one port. " +
 			portsMoreInfo + "\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{
@@ -77,13 +77,14 @@ func dataSourceVPCPortV2() *schema.Resource {
 				Optional:     true,
 				Computed:     true,
 				ValidateFunc: validation.IsMACAddress,
-				Description:  "MAC address of the port, for example `fa:16:3e:4c:2c:30`.",
+				Description:  "MAC address of the port, for example, `fa:16:3e:4c:2c:30`.",
 			},
 			"status": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "Status of the port. Available statuses are `ACTIVE` or `DOWN`.",
+				Type:     schema.TypeString,
+				Optional: true,
+				Computed: true,
+				Description: "Status of the port to search for. Possible values are `ACTIVE` and `DOWN`. " +
+					"If omitted, the data source returns the status of the selected port.",
 			},
 			"dns_name": {
 				Type:        schema.TypeString,
@@ -95,13 +96,14 @@ func dataSourceVPCPortV2() *schema.Resource {
 				Type:         schema.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.IsIPAddress,
-				Description:  "Address among the port fixed IP addresses, for example `192.168.1.10`.",
+				Description:  "One of the fixed IP addresses of the port, for example, `192.168.1.10`.",
 			},
 			"security_group_ids": {
-				Type:        schema.TypeSet,
-				Optional:    true,
-				Elem:        &schema.Schema{Type: schema.TypeString},
-				Description: "Unique identifiers of security groups of which the port must have at least one assigned.",
+				Type:     schema.TypeSet,
+				Optional: true,
+				Elem:     &schema.Schema{Type: schema.TypeString},
+				Description: "Unique identifiers of security groups, at least one of which must be assigned to the port. " +
+					secGroupIDFromControlPanel,
 			},
 			"tags": {
 				Type:        schema.TypeSet,
@@ -109,7 +111,7 @@ func dataSourceVPCPortV2() *schema.Resource {
 				Elem:        &schema.Schema{Type: schema.TypeString},
 				Description: "Tags of the port.",
 			},
-			"all_fixed_ips": vpcComputedFixedIPsSchema("All fixed IPs of the port."),
+			"all_fixed_ips": vpcComputedFixedIPsSchema("All fixed IP addresses of the port."),
 			"all_security_group_ids": {
 				Type:        schema.TypeSet,
 				Computed:    true,

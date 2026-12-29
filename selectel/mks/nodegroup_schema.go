@@ -99,7 +99,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			"project_id": nodegroupDocs.String(schema.StringAttribute{
 				Optional:   true,
 				Computed:   true,
-				Validators: []validator.String{schemadoc.LengthAtLeast(1)},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 				PlanModifiers: []planmodifier.String{
 					sameProjectID,
 					stringplanmodifier.UseStateForUnknown(),
@@ -109,7 +109,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			"pool": nodegroupDocs.Region(),
 			"segment": nodegroupDocs.String(schema.StringAttribute{
 				Required:      true,
-				Validators:    []validator.String{schemadoc.LengthAtLeast(1)},
+				Validators:    []validator.String{schemadoc.NonEmpty()},
 				PlanModifiers: []planmodifier.String{schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Pool segment where all nodes of the node group are located, for example, `ru-7a`. " +
@@ -311,7 +311,7 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			"cidr": nodegroupDocs.String(schema.StringAttribute{
 				Optional:      true,
 				Computed:      true,
-				Validators:    []validator.String{schemadoc.LengthAtLeast(1), schemadoc.AlsoRequires("dedicated_nodegroup_config")},
+				Validators:    []validator.String{schemadoc.NonEmpty(), schemadoc.AlsoRequires("dedicated_nodegroup_config")},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "Subnet of the nodes of a dedicated node group in CIDR notation, for example, `10.2.0.0/24`.",
@@ -322,6 +322,10 @@ func (r *nodegroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 			}),
 			"status": nodegroupDocs.String(computedString(), schemadoc.Field{
 				Definition: "Status of the node group.",
+				Concept: schemadoc.Link{
+					Title: "node group statuses",
+					URL:   "https://docs.selectel.ru/en/managed-kubernetes/node-groups/node-group-statuses/",
+				},
 			}),
 			"nodes": schema.ListNestedAttribute{
 				Computed:            true,

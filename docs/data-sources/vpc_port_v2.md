@@ -1,13 +1,12 @@
 ---
 page_title: "Selectel: selectel_vpc_port_v2"
 description: |-
-  Provides a port. For more information about ports, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/cloud-networks/ports/.
-  If you are upgrading from a version earlier than 9.1.0, follow the upgrade guide https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1 to migrate your resources from the OpenStack provider.
+  Provides information about a port in Cloud Servers.
 ---
 
 # selectel_vpc_port_v2
 
-Provides a port. For more information about ports, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/ports/).
+Provides information about a port in Cloud Servers. The search must return exactly one port. For more information about ports, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/ports/).
 
 If you are upgrading from a version earlier than 9.1.0, follow the [upgrade guide](https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1) to migrate your resources from the OpenStack provider.
 
@@ -26,7 +25,7 @@ data "selectel_vpc_port_v2" "port_1" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the port is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 
 ### Optional
@@ -36,18 +35,18 @@ data "selectel_vpc_port_v2" "port_1" {
 - `device_id` (String) Unique identifier of the device the port is attached to.
 - `device_owner` (String) Owner of the device the port is attached to.
 - `dns_name` (String) DNS name of the port. Learn more about [Private DNS](https://docs.selectel.ru/en/cloud-servers/private-dns/).
-- `fixed_ip` (String) Address among the port fixed IP addresses, for example `192.168.1.10`.
-- `mac_address` (String) MAC address of the port, for example `fa:16:3e:4c:2c:30`.
+- `fixed_ip` (String) One of the fixed IP addresses of the port, for example, `192.168.1.10`.
+- `mac_address` (String) MAC address of the port, for example, `fa:16:3e:4c:2c:30`.
 - `name` (String) Name of the port.
 - `network_id` (String) Unique identifier of the network the port belongs to. To get the network ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ copy the ID under the network name.
 - `port_id` (String) Unique identifier of the port. To get the port ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ the **Ports** tab ⟶ copy the ID of the required port.
-- `security_group_ids` (Set of String) Unique identifiers of security groups of which the port must have at least one assigned.
-- `status` (String) Status of the port. Available statuses are `ACTIVE` or `DOWN`.
+- `security_group_ids` (Set of String) Unique identifiers of security groups, at least one of which must be assigned to the port. To get the security group ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Security groups** ⟶ copy the ID in the card of the required security group.
+- `status` (String) Status of the port to search for. Possible values are `ACTIVE` and `DOWN`. If omitted, the data source returns the status of the selected port.
 - `tags` (Set of String) Tags of the port.
 
 ### Read-Only
 
-- `all_fixed_ips` (List of Object) All fixed IPs of the port. (see [below for nested schema](#nestedatt--all_fixed_ips))
+- `all_fixed_ips` (List of Object) All fixed IP addresses of the port. (see [below for nested schema](#nestedatt--all_fixed_ips))
 - `all_security_group_ids` (Set of String) All unique identifiers of security groups assigned to the port.
 - `all_tags` (Set of String) All tags of the port.
 - `allowed_address_pairs` (Set of Object) Additional IP and MAC address pairs allowed on the port. (see [below for nested schema](#nestedatt--allowed_address_pairs))

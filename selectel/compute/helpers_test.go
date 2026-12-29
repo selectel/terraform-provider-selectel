@@ -247,6 +247,17 @@ func validateConfig[M any](t *testing.T, r resource.Resource, config M) diag.Dia
 				diags.Append(response.Diagnostics...)
 			}
 		}
+		if attribute, ok := attribute.(interface{ ListValidators() []validator.List }); ok {
+			var value types.List
+			require.False(t, raw.GetAttribute(ctx, at, &value).HasError())
+			for _, rule := range attribute.ListValidators() {
+				var response validator.ListResponse
+				rule.ValidateList(ctx, validator.ListRequest{
+					Path: at, PathExpression: at.Expression(), ConfigValue: value, Config: raw,
+				}, &response)
+				diags.Append(response.Diagnostics...)
+			}
+		}
 		if attribute, ok := attribute.(interface{ Int64Validators() []validator.Int64 }); ok {
 			var value types.Int64
 			require.False(t, raw.GetAttribute(ctx, at, &value).HasError())

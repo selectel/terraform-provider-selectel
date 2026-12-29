@@ -1,8 +1,7 @@
 ---
 page_title: "Selectel: selectel_vpc_secgroup_v2"
 description: |-
-  Creates and manages a security group using the v2 public API. For more information about security groups, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/security-groups/.
-  If you are upgrading from a version earlier than 9.1.0, follow the upgrade guide https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1 to migrate your resources from the OpenStack provider.
+  Creates and manages a security group using the v2 public API.
 ---
 
 # selectel_vpc_secgroup_v2
@@ -40,14 +39,14 @@ resource "selectel_vpc_secgroup_v2" "secgroup_2" {
 ### Required
 
 - `name` (String) Name of the security group.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new security group.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new security group.
 - `region` (String) Pool where the security group is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new security group.
 
 ### Optional
 
-- `delete_default_rules` (Boolean) Specifies whether to delete the default egress rules. Changing this creates a new security group. The default value is `false`.
+- `delete_default_rules` (Boolean) Specifies if the default egress rules are deleted when the security group is created. The default value is `false`. Changing this creates a new security group.
 - `description` (String) Description of the security group.
-- `stateful` (Boolean) Specifies if the security group is stateful. If not specified, the security group is stateful.
+- `stateful` (Boolean) Specifies if the security group is stateful. If not specified when the security group is created, the value is `true`.
 - `tags` (Set of String) Tags of the security group.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
@@ -56,7 +55,7 @@ resource "selectel_vpc_secgroup_v2" "secgroup_2" {
 - `all_tags` (Set of String) All tags of the security group.
 - `id` (String) Unique identifier of the security group.
 - `security_group_rules` (List of String) Unique identifiers of rules contained in the security group.
-- `shared` (Boolean) Specifies if another project has been granted access to this group.
+- `shared` (Boolean) Specifies if an RBAC policy grants the project specified in `project_id` access to the security group.
 
 <a id="nestedblock--timeouts"></a>
 ### Nested Schema for `timeouts`
@@ -88,7 +87,7 @@ import {
 #### Required
 
 - `id` (String) Unique identifier of the security group, for example, `b311ce58-2658-46b5-b733-7a0f418703f2`. To get the security group ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Security groups** ⟶ copy the ID in the card of the required security group.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. To get the project ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ project name ⟶ copy the ID of the required project. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the security group is located, for example, `ru-6`. To get the pool, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Security groups**. The pool is in the card of the security group, before the ID. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 
 ### In Terraform 1.5.0 and later

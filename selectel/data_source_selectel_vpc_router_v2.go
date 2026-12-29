@@ -20,7 +20,7 @@ var vpcRouterDataSourceDocs = dataSourceDocs{Name: "router"}
 func dataSourceVPCRouterV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCRouterV2Read,
-		Description: "Provides a cloud router. " +
+		Description: "Provides information about a cloud router in Cloud Servers. The search must return exactly one cloud router. " +
 			cloudRoutersMoreInfo + "\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{
@@ -60,7 +60,7 @@ func dataSourceVPCRouterV2() *schema.Resource {
 			"status": {
 				Type:        schema.TypeString,
 				Computed:    true,
-				Description: "Status of the router.",
+				Description: "Status of the router. Possible values are `ACTIVE` and `ERROR`.",
 			},
 			"tags": {
 				Type:        schema.TypeSet,

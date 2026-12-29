@@ -89,11 +89,11 @@ func TestInstanceValidateConfig(t *testing.T) {
 	}{
 		"neither network nor network_mode": {
 			func(m *instanceModel) { m.Network = types.ListNull(networkObject) },
-			"Set network or network_mode.",
+			"No attribute specified when one (and only one) of [network,network_mode] is required",
 		},
 		"both network and network_mode": {
 			func(m *instanceModel) { m.NetworkMode = types.StringValue(networkNone) },
-			"only one of network and network_mode",
+			"2 attributes specified when one (and only one) of [network,network_mode] is required",
 		},
 		"an image with a bootable network volume": {
 			func(m *instanceModel) { m.ImageID = types.StringValue(imageID) },

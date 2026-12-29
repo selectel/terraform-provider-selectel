@@ -66,14 +66,14 @@ func resourceVPCRouterV2() *schema.Resource {
 				Optional: true,
 				Computed: true,
 				Description: "Specifies if the router runs in high availability mode. " +
-					"Changing it on an existing router disables the router for the time of the change, so traffic through it is interrupted. " +
-					"If not specified, high availability is disabled.",
+					"If not specified when the router is created, the value is `false`. " +
+					"Changing this on an existing router temporarily takes the router offline, so traffic through it is interrupted.",
 			},
 			"external_network_id": {
 				Type:     schema.TypeString,
 				Optional: true,
 				Description: "Unique identifier of the external network the gateway is attached to. " +
-					"Retrieved from the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/vpc_network_v2) data source with `external = true` filter.",
+					"You can retrieve the network ID with the [selectel_vpc_network_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/vpc_network_v2) data source with the `external = true` filter.",
 			},
 			"enable_snat": {
 				Type:         schema.TypeBool,
@@ -105,7 +105,7 @@ func resourceVPCRouterV2() *schema.Resource {
 			"status": {
 				Type:        schema.TypeString,
 				Computed:    true,
-				Description: "Status of the router.",
+				Description: "Status of the router. Possible values are `ACTIVE` and `ERROR`.",
 			},
 			"availability_zones": {
 				Type:        schema.TypeList,

@@ -57,14 +57,14 @@ func resourceVPCSecGroupV2() *schema.Resource {
 				Type:        schema.TypeBool,
 				Optional:    true,
 				Computed:    true,
-				Description: "Specifies if the security group is stateful. If not specified, the security group is stateful.",
+				Description: "Specifies if the security group is stateful. If not specified when the security group is created, the value is `true`.",
 			},
 			"delete_default_rules": {
 				Type:        schema.TypeBool,
 				Optional:    true,
 				Default:     false,
 				ForceNew:    true,
-				Description: "Specifies whether to delete the default egress rules.",
+				Description: "Specifies if the default egress rules are deleted when the security group is created.",
 			},
 			"tags": {
 				Type:        schema.TypeSet,
@@ -81,7 +81,7 @@ func resourceVPCSecGroupV2() *schema.Resource {
 			"shared": {
 				Type:        schema.TypeBool,
 				Computed:    true,
-				Description: "Specifies if another project has been granted access to this group.",
+				Description: "Specifies if an RBAC policy grants the project specified in `project_id` access to the security group.",
 			},
 			"security_group_rules": {
 				Type:        schema.TypeList,

@@ -1,13 +1,12 @@
 ---
 page_title: "Selectel: selectel_vpc_network_v2"
 description: |-
-  Provides a private network. For more information about private networks, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/cloud-networks/private-networks-and-subnets/.
-  If you are upgrading from a version earlier than 9.1.0, follow the upgrade guide https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1 to migrate your resources from the OpenStack provider.
+  Provides information about a private network in Cloud Servers.
 ---
 
 # selectel_vpc_network_v2
 
-Provides a private network. For more information about private networks, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/private-networks-and-subnets/).
+Provides information about a private network in Cloud Servers. The search must return exactly one network. For more information about private networks, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/private-networks-and-subnets/).
 
 If you are upgrading from a version earlier than 9.1.0, follow the [upgrade guide](https://registry.terraform.io/providers/selectel/selectel/latest/docs/guides/upgrading_to_version_9_1) to migrate your resources from the OpenStack provider.
 
@@ -26,18 +25,18 @@ data "selectel_vpc_network_v2" "network_1" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. Retrieved from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 - `region` (String) Pool where the network is located, for example, `ru-6`. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 
 ### Optional
 
 - `description` (String) Description of the network.
 - `external` (Boolean) Specifies if the network has an external routing facility.
-- `matching_subnet_cidr` (String) CIDR of a subnet within the network, for example `192.168.1.0/24`.
-- `mtu` (Number) Maximum transmission unit of the network, for example `1500`.
+- `matching_subnet_cidr` (String) CIDR of a subnet within the network, for example, `192.168.1.0/24`.
+- `mtu` (Number) Maximum transmission unit of the network, for example, `1500`.
 - `name` (String) Name of the network.
 - `network_id` (String) Unique identifier of the network. To get the network ID, in the [Control panel](https://my.selectel.ru/vpc/), go to **Products** ⟶ **Cloud Servers** ⟶ **Network** ⟶ the **Private networks** tab ⟶ the network page ⟶ copy the ID under the network name.
-- `status` (String) Status of the network. Available statuses are `ACTIVE`, `DOWN`, `BUILD`, or `ERROR`.
+- `status` (String) Exact API status to search for. Use an uppercase value, for example, `ACTIVE`. If omitted, the data source returns the status of the selected network.
 - `tags` (Set of String) Tags of the network.
 
 ### Read-Only
@@ -52,5 +51,5 @@ data "selectel_vpc_network_v2" "network_1" {
 - `is_dns_enabled` (Boolean) Specifies if the Private DNS service is enabled for the network.
 - `is_public` (Boolean) Specifies if the network is public.
 - `port_security_enabled` (Boolean) Specifies if port security is enabled by default for the ports of the network.
-- `shared` (Boolean) Specifies if the network can be accessed by any project.
+- `shared` (Boolean) Specifies if an RBAC policy grants the project specified in `project_id` access to the network.
 - `subnets` (List of String) Unique identifiers of the subnets within the network.

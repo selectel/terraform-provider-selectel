@@ -1,7 +1,7 @@
 ---
 page_title: "Selectel: selectel_mks_admission_controllers_v2"
 description: |-
-  Provides a list of available admission controllers in Managed Kubernetes. For more information about admission controllers in Managed Kubernetes, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/admission-controllers/.
+  Provides a list of available admission controllers in Managed Kubernetes.
 ---
 
 # selectel_mks_admission_controllers_v2
@@ -23,12 +23,12 @@ data "selectel_mks_admission_controllers_v2" "admission_controllers_1" {
 
 ### Required
 
-- `pool` (String) Pool where the cluster is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#managed-kubernetes).
+- `pool` (String) Pool where the cluster is located, for example, `ru-6`. The value cannot be empty and must not start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#managed-kubernetes).
 
 ### Optional
 
 - `kube_version` (String) Kubernetes version for which you get available admission controllers. The format is `x.y` or `x.y.z`, optionally prefixed with `v`. If omitted, the admission controllers of all versions are returned. You can retrieve the available versions with the [selectel_mks_kube_versions_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/mks_kube_versions_v2) data source.
-- `project_id` (String) Unique identifier of the associated project. The minimum length is `1` character. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project. The value cannot be empty. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 
 ### Read-Only
 

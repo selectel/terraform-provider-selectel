@@ -20,7 +20,7 @@ var vpcNetworkSubnetDataSourceDocs = dataSourceDocs{Name: "subnet"}
 func dataSourceVPCNetworkSubnetV2() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceVPCNetworkSubnetV2Read,
-		Description: "Provides a subnet of a private network. " +
+		Description: "Provides information about a subnet of a private network in Cloud Servers. The search must return exactly one subnet. " +
 			"For more information about private network subnets, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/private-networks-and-subnets/).\n\n" +
 			upgradeGuideNote,
 		Schema: map[string]*schema.Schema{
@@ -58,14 +58,14 @@ func dataSourceVPCNetworkSubnetV2() *schema.Resource {
 				Optional:     true,
 				Computed:     true,
 				ValidateFunc: validation.IsCIDR,
-				Description:  "CIDR of the subnet, for example `192.168.1.0/24`.",
+				Description:  "CIDR of the subnet, for example, `192.168.1.0/24`.",
 			},
 			"gateway_ip": {
 				Type:         schema.TypeString,
 				Optional:     true,
 				Computed:     true,
 				ValidateFunc: validation.IsIPAddress,
-				Description:  "Gateway of the subnet, for example `192.168.1.1`.",
+				Description:  "Gateway of the subnet, for example, `192.168.1.1`.",
 			},
 			"ip_version": {
 				Type:     schema.TypeInt,
@@ -75,7 +75,7 @@ func dataSourceVPCNetworkSubnetV2() *schema.Resource {
 					vpcNetworkSubnetV2IPVersion4,
 					vpcNetworkSubnetV2IPVersion6,
 				}),
-				Description: "Internet protocol version. Available versions are `4` or `6`.",
+				Description: "Internet protocol version. Available versions are `4` and `6`.",
 			},
 			"ipv6_address_mode": {
 				Type:         schema.TypeString,
@@ -83,7 +83,7 @@ func dataSourceVPCNetworkSubnetV2() *schema.Resource {
 				Computed:     true,
 				ValidateFunc: validation.StringInSlice(vpcNetworkSubnetV2IPv6Modes, false),
 				Description: "IPv6 address assignment mode. " +
-					"Available modes are `slaac`, `dhcpv6-stateful`, or `dhcpv6-stateless`.",
+					"Available modes are `slaac`, `dhcpv6-stateful`, and `dhcpv6-stateless`.",
 			},
 			"ipv6_ra_mode": {
 				Type:         schema.TypeString,
@@ -91,7 +91,7 @@ func dataSourceVPCNetworkSubnetV2() *schema.Resource {
 				Computed:     true,
 				ValidateFunc: validation.StringInSlice(vpcNetworkSubnetV2IPv6Modes, false),
 				Description: "IPv6 router advertisement mode. " +
-					"Available modes are `slaac`, `dhcpv6-stateful`, or `dhcpv6-stateless`.",
+					"Available modes are `slaac`, `dhcpv6-stateful`, and `dhcpv6-stateless`.",
 			},
 			"tags": {
 				Type:        schema.TypeSet,

@@ -33,7 +33,7 @@ func flavorIDValidator() validator.String {
 		stringvalidator.RegexMatches(flavorIDPattern,
 			"must have from 1 to 255 Latin letters, digits, spaces and the characters . _ -, and cannot start or end with a space"),
 		notOnlyDigits{},
-	), "The ID has from `1` to `255` characters: Latin letters, digits, spaces, and `.`, `_`, `-`. It cannot start or end with a space or consist only of digits.")
+	), "The ID has from 1 to 255 characters: Latin letters, digits, spaces, and `.`, `_`, `-`. It cannot start or end with a space or consist only of digits.")
 }
 
 // notOnlyDigits rejects the numeric IDs that the cloud keeps for its own flavors.
@@ -102,7 +102,8 @@ func (r *flavorResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 	docs := schemadoc.Resource{Name: "flavor", Location: serverLocation}
 	replace := []planmodifier.String{schemadoc.RequiresReplace()}
 	replaceInt := []planmodifier.Int64{schemadoc.RequiresReplaceInt64()}
-	const lineBehavior = "This argument is not returned by the API or restored on import. Its effect is reflected in `extra_specs` and `availability_zones`."
+	const lineBehavior = "This argument is not returned by the API or restored on import. After import, leave it unset. Otherwise, the flavor is replaced. " +
+		"Its effect is reflected in `extra_specs` and `availability_zones`."
 	line := func(definition string) schema.BoolAttribute {
 		return docs.Bool(schema.BoolAttribute{
 			Optional:      true,
@@ -189,7 +190,7 @@ func (r *flavorResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			}, schemadoc.Field{Definition: "CPU vendor.", Behavior: lineBehavior}),
 			"extra_specs": schema.MapAttribute{
 				Computed: true, ElementType: types.StringType,
-				Description: "Extra properties assigned to the flavor by the API.",
+				Description: "Extra properties of the flavor, for example, `hw:cpu_policy = \"dedicated\"` for a flavor with dedicated cores.",
 			},
 			"availability_zones": schema.ListAttribute{
 				Computed: true, ElementType: types.StringType,

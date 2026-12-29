@@ -49,7 +49,7 @@ func (d *volumeDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 	docs := schemadoc.DataSource{Name: "network volume", Location: volumeLocation}
 	byID := schemadoc.ConflictsWith("volume_id")
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a network volume in Cloud Servers. The data source finds the volume by `volume_id` or by any combination of `name`, `status`, and `metadata`. The search must return exactly one network volume. If `volume_id` and search criteria are not specified, there must be exactly one network volume in the specified project and pool. For more information about network volumes, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/).",
+		MarkdownDescription: "Provides information about a network volume in Cloud Servers. The data source finds the volume by `volume_id` or by any combination of `name`, `status`, and `metadata`. The search must return exactly one network volume. If `volume_id` and search criteria are not specified, there must be exactly one network volume in the specified project and pool. For more information about network volumes, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/).",
 		Attributes: map[string]schema.Attribute{
 			"id":         docs.ID(),
 			"project_id": docs.ProjectID(),
@@ -64,19 +64,20 @@ func (d *volumeDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 			"name": docs.Filter("name", schemadoc.Field{
 				Definition: "Exact network volume name to search for.",
 				Source:     schemadoc.FromOpenStackCLI("volume name", "openstack volume list", "Name"),
-			}, schemadoc.LengthAtLeast(1), byID),
+			}, schemadoc.NonEmpty(), byID),
 			"status": docs.Filter("status", schemadoc.Field{
 				Definition: "Exact API status to search for.",
 				Source:     schemadoc.FromOpenStackCLI("volume status", "openstack volume list", "Status"),
-			}, schemadoc.LengthAtLeast(1), byID),
+			}, schemadoc.NonEmpty(), byID),
 			"metadata": docs.Map(schema.MapAttribute{
 				Optional:    true,
 				Computed:    true,
 				ElementType: types.StringType,
 				Validators:  []validator.Map{byID},
 			}, schemadoc.Field{
-				Definition: "Metadata subset to match.",
-				Behavior:   "The data source returns all metadata of the selected volume except the provider creation token.",
+				Definition: "Key-value pairs of the network volume to search for.",
+				Behavior: "The data source finds a network volume that has all the specified pairs, even if it also has other pairs. " +
+					"The data source returns both custom and service pairs of the selected network volume, for example, `total_iops_sec` and `total_bytes_sec` with the IOPS and throughput limits.",
 			}),
 			"description":       docs.Computed("Volume description."),
 			"size":              schema.Int64Attribute{Computed: true, Description: "Size in GB."},

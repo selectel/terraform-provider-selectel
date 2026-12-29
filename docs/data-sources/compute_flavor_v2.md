@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_compute_flavor_v2"
 description: |-
-  Provides a flavor in Cloud Servers. This data source finds a flavor by flavor_id or matches a single flavor across public flavors and the account's private flavors using the specified filter arguments. For more information about flavors, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/create/create-flavor/.
+  Provides information about a flavor in Cloud Servers.
 ---
 
 # selectel_compute_flavor_v2
 
-Provides a flavor in Cloud Servers. This data source finds a flavor by `flavor_id` or matches a single flavor across public flavors and the account's private flavors using the specified filter arguments. For more information about flavors, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/create/create-flavor/).
+Provides information about a flavor in Cloud Servers. This data source finds a flavor by `flavor_id` or matches a single flavor across both public flavors and the account's private flavors using the specified filter arguments. For more information about flavors, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/create/create-flavor/).
 
 ## Example Usage
 
@@ -26,12 +26,12 @@ data "selectel_compute_flavor_v2" "flavor_1" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
-- `region` (String) Pool where the flavor is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty and must not start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `region` (String) Pool where the flavor is located, for example, `ru-6`. The value cannot be empty and must not start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
 
 ### Optional
 
-- `description` (String) Exact description of the flavor to search for. If omitted, the data source returns the description of the selected flavor.
+- `description` (String) Exact description of the flavor to search for. The description is free-form text. If omitted, the data source returns the description of the selected flavor.
 - `disk` (Number) Size of the local disk in GB of the flavor to search for. The minimum value is `0`. If omitted, the data source returns the size of the local disk of the selected flavor.
 - `flavor_id` (String) Unique identifier of the flavor to search for. The value cannot be empty. This argument conflicts with `name`, `min_disk`, and `min_ram`. The found flavor must also match any other specified filters. If omitted, the data source returns the ID of the selected flavor. To get the flavor ID, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack flavor list --all` and copy the `ID` field.
 - `is_public` (Boolean) Specifies if the search is limited to public or private flavors. Set to `true` to search only public flavors, or `false` to search only private flavors of the account. If omitted, the data source returns the value of the selected flavor.
@@ -44,7 +44,7 @@ data "selectel_compute_flavor_v2" "flavor_1" {
 ### Read-Only
 
 - `availability_zones` (List of String) Sorted pool segments where the flavor is available.
-- `extra_specs` (Map of String) Extra properties of the flavor.
+- `extra_specs` (Map of String) Extra properties of the flavor, for example, `hw:cpu_policy = "dedicated"` for a flavor with dedicated cores.
 - `id` (String) Unique identifier of the flavor.
 - `rx_tx_factor` (Number) Ratio of received to transmitted network bandwidth.
 - `swap` (Number) Size of the swap disk in MB.

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/netip"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -103,15 +104,13 @@ type listRule struct {
 // LengthAtMost counts characters, not UTF-8 bytes.
 func LengthAtMost(length int) validator.String {
 	return stringRule{stringvalidator.UTF8LengthAtMost(length), Facts{
-		Constraint: fmt.Sprintf("The maximum length is `%d` %s.", length, characters(length)),
+		Constraint: "The maximum length is " + characterCount(length) + ".",
 	}}
 }
 
-// LengthAtLeast counts characters, not UTF-8 bytes.
-func LengthAtLeast(length int) validator.String {
-	return stringRule{stringvalidator.UTF8LengthAtLeast(length), Facts{
-		Constraint: fmt.Sprintf("The minimum length is `%d` %s.", length, characters(length)),
-	}}
+// NonEmpty rejects an empty string.
+func NonEmpty() validator.String {
+	return DescribeString(stringvalidator.UTF8LengthAtLeast(1), "The value cannot be empty.")
 }
 
 func Between(minimum, maximum int64) validator.Int64 {
@@ -131,8 +130,10 @@ func AtLeast(minimum int64) validator.Int64 {
 type relationValidator interface {
 	validator.Bool
 	validator.Int64
+	validator.List
 	validator.Map
 	validator.Object
+	validator.Set
 	validator.String
 }
 
@@ -155,9 +156,14 @@ func ConflictsWith(attributes ...string) Relation {
 // ExactlyOneOf requires exactly one of the named attributes, a nested one named by its dotted path.
 // List the whole group, including the attribute that has the validator, so every member gets the same sentence.
 func ExactlyOneOf(attributes ...string) Relation {
+	dependency := "Specify exactly one of " + CodeList(attributes) + "."
+	if len(attributes) == 2 {
+		dependency = fmt.Sprintf("Specify either `%s` or `%s`, but not both.", attributes[0], attributes[1])
+	}
+
 	return Relation{
 		stringvalidator.ExactlyOneOf(rootPaths(attributes)...).(relationValidator),
-		Facts{Dependency: "Set exactly one of " + CodeList(attributes) + "."},
+		Facts{Dependency: dependency},
 	}
 }
 
@@ -252,7 +258,7 @@ func Trimmed() validator.String {
 func NonEmptyTrimmed() validator.String {
 	return DescribeString(
 		stringvalidator.RegexMatches(nonEmptyTrimmedPattern, "must be nonempty and not start or end with whitespace"),
-		"The value cannot be empty or start or end with whitespace.",
+		"The value cannot be empty and must not start or end with whitespace.",
 	)
 }
 
@@ -357,10 +363,12 @@ func OneOfCaseInsensitive(values ...string) validator.String {
 		"Available values are "+CodeList(values)+", in any letter case.")
 }
 
-func characters(n int) string {
+// characterCount writes a length as plain text, not inline code: a length is
+// a limit, not a value of the argument. One is spelled out.
+func characterCount(n int) string {
 	if n == 1 {
-		return "character"
+		return "one character"
 	}
 
-	return "characters"
+	return strconv.Itoa(n) + " characters"
 }

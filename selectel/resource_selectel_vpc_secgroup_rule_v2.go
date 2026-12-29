@@ -52,14 +52,14 @@ func resourceVPCSecGroupRuleV2() *schema.Resource {
 				Required:     true,
 				ForceNew:     true,
 				ValidateFunc: validation.StringInSlice([]string{"ingress", "egress"}, false),
-				Description:  "Direction of the traffic. Available values are `ingress` or `egress`.",
+				Description:  "Direction of the traffic. Available values are `ingress` and `egress`.",
 			},
 			"ethertype": {
 				Type:         schema.TypeString,
 				Required:     true,
 				ForceNew:     true,
 				ValidateFunc: validation.StringInSlice([]string{"IPv4", "IPv6"}, false),
-				Description:  "Internet protocol version of the rule. Available values are `IPv4` or `IPv6`.",
+				Description:  "Internet protocol version of the rule. Available values are `IPv4` and `IPv6`.",
 			},
 			"description": {
 				Type:        schema.TypeString,
@@ -106,8 +106,10 @@ func resourceVPCSecGroupRuleV2() *schema.Resource {
 				Computed:      true,
 				ForceNew:      true,
 				ConflictsWith: []string{"remote_ip_prefix"},
-				Description: "Unique identifier of the security group whose members the rule matches. " +
-					"Retrieved from the [selectel_vpc_secgroup_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/vpc_secgroup_v2) data source.",
+				Description: "Unique identifier of the remote security group. " +
+					"The rule matches traffic from or to the ports to which this group is assigned, depending on `direction`. " +
+					"Both security groups must be located in the same pool. " +
+					secGroupIDFromResource,
 			},
 			"remote_ip_prefix": {
 				Type:             schema.TypeString,
@@ -117,7 +119,7 @@ func resourceVPCSecGroupRuleV2() *schema.Resource {
 				ConflictsWith:    []string{"remote_group_id"},
 				DiffSuppressFunc: suppressVPCSecGroupRuleV2PrefixDiff,
 				ValidateFunc:     validation.IsCIDR,
-				Description:      "CIDR the rule matches, for example `192.168.1.0/24`.",
+				Description:      "CIDR the rule matches, for example, `192.168.1.0/24`.",
 			},
 		}),
 	}

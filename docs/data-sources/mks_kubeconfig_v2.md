@@ -1,7 +1,7 @@
 ---
 page_title: "Selectel: selectel_mks_kubeconfig_v2"
 description: |-
-  Provides a kubeconfig file and its fields for a cluster in Managed Kubernetes. For more information about connecting to a cluster, see the official Selectel documentation https://docs.selectel.ru/en/managed-kubernetes/clusters/connect-to-cluster/.
+  Provides a kubeconfig file and its fields for a cluster in Managed Kubernetes.
 ---
 
 # selectel_mks_kubeconfig_v2
@@ -35,12 +35,12 @@ output "kubeconfig" {
 
 ### Required
 
-- `cluster_id` (String) Unique identifier of the cluster. The value cannot be empty or start or end with whitespace. You can retrieve the cluster ID from the [selectel_mks_cluster_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/mks_cluster_v2) resource.
-- `pool` (String) Pool where the cluster is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#managed-kubernetes).
+- `cluster_id` (String) Unique identifier of the cluster. The value cannot be empty and must not start or end with whitespace. You can retrieve the cluster ID from the [selectel_mks_cluster_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/mks_cluster_v2) resource.
+- `pool` (String) Pool where the cluster is located, for example, `ru-6`. The value cannot be empty and must not start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#managed-kubernetes).
 
 ### Optional
 
-- `project_id` (String) Unique identifier of the associated project. The minimum length is `1` character. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project. The value cannot be empty. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 
 ### Read-Only
 

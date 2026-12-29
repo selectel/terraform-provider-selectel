@@ -30,9 +30,9 @@ func resourceVPCRouterRoutesV2() *schema.Resource {
 				return routerDocs.identitySchemaByID(exampleResourceID, routerIDFromControlPanel, routerRegionFromControlPanel)
 			},
 		},
-		Description: "Creates and manages the complete set of static routes of a cloud router using the v2 public API. " +
+		Description: "Creates and manages the full set of static routes of a cloud router using the v2 public API. " +
 			staticRoutesMoreInfo + "\n\n" +
-			"Do not manage the same router with both resources: `selectel_vpc_router_route_v2` and `selectel_vpc_router_routes_v2`.\n\n" +
+			"Do not manage the same router with both this resource and `selectel_vpc_router_route_v2`.\n\n" +
 			upgradeGuideNote,
 		Schema: routerRoutesDocs.withDocsHints(map[string]*schema.Schema{
 			"id": {
@@ -41,7 +41,7 @@ func resourceVPCRouterRoutesV2() *schema.Resource {
 				Description: "Unique identifier of the router whose routes are managed, for example, `" + exampleResourceID + "`.",
 			},
 			"project_id": routerRoutesDocs.projectIDResourceSchema(),
-			"region":     routerRoutesDocs.regionResourceSchema(),
+			"region":     routerDocs.regionResourceSchema(),
 			"router_id": {
 				Type:     schema.TypeString,
 				Required: true,
@@ -52,7 +52,7 @@ func resourceVPCRouterRoutesV2() *schema.Resource {
 			"routes": {
 				Type:        schema.TypeSet,
 				Optional:    true,
-				Description: "Static routes to add to the router.",
+				Description: "Static routes of the router. Existing routes that are not listed are kept when the resource is created and removed the next time the configuration is applied.",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"destination_cidr": {
@@ -65,8 +65,8 @@ func resourceVPCRouterRoutesV2() *schema.Resource {
 							Type:         schema.TypeString,
 							Required:     true,
 							ValidateFunc: validation.IsIPAddress,
-							Description: "IP address of the next hop gateway, for example, `192.168.199.10`. " +
-								"Must be an address in a subnet connected to one of the router's internal interfaces. " +
+							Description: "IP address of the gateway used as the next hop, for example, `192.168.199.10`. " +
+								"Must be an address in a private subnet connected to one of the router's internal interfaces. " +
 								"Cannot be an address from the router's external gateway subnet.",
 						},
 					},

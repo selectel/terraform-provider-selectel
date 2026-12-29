@@ -81,13 +81,6 @@ func (r *instanceResource) ValidateConfig(
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	switch {
-	case !isSet(config.Network) && !isSet(config.NetworkMode):
-		resp.Diagnostics.AddError("Missing network", "Set network or network_mode.")
-	case isSet(config.Network) && isSet(config.NetworkMode):
-		resp.Diagnostics.AddAttributeError(path.Root("network_mode"), "Conflicting network arguments",
-			"Set only one of network and network_mode.")
-	}
 	if _, reserved := config.Metadata.Elements()[createTokenKey]; reserved {
 		resp.Diagnostics.AddAttributeError(path.Root("metadata").AtMapKey(createTokenKey), "Reserved metadata key",
 			fmt.Sprintf("The provider writes %s to find a created cloud server; remove it from metadata.", createTokenKey))

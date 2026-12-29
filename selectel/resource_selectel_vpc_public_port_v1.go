@@ -28,7 +28,7 @@ func resourceVPCPublicPortV1() *schema.Resource {
 				return publicPortDocs.identitySchemaByID(exampleResourceID, publicPortIDFromControlPanel, publicPortRegionFromControlPanel)
 			},
 		},
-		Description: "Creates and manages a direct public IP address (public port) in VPC using the v1 public API. " +
+		Description: "Creates and manages a direct public IP address (public port) in Cloud Servers using the v1 public API. " +
 			"For more information about direct public IP addresses, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/direct-public-ip-addresses).",
 		Schema: publicPortDocs.withDocsHints(map[string]*schema.Schema{
 			"id":         publicPortDocs.idResourceSchema(),
@@ -75,7 +75,7 @@ func resourceVPCPublicPortV1() *schema.Resource {
 				},
 				MaxItems: 20,
 				Description: "Unique identifiers of security groups associated with the public port. " +
-					"If not specified, the port gets the default security group of the project. " +
+					"If not specified, the default security group of the project is assigned. " +
 					secGroupIDFromResource,
 			},
 		}),

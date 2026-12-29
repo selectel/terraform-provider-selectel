@@ -32,7 +32,7 @@ func keyPairNameValidator() validator.String {
 	return schemadoc.DescribeString(
 		stringvalidator.RegexMatches(keyPairNamePattern,
 			"must have from 1 to 255 Latin letters, digits, spaces and the characters @ . _ -, and cannot start or end with a space"),
-		"The name has from `1` to `255` characters: Latin letters, digits, spaces, and `@`, `.`, `_`, `-`. It cannot start or end with a space.",
+		"The name has from 1 to 255 characters: Latin letters, digits, spaces, and `@`, `.`, `_`, `-`. It cannot start or end with a space.",
 	)
 }
 
@@ -251,7 +251,7 @@ func (d *keyPairDataSource) Metadata(_ context.Context, req datasource.MetadataR
 func (d *keyPairDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	docs := schemadoc.DataSource{Name: keyPairNoun, Location: serverLocation}
 	resp.Schema = dsschema.Schema{
-		MarkdownDescription: "Provides a public SSH key in Cloud Servers. This data source finds a public SSH key belonging to the service user configured in the provider by name. " +
+		MarkdownDescription: "Provides information about a public SSH key in Cloud Servers. This data source finds a public SSH key belonging to the service user configured in the provider by name. " +
 			"For more information about SSH keys, see the [official Selectel documentation](" + sshKeysDocs + ").",
 		Attributes: map[string]dsschema.Attribute{
 			"id":         docs.Computed("Name of the SSH key."),
@@ -259,7 +259,7 @@ func (d *keyPairDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 			"region":     docs.Region(),
 			"name": docs.String(dsschema.StringAttribute{
 				Required:   true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Name of the SSH key to search for.",
 				Source:     schemadoc.FromOpenStackCLI("SSH key name", "openstack keypair list", "Name"),

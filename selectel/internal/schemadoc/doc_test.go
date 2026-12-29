@@ -34,7 +34,7 @@ func TestStringContract(t *testing.T) {
 	attribute := docs.String(schema.StringAttribute{
 		Optional: true, Computed: true, Sensitive: true,
 		Default:    schemadoc.StaticString("ab"),
-		Validators: []validator.String{schemadoc.LengthAtLeast(1), schemadoc.LengthAtMost(4)},
+		Validators: []validator.String{schemadoc.NonEmpty(), schemadoc.LengthAtMost(4)},
 		PlanModifiers: []planmodifier.String{
 			schemadoc.RequiresReplace(), stringplanmodifier.UseStateForUnknown(),
 		},
@@ -44,7 +44,7 @@ func TestStringContract(t *testing.T) {
 		Concept:    schemadoc.Link{Title: "names", URL: "https://example.com/names"},
 	})
 	assert.Equal(t, "Name of the network volume. "+
-		"The minimum length is `1` character. The maximum length is `4` characters. "+
+		"The value cannot be empty. The maximum length is 4 characters. "+
 		"Surrounding whitespace is rejected. The default value is `ab`. "+
 		"Learn more about [names](https://example.com/names). Changing this creates a new network volume.",
 		attribute.MarkdownDescription)
@@ -217,13 +217,21 @@ func TestInt64RequiresReplace(t *testing.T) {
 	}
 }
 
+func TestExactlyOneOfThree(t *testing.T) {
+	name := schemadoc.Resource{Name: "image"}.String(schema.StringAttribute{
+		Optional:   true,
+		Validators: []validator.String{schemadoc.ExactlyOneOf("a", "b", "c")},
+	}, schemadoc.Field{Definition: "Source."})
+	assert.Equal(t, "Source. Specify exactly one of `a`, `b`, and `c`.", name.MarkdownDescription)
+}
+
 func TestNestedExactlyOneOf(t *testing.T) {
 	docs := schemadoc.Resource{Name: "node group"}
 	flavor := docs.String(schema.StringAttribute{
 		Optional:   true,
 		Validators: []validator.String{schemadoc.ExactlyOneOf("config.flavor_id", "config.cpus")},
 	}, schemadoc.Field{Definition: "Flavor of the nodes."})
-	assert.Equal(t, "Flavor of the nodes. Set exactly one of `config.flavor_id` and `config.cpus`.", flavor.MarkdownDescription)
+	assert.Equal(t, "Flavor of the nodes. Specify either `config.flavor_id` or `config.cpus`, but not both.", flavor.MarkdownDescription)
 
 	s := schema.Schema{Attributes: map[string]schema.Attribute{
 		"config": schema.SingleNestedAttribute{Optional: true, Attributes: map[string]schema.Attribute{
@@ -264,7 +272,7 @@ func TestObjectExactlyOneOf(t *testing.T) {
 		}, schemadoc.Field{Definition: definition})
 	}
 	cloud := block("Configuration of the cloud servers.")
-	assert.Equal(t, "Configuration of the cloud servers. Set exactly one of `cloud` and `dedicated`.", cloud.MarkdownDescription)
+	assert.Equal(t, "Configuration of the cloud servers. Specify either `cloud` or `dedicated`, but not both.", cloud.MarkdownDescription)
 
 	s := schema.Schema{Attributes: map[string]schema.Attribute{"cloud": cloud, "dedicated": block("Configuration of the dedicated servers.")}}
 	blockType := tftypes.Object{AttributeTypes: map[string]tftypes.Type{"size": tftypes.Number}}
@@ -295,6 +303,47 @@ func TestObjectExactlyOneOf(t *testing.T) {
 			assert.Equal(t, tt.wantErr, response.Diagnostics.HasError(), "%v", response.Diagnostics)
 		})
 	}
+}
+
+func TestListExactlyOneOf(t *testing.T) {
+	choice := schemadoc.ExactlyOneOf("network", "network_mode")
+	network := schemadoc.Resource{Name: "cloud server"}.List(schema.ListAttribute{
+		Optional: true, ElementType: types.StringType, Validators: []validator.List{choice},
+	}, schemadoc.Field{Definition: "Networks."})
+	assert.Equal(t, "Networks. Specify either `network` or `network_mode`, but not both.", network.MarkdownDescription)
+
+	s := schema.Schema{Attributes: map[string]schema.Attribute{"network": network, "network_mode": schema.StringAttribute{Optional: true}}}
+	listType := tftypes.List{ElementType: tftypes.String}
+	for name, tt := range map[string]struct {
+		network types.List
+		mode    any
+		wantErr bool
+	}{
+		"only the list is accepted":            {network: types.ListValueMust(types.StringType, []attr.Value{types.StringValue("net")})},
+		"both are rejected":                    {network: types.ListValueMust(types.StringType, []attr.Value{types.StringValue("net")}), mode: "auto", wantErr: true},
+		"neither is rejected":                  {network: types.ListNull(types.StringType), wantErr: true},
+		"an unknown value delays the decision": {network: types.ListValueMust(types.StringType, []attr.Value{types.StringValue("net")}), mode: tftypes.UnknownValue},
+	} {
+		t.Run(name, func(t *testing.T) {
+			list, err := tt.network.ToTerraformValue(context.Background())
+			require.NoError(t, err)
+			raw := tftypes.NewValue(tftypes.Object{AttributeTypes: map[string]tftypes.Type{"network": listType, "network_mode": tftypes.String}},
+				map[string]tftypes.Value{"network": list, "network_mode": tftypes.NewValue(tftypes.String, tt.mode)})
+			var response validator.ListResponse
+			network.Validators[0].ValidateList(context.Background(), validator.ListRequest{
+				Path: path.Root("network"), PathExpression: path.MatchRoot("network"), ConfigValue: tt.network, Config: tfsdk.Config{Schema: s, Raw: raw},
+			}, &response)
+			assert.Equal(t, tt.wantErr, response.Diagnostics.HasError(), "%v", response.Diagnostics)
+		})
+	}
+}
+
+func TestMostRecent(t *testing.T) {
+	attribute := schemadoc.DataSource{Name: "snapshot"}.MostRecent()
+	assert.True(t, attribute.Optional)
+	assert.False(t, attribute.Computed)
+	assert.Equal(t, "Specifies if the most recently created matching snapshot is selected. If omitted or `false`, multiple matches cause an error. "+
+		"If multiple snapshots share the most recent timestamp, the snapshot with the lexicographically smallest UUID is selected.", attribute.MarkdownDescription)
 }
 
 func TestEnumInDataSource(t *testing.T) {
@@ -368,10 +417,10 @@ func TestFilter(t *testing.T) {
 		Definition: "Exact status to search for.",
 		Behavior:   "Use a lowercase value.",
 		Source:     "Source.",
-	}, schemadoc.LengthAtLeast(1))
+	}, schemadoc.NonEmpty())
 	assert.True(t, attribute.Optional && attribute.Computed)
 	assert.Len(t, attribute.Validators, 1)
-	assert.Equal(t, "Exact status to search for. The minimum length is `1` character. Use a lowercase value. "+
+	assert.Equal(t, "Exact status to search for. The value cannot be empty. Use a lowercase value. "+
 		"If omitted, the data source returns the status of the selected network volume. Source.",
 		attribute.MarkdownDescription)
 	assert.Empty(t, schemadoc.Lint(dsschema.Schema{Attributes: map[string]dsschema.Attribute{"status": attribute}}))
@@ -416,7 +465,7 @@ func TestLint(t *testing.T) {
 	assert.Equal(t, []string{
 		"nested.inner: stringvalidator.lengthAtMostValidator has no documentation facts; use a schemadoc rule or DescribeString",
 		"plain: description lacks \"The only available value is `a`.\"",
-		"stale: description lacks \"The maximum length is `128` characters.\"",
+		"stale: description lacks \"The maximum length is 128 characters.\"",
 		"undocumented: stringvalidator.lengthAtMostValidator has no documentation facts; use a schemadoc rule or DescribeString",
 		"withoutException: description lacks \"Setting the URL does not replace the network volume.\"",
 	}, schemadoc.Lint(schema.Schema{Attributes: map[string]schema.Attribute{
@@ -493,4 +542,20 @@ func TestIPAddressAcceptsTheStoredForm(t *testing.T) {
 	}
 	assert.True(t, check(schemadoc.IPv4Address(), "10.0.0.5"))
 	assert.False(t, check(schemadoc.IPv4Address(), "2001:db8::5"))
+}
+
+func TestProjectIDOf(t *testing.T) {
+	docs := schemadoc.Resource{Name: "image access"}
+	common := docs.ProjectID()
+	owner := docs.ProjectIDOf("project that owns the image")
+
+	assert.True(t, strings.HasPrefix(common.MarkdownDescription, "Unique identifier of the associated project, for example, "))
+	assert.True(t, strings.HasPrefix(owner.MarkdownDescription, "Unique identifier of the project that owns the image, for example, "))
+	assert.Equal(t,
+		strings.TrimPrefix(common.MarkdownDescription, "Unique identifier of the associated project"),
+		strings.TrimPrefix(owner.MarkdownDescription, "Unique identifier of the project that owns the image"),
+		"only the role of the project differs")
+	assert.Equal(t, common.Required, owner.Required)
+	assert.Equal(t, common.Validators, owner.Validators)
+	assert.Len(t, owner.PlanModifiers, len(common.PlanModifiers))
 }

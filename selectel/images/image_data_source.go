@@ -43,13 +43,10 @@ type imageDataModel struct {
 func (d *imageDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	docs := schemadoc.DataSource{Name: "image"}
 	attributes := map[string]schema.Attribute{
-		"id":         docs.ID(),
-		"project_id": docs.ProjectID(),
-		"region":     docs.Region(),
-		"most_recent": schema.BoolAttribute{
-			Optional:            true,
-			MarkdownDescription: "Specifies if the data source selects the image with the latest `created_at` timestamp when several images match. Equal timestamps are resolved by the lexicographically smallest `id`. If omitted or `false`, the search must return exactly one image.",
-		},
+		"id":          docs.ID(),
+		"project_id":  docs.ProjectID(),
+		"region":      docs.Region(),
+		"most_recent": docs.MostRecent(),
 		"protected":   schema.BoolAttribute{Computed: true, Description: "Whether the image is protected from deletion."},
 		"min_disk_gb": schema.Int64Attribute{Computed: true, Description: "Minimum disk size in GB required to boot the image."},
 		"min_ram_mb":  schema.Int64Attribute{Computed: true, Description: "Minimum RAM in MB required to boot the image."},
@@ -60,7 +57,7 @@ func (d *imageDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 	}
 	maps.Copy(attributes, filterAttributes(docs, true))
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides an image in Cloud Servers. The data source searches active images visible to the project and returns exactly one. A search that returns no images fails. A search that returns several images fails unless `most_recent` is `true`. For more information about images, see the [official Selectel documentation](" + aboutImages + ").",
+		MarkdownDescription: "Provides information about an image in Cloud Servers. The data source searches for active images visible to the project and returns exactly one. A search that returns no images fails. A search that returns several images fails unless `most_recent` is `true`. For more information about images, see the [official Selectel documentation](" + aboutImages + ").",
 		Attributes:          attributes,
 	}
 }

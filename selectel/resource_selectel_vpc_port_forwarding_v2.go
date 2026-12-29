@@ -48,7 +48,7 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 			},
 		},
 		CustomizeDiff: resourceVPCPortForwardingV2CustomizeDiff,
-		Description: "Creates and manages a port-forwarding rule of a public floating IP address using the v2 public API. " +
+		Description: "Creates and manages a port forwarding rule of a public floating IP address using the v2 public API. " +
 			"For more information about public floating IP addresses, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/cloud-networks/public-floating-ip-addresses/).\n\n" +
 			upgradeGuideNote,
 		Schema: portForwardingV2Docs.withDocsHints(map[string]*schema.Schema{
@@ -65,14 +65,14 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 			"internal_port_id": {
 				Type:     schema.TypeString,
 				Required: true,
-				Description: "Unique identifier of the port traffic is forwarded to. " +
+				Description: "Unique identifier of the port to which traffic is forwarded. " +
 					portIDFromResource,
 			},
 			"internal_ip_address": {
 				Type:         schema.TypeString,
 				Required:     true,
 				ValidateFunc: validation.IsIPv4Address,
-				Description:  "IPv4 address to which traffic is forwarded. Must be one of the fixed IPs of the internal port `internal_port_id`.",
+				Description:  "IPv4 address to which traffic is forwarded. Must be one of the fixed IP addresses of the port specified in `internal_port_id`.",
 			},
 			"internal_port": {
 				Type:         schema.TypeInt,
@@ -80,7 +80,9 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 				Computed:     true,
 				ValidateFunc: validation.IntBetween(1, 65535),
 				ExactlyOneOf: []string{"internal_port", "internal_port_range"},
-				Description:  "Port traffic is forwarded to. The available range is from 1 to 65535.",
+				Description: "Port number to which traffic is forwarded. " +
+					"If `external_port_range` is specified, every port of the range is forwarded to this port. " +
+					"The available range is from `1` to `65535`.",
 			},
 			"internal_port_range": {
 				Type:         schema.TypeString,
@@ -88,10 +90,10 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 				Computed:     true,
 				ValidateFunc: validateVPCPortForwardingV2PortRange,
 				ExactlyOneOf: []string{"internal_port", "internal_port_range"},
-				Description: "Range of ports traffic is forwarded to, for example, `8000:8002`. " +
+				Description: "Port number range to which traffic is forwarded, for example, `8000:8002`. " +
 					"Must have the same size as `external_port_range`. " +
 					"To forward every port of `external_port_range` to one internal port, specify `internal_port` instead. " +
-					"The available range is from 1 to 65535.",
+					"The available range is from `1` to `65535`.",
 			},
 			"external_port": {
 				Type:         schema.TypeInt,
@@ -99,8 +101,8 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 				Computed:     true,
 				ValidateFunc: validation.IntBetween(1, 65535),
 				ExactlyOneOf: []string{"external_port", "external_port_range"},
-				Description: "Port traffic arrives at. " +
-					"The available range is from 1 to 65535.",
+				Description: "Destination port number for incoming traffic. " +
+					"The available range is from `1` to `65535`.",
 			},
 			"external_port_range": {
 				Type:         schema.TypeString,
@@ -108,9 +110,10 @@ func resourceVPCPortForwardingV2() *schema.Resource {
 				Computed:     true,
 				ValidateFunc: validateVPCPortForwardingV2PortRange,
 				ExactlyOneOf: []string{"external_port", "external_port_range"},
-				Description: "Range of ports traffic arrives at, for example, `9000:9002`. " +
-					"Must have the same size as `internal_port_range`. If `internal_port` is specified instead, every port of the range is forwarded to it. " +
-					"The available range is from 1 to 65535.",
+				Description: "Destination port number range for incoming traffic, for example, `9000:9002`. " +
+					"If `internal_port_range` is specified, both ranges must have the same size. " +
+					"If `internal_port` is specified, every port of the range is forwarded to it. " +
+					"The available range is from `1` to `65535`.",
 			},
 			"protocol": {
 				Type:         schema.TypeString,

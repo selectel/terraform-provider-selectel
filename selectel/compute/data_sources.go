@@ -61,7 +61,7 @@ func (d *flavorDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 		}, schemadoc.Field{Definition: definition})
 	}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a flavor in Cloud Servers. This data source finds a flavor by `flavor_id` or matches a single flavor across public flavors and the account's private flavors using the specified filter arguments. " +
+		MarkdownDescription: "Provides information about a flavor in Cloud Servers. This data source finds a flavor by `flavor_id` or matches a single flavor across both public flavors and the account's private flavors using the specified filter arguments. " +
 			"For more information about flavors, see the [official Selectel documentation](" + flavorDocsURL + ").",
 		Attributes: map[string]schema.Attribute{
 			"id":         docs.ID(),
@@ -71,17 +71,20 @@ func (d *flavorDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				Definition: "Unique identifier of the flavor to search for.",
 				Behavior:   "The found flavor must also match any other specified filters.",
 				Source:     schemadoc.FromOpenStackCLI("flavor ID", "openstack flavor list --all", "ID"),
-			}, nonEmpty(), schemadoc.ConflictsWith("name", "min_disk", "min_ram")),
+			}, schemadoc.NonEmpty(), schemadoc.ConflictsWith("name", "min_disk", "min_ram")),
 			"name": docs.Filter("name", schemadoc.Field{
 				Definition: "Exact name of the flavor to search for.",
 				Source:     schemadoc.FromOpenStackCLI("flavor name", "openstack flavor list --all", "Name"),
-			}, nonEmpty(), schemadoc.ConflictsWith("flavor_id")),
-			"description": docs.Filter("description", schemadoc.Field{Definition: "Exact description of the flavor to search for."}),
-			"vcpus":       size("number of vCPUs", "Number of vCPUs of the flavor to search for."),
-			"ram":         size("amount of RAM", "Amount of RAM in MB of the flavor to search for."),
-			"disk":        size("size of the local disk", "Size of the local disk in GB of the flavor to search for."),
-			"min_ram":     minimum("Minimum amount of RAM in MB of the flavor to search for."),
-			"min_disk":    minimum("Minimum size of the local disk in GB of the flavor to search for."),
+			}, schemadoc.NonEmpty(), schemadoc.ConflictsWith("flavor_id")),
+			"description": docs.Filter("description", schemadoc.Field{
+				Definition: "Exact description of the flavor to search for.",
+				Behavior:   "The description is free-form text.",
+			}),
+			"vcpus":    size("number of vCPUs", "Number of vCPUs of the flavor to search for."),
+			"ram":      size("amount of RAM", "Amount of RAM in MB of the flavor to search for."),
+			"disk":     size("size of the local disk", "Size of the local disk in GB of the flavor to search for."),
+			"min_ram":  minimum("Minimum amount of RAM in MB of the flavor to search for."),
+			"min_disk": minimum("Minimum size of the local disk in GB of the flavor to search for."),
 			"is_public": docs.Bool(schema.BoolAttribute{
 				Optional: true, Computed: true,
 			}, schemadoc.Field{
@@ -92,7 +95,7 @@ func (d *flavorDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 			"rx_tx_factor": schema.Float64Attribute{Computed: true, Description: "Ratio of received to transmitted network bandwidth."},
 			"extra_specs": schema.MapAttribute{
 				Computed: true, ElementType: types.StringType,
-				Description: "Extra properties of the flavor.",
+				Description: "Extra properties of the flavor, for example, `hw:cpu_policy = \"dedicated\"` for a flavor with dedicated cores.",
 			},
 			"availability_zones": schema.ListAttribute{
 				Computed: true, ElementType: types.StringType,
@@ -229,7 +232,7 @@ func (d *serverGroupDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 	docs := schemadoc.DataSource{Name: "placement group", Location: serverLocation}
 	selectors := schemadoc.ExactlyOneOf("servergroup_id", "name")
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a placement group in Cloud Servers. This data source finds a placement group in the project by `servergroup_id` or `name`. " +
+		MarkdownDescription: "Provides information about a placement group in Cloud Servers. This data source finds a placement group in the project by `servergroup_id` or `name`. " +
 			"For more information about placement groups, see the [official Selectel documentation](" + placementGroupsDocs + ").",
 		Attributes: map[string]schema.Attribute{
 			"id":         docs.ID(),
@@ -243,7 +246,7 @@ func (d *serverGroupDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 				Definition: "Exact name of the placement group to search for.",
 				Behavior:   "The name must match exactly one placement group in the project and pool.",
 				Source:     schemadoc.FromOpenStackCLI("placement group name", "openstack server group list", "Name"),
-			}, nonEmpty(), selectors),
+			}, schemadoc.NonEmpty(), selectors),
 			"user_id": docs.Computed("Unique identifier of the user that created the placement group."),
 			"policies": schema.ListAttribute{
 				Computed: true, ElementType: types.StringType,
@@ -254,8 +257,8 @@ func (d *serverGroupDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 				Description: "Rules of the placement policy.",
 				Attributes: map[string]schema.Attribute{
 					"max_server_per_host": schema.Int64Attribute{
-						Computed:    true,
-						Description: "Maximum number of cloud servers from the placement group allowed on a single host. The value is empty if the rule is not set.",
+						Computed:            true,
+						MarkdownDescription: "Maximum number of cloud servers from the placement group allowed on a single host. The value is `null` if the rule is not set.",
 					},
 				},
 			},
@@ -359,27 +362,27 @@ func (d *availabilityZonesDataSource) Metadata(_ context.Context, req datasource
 func (d *availabilityZonesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	docs := schemadoc.DataSource{Name: "availability zone", Location: serverLocation}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a list of availability zones (pool segments) for a pool in Cloud Servers. For more information about cloud server availability, see the [official Selectel documentation](" + schemadoc.LocationLink("", serverLocation).URL + ").",
+		MarkdownDescription: "Provides a list of pool segments in which you can create a cloud server in Cloud Servers. For more information about cloud server availability, see the [official Selectel documentation](" + schemadoc.LocationLink("", serverLocation).URL + ").",
 		Attributes: map[string]schema.Attribute{
-			"id":         docs.Computed("Pool of the availability zones."),
+			"id":         docs.Computed("Pool containing the segments."),
 			"project_id": docs.ProjectID(),
 			"region": docs.String(schema.StringAttribute{
 				Required:   true,
 				Validators: []validator.String{schemadoc.NonEmptyTrimmed()},
 			}, schemadoc.Field{
-				Definition: "Pool to list availability zones for, for example, `ru-6`.",
+				Definition: "Pool containing the segments, for example, `ru-6`.",
 				Concept:    schemadoc.LocationLink("available pools", serverLocation),
 			}),
 			"state": docs.String(schema.StringAttribute{
 				Optional: true, Computed: true,
 				Validators: []validator.String{schemadoc.OneOf(zoneAvailable, zoneUnavailable)},
 			}, schemadoc.Field{
-				Definition: "State of the availability zones to filter by.",
-				Behavior:   "If omitted, the data source returns availability zones in the `available` state.",
+				Definition: "State of the pool segments to filter by.",
+				Behavior:   "If omitted, the data source returns pool segments in the `available` state.",
 			}),
 			"names": schema.ListAttribute{
 				Computed: true, ElementType: types.StringType,
-				Description: "Sorted names of the availability zones, for example, `ru-9a`.",
+				Description: "Sorted names of the pool segments, for example, `ru-6a`.",
 			},
 		},
 	}

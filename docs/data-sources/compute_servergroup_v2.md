@@ -1,12 +1,12 @@
 ---
 page_title: "Selectel: selectel_compute_servergroup_v2"
 description: |-
-  Provides a placement group in Cloud Servers. This data source finds a placement group in the project by servergroup_id or name. For more information about placement groups, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/placement-groups/about-placement-groups/.
+  Provides information about a placement group in Cloud Servers.
 ---
 
 # selectel_compute_servergroup_v2
 
-Provides a placement group in Cloud Servers. This data source finds a placement group in the project by `servergroup_id` or `name`. For more information about placement groups, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/placement-groups/about-placement-groups/).
+Provides information about a placement group in Cloud Servers. This data source finds a placement group in the project by `servergroup_id` or `name`. For more information about placement groups, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/placement-groups/about-placement-groups/).
 
 ## Example Usage
 
@@ -23,13 +23,13 @@ data "selectel_compute_servergroup_v2" "servergroup_1" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
-- `region` (String) Pool where the placement group is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty and must not start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `region` (String) Pool where the placement group is located, for example, `ru-6`. The value cannot be empty and must not start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
 
 ### Optional
 
-- `name` (String) Exact name of the placement group to search for. The value cannot be empty. Set exactly one of `servergroup_id` and `name`. The name must match exactly one placement group in the project and pool. If omitted, the data source returns the name of the selected placement group. To get the placement group name, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack server group list` and copy the `Name` field.
-- `servergroup_id` (String) Unique identifier of the placement group to search for. The format is a lowercase UUID. Set exactly one of `servergroup_id` and `name`. If omitted, the data source returns the ID of the selected placement group. To get the placement group ID, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack server group list` and copy the `ID` field.
+- `name` (String) Exact name of the placement group to search for. The value cannot be empty. Specify either `servergroup_id` or `name`, but not both. The name must match exactly one placement group in the project and pool. If omitted, the data source returns the name of the selected placement group. To get the placement group name, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack server group list` and copy the `Name` field.
+- `servergroup_id` (String) Unique identifier of the placement group to search for. The format is a lowercase UUID. Specify either `servergroup_id` or `name`, but not both. If omitted, the data source returns the ID of the selected placement group. To get the placement group ID, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack server group list` and copy the `ID` field.
 
 ### Read-Only
 
@@ -44,4 +44,4 @@ data "selectel_compute_servergroup_v2" "servergroup_1" {
 
 Read-Only:
 
-- `max_server_per_host` (Number) Maximum number of cloud servers from the placement group allowed on a single host. The value is empty if the rule is not set.
+- `max_server_per_host` (Number) Maximum number of cloud servers from the placement group allowed on a single host. The value is `null` if the rule is not set.

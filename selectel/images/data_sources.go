@@ -64,7 +64,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 		"name": docs.String(schema.StringAttribute{
 			Optional:   true,
 			Computed:   returnsSelected,
-			Validators: []validator.String{schemadoc.LengthAtLeast(1), schemadoc.ConflictsWith("name_regex")},
+			Validators: []validator.String{schemadoc.NonEmpty(), schemadoc.ConflictsWith("name_regex")},
 		}, schemadoc.Field{
 			Definition: "Exact image name to search for.",
 			Behavior:   selected("", docs.IfOmitted("name")),
@@ -82,9 +82,9 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 			Computed:   returnsSelected,
 			Validators: []validator.String{schemadoc.OneOf("public", "private", "shared", "community")},
 		}, schemadoc.Field{
-			Definition: "Visibility of the image to search for.",
+			Definition: "Visibility of an image to search for.",
 			Behavior: selected(
-				"If omitted, the data source searches public images, images of the project, and shared images that the project accepted. Community images of other projects are found only with `visibility = \"community\"`.",
+				"If omitted, the data source searches for public images, images of the project, and shared images that the project accepted.",
 				"The data source returns the visibility of the selected image.",
 			),
 			Concept: sharingLink,
@@ -99,7 +99,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 		"owner": docs.String(schema.StringAttribute{
 			Optional:   true,
 			Computed:   returnsSelected,
-			Validators: []validator.String{schemadoc.LengthAtLeast(1)},
+			Validators: []validator.String{schemadoc.NonEmpty()},
 		}, schemadoc.Field{
 			Definition: "Unique identifier of the project that owns the image.",
 			Behavior:   selected("", docs.IfOmitted("owner")),
@@ -119,10 +119,10 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 		}),
 		"tag": docs.String(schema.StringAttribute{
 			Optional:   true,
-			Validators: []validator.String{schemadoc.LengthAtLeast(1)},
+			Validators: []validator.String{schemadoc.NonEmpty()},
 		}, schemadoc.Field{
-			Definition: "Tag that the image must have.",
-			Behavior:   "Use `tags` to search by several tags. Both arguments can be set.",
+			Definition: "Tag that an image must have.",
+			Behavior:   "Use `tags` to search by several tags. If both `tag` and `tags` are set, the image must have all the specified tags.",
 		}),
 		"tags": docs.Set(schema.SetAttribute{
 			Optional:    true,
@@ -130,7 +130,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 			ElementType: types.StringType,
 		}, schemadoc.Field{
 			Definition: "Set of tags that the image must have.",
-			Behavior:   selected("", "The data source returns all tags of the selected image."),
+			Behavior:   selected("If both `tag` and `tags` are set, the image must have all the specified tags.", "The data source returns all tags of the selected image."),
 		}),
 		"properties": docs.Map(schema.MapAttribute{
 			Optional:    true,
@@ -144,7 +144,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 			Optional: true,
 			Computed: returnsSelected,
 		}, schemadoc.Field{
-			Definition: "Specifies if the data source searches hidden images.",
+			Definition: "Specifies if the data source searches for hidden images.",
 			Behavior: selected(
 				"If omitted or `false`, only images that are not hidden are found. If `true`, only hidden images are found.",
 				"The data source returns whether the selected image is hidden.",

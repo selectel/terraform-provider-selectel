@@ -25,7 +25,7 @@ var dataSourceDocs = schemadoc.DataSource{Name: "cluster", Location: "managed-ku
 var dataSourceProjectID = dataSourceDocs.String(schema.StringAttribute{
 	Optional:   true,
 	Computed:   true,
-	Validators: []validator.String{schemadoc.LengthAtLeast(1)},
+	Validators: []validator.String{schemadoc.NonEmpty()},
 }, projectIDField)
 
 // dataConnection provides the configuration boundary to the data sources.
