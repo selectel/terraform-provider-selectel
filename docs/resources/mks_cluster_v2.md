@@ -57,7 +57,7 @@ resource "selectel_mks_cluster_v2" "cluster_1" {
 
 ### Optional
 
-- `cloud_subnet_cidr` (String) CIDR of the cloud subnet to which the master nodes are connected. Applicable only if `workers_type` is `DEDICATED`. If omitted, the API uses `10.20.0.0/24`. The value cannot be empty. Changing this creates a new cluster.
+- `cloud_subnet_cidr` (String) CIDR of the cloud subnet to which the master nodes are connected. Applicable only if `workers_type` is `DEDICATED`. The value cannot be empty. If omitted, the API uses `10.20.0.0/24`. Changing this creates a new cluster.
 - `cluster_type` (String) Cluster type. Available values are `BASIC`, `HIGH_AVAILABILITY`, and `HIGH_AVAILABILITY_MULTI_AZ`, in any letter case. `BASIC` is for a basic cluster with one master node. `HIGH_AVAILABILITY` is for a high availability cluster with three master nodes located in one availability zone. `HIGH_AVAILABILITY_MULTI_AZ` is for a high availability cluster with three master nodes located in three availability zones. The default value is `HIGH_AVAILABILITY`. Learn more about [Cluster types](https://docs.selectel.ru/en/managed-kubernetes/about/about-managed-kubernetes/#cluster-types). Changing this creates a new cluster.
 - `cni_cilium_settings` (Attributes) Settings for the Cilium CNI. Can be set only when `cni_type` is `CILIUM`. (see [below for nested schema](#nestedatt--cni_cilium_settings))
 - `cni_type` (String) Type of CNI used by the cluster. Available values are `CALICO` and `CILIUM`, in any letter case. The default value is `CALICO`. Changing this creates a new cluster.

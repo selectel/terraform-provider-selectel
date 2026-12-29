@@ -180,7 +180,8 @@ func (r *clusterResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), schemadoc.RequiresReplace()},
 			}, schemadoc.Field{
 				Definition: "CIDR of the cloud subnet to which the master nodes are connected. " +
-					"Applicable only if `workers_type` is `DEDICATED`. If omitted, the API uses `10.20.0.0/24`.",
+					"Applicable only if `workers_type` is `DEDICATED`.",
+				Behavior: "If omitted, the API uses `10.20.0.0/24`.",
 			}),
 			"subnet_cidr": clusterDocs.String(schema.StringAttribute{
 				Optional:      true,

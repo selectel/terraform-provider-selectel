@@ -96,7 +96,7 @@ func (r *interfaceAttachResource) Schema(ctx context.Context, _ resource.SchemaR
 				PlanModifiers: keepAndReplace,
 			}, schemadoc.Field{
 				Definition: "Fixed IP address assigned to the network interface.",
-				Behavior: "If omitted, this attribute shows the first IP address of the network interface. " +
+				Behavior: "This argument conflicts with `port_id`. If omitted, this attribute shows the first IP address of the network interface. " +
 					"The configured address stays in state as long as it remains assigned to the interface, even if the port receives additional addresses.",
 			}),
 		},
