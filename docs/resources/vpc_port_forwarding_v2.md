@@ -40,10 +40,10 @@ resource "selectel_vpc_port_forwarding_v2" "port_forwarding_1" {
 ### Optional
 
 - `description` (String) Description of the rule.
-- `external_port` (Number) Destination port number for incoming traffic. The available range is from `1` to `65535`. Specify either `external_port` or `external_port_range`.
-- `external_port_range` (String) Destination port number range for incoming traffic, for example, `9000:9002`. If `internal_port_range` is specified, both ranges must have the same size. If `internal_port` is specified, every port of the range is forwarded to it. The available range is from `1` to `65535`. Specify either `external_port_range` or `external_port`.
-- `internal_port` (Number) Port number to which traffic is forwarded. If `external_port_range` is specified, every port of the range is forwarded to this port. The available range is from `1` to `65535`. Specify either `internal_port` or `internal_port_range`.
-- `internal_port_range` (String) Port number range to which traffic is forwarded, for example, `8000:8002`. Must have the same size as `external_port_range`. To forward every port of `external_port_range` to one internal port, specify `internal_port` instead. The available range is from `1` to `65535`. Specify either `internal_port_range` or `internal_port`.
+- `external_port` (Number) Destination port number for incoming traffic. The available range is from `1` to `65535`. Specify either `external_port` or `external_port_range`, but not both.
+- `external_port_range` (String) Destination port number range for incoming traffic, for example, `9000:9002`. If `internal_port_range` is specified, both ranges must have the same size. If `internal_port` is specified, every port of the range is forwarded to it. The available range is from `1` to `65535`. Specify either `external_port_range` or `external_port`, but not both.
+- `internal_port` (Number) Port number to which traffic is forwarded. If `external_port_range` is specified, every port of the range is forwarded to this port. The available range is from `1` to `65535`. Specify either `internal_port` or `internal_port_range`, but not both.
+- `internal_port_range` (String) Port number range to which traffic is forwarded, for example, `8000:8002`. Must have the same size as `external_port_range`. To forward every port of `external_port_range` to one internal port, specify `internal_port` instead. The available range is from `1` to `65535`. Specify either `internal_port_range` or `internal_port`, but not both.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only

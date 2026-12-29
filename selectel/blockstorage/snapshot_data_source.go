@@ -66,11 +66,11 @@ func (d *snapshotDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 			}, schemadoc.UUID()),
 			"most_recent": schema.BoolAttribute{
 				Optional:            true,
-				MarkdownDescription: "Specifies if the most recent matching snapshot is selected. If omitted or `false`, multiple matches cause an error. Equal timestamps are resolved by the lexicographically smallest UUID.",
+				MarkdownDescription: "Specifies if the most recent matching snapshot is selected. If omitted or `false`, multiple matches cause an error. If multiple snapshots share the most recent timestamp, the snapshot with the lexicographically smallest UUID is selected.",
 			},
 			"description": docs.Computed("Snapshot description."),
 			"size":        schema.Int64Attribute{Computed: true, Description: "Snapshot size in GB."},
-			"metadata":    schema.MapAttribute{Computed: true, ElementType: types.StringType, Description: "Snapshot metadata returned by the API."},
+			"metadata":    schema.MapAttribute{Computed: true, ElementType: types.StringType, Description: "Custom key-value pairs of the snapshot."},
 		},
 	}
 }

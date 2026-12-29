@@ -110,8 +110,8 @@ func TestWithDocsHintsDependencies(t *testing.T) {
 
 	assert.Equal(t, "Conflicting field. Conflicts with `a`, `b`, and `c`. Changing this creates a new port.",
 		s["conflicts"].Description)
-	assert.Equal(t, "Pair field. Specify either `pair` or `other`.", s["pair"].Description)
-	assert.Equal(t, "Triple field. Exactly one of `triple`, `x`, and `y` must be specified.", s["triple"].Description)
+	assert.Equal(t, "Pair field. Specify either `pair` or `other`, but not both.", s["pair"].Description)
+	assert.Equal(t, "Triple field. Specify exactly one of `triple`, `x`, and `y`.", s["triple"].Description)
 	assert.Equal(t, "Least field. At least one of `least` and `x` must be specified.", s["least"].Description)
 	assert.Equal(t, "Required field. Requires `protocol` and `port_range_min`. The default value is `tcp`.",
 		s["required"].Description)

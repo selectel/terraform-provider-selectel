@@ -373,7 +373,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				}},
 			}, schemadoc.Field{
 				Definition: "Network interfaces attached to the cloud server.",
-				Behavior: "Set either `network` or `network_mode`. Each item must specify at least one of `uuid`, `name`, or `port`. " +
+				Behavior: "Specify either `network` or `network_mode`, but not both. Each item must specify at least one of `uuid`, `name`, or `port`. " +
 					"On creation, network interfaces are attached in the listed order. " +
 					"Adding an item that does not match an existing network interface replaces the cloud server, whereas reordering or removing items does not replace the cloud server or detach its interfaces. " +
 					"Interfaces attached separately, for example, with the [selectel_compute_interface_attach_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_interface_attach_v2) resource, are not listed here. " +

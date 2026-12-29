@@ -75,8 +75,9 @@ func (d *volumeDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				ElementType: types.StringType,
 				Validators:  []validator.Map{byID},
 			}, schemadoc.Field{
-				Definition: "Metadata subset to match.",
-				Behavior:   "The data source returns all metadata of the selected volume except the provider creation token.",
+				Definition: "Key-value pairs of the network volume to search for.",
+				Behavior: "The data source finds a network volume that has all the specified pairs, even if it also has other pairs. " +
+					"The data source returns both custom and service pairs of the selected network volume, for example, `total_iops_sec` and `total_bytes_sec` with the IOPS and throughput limits.",
 			}),
 			"description":       docs.Computed("Volume description."),
 			"size":              schema.Int64Attribute{Computed: true, Description: "Size in GB."},

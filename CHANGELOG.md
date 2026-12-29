@@ -1,4 +1,4 @@
-## 9.12.2 (December 28, 2026)
+## 9.12.2 (December 29, 2026)
 
 IMPROVEMENTS:
 

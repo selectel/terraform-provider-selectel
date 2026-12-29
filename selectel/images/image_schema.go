@@ -169,7 +169,7 @@ func (r *imageResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				Validators: []validator.String{schemadoc.OneOf("private", "shared", "community")},
 			}, schemadoc.Field{
 				Definition: "Visibility of the image.",
-				Behavior:   "Use `shared` to grant access to other projects with the [selectel_compute_image_access_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_image_access_v2) resource. A `community` image is available to all projects in the pool.",
+				Behavior:   "Use `shared` to grant access to other projects with the [selectel_compute_image_access_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_image_access_v2) resource.",
 				Concept:    sharingLink,
 			}),
 			"tags": imageDocs.Set(schema.SetAttribute{

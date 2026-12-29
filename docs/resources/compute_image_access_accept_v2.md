@@ -29,13 +29,13 @@ resource "selectel_compute_image_access_accept_v2" "image_access_accept_1" {
 ### Required
 
 - `image_id` (String) Unique identifier of the shared image. The format is a lowercase UUID. You can retrieve the image ID from the [selectel_compute_image_access_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_image_access_v2) resource. You can retrieve the image ID with the [selectel_compute_image_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/compute_image_v2) data source. To find an image shared with the project, set `visibility = "shared"` and `member_status = "all"` in the data source. Changing this creates a new image access acceptance.
-- `project_id` (String) Unique identifier of the project that accepts access, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new image access acceptance.
-- `region` (String) Pool where the image access acceptance is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new image access acceptance.
+- `project_id` (String) Unique identifier of the project that accepts access, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty and must not start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new image access acceptance.
+- `region` (String) Pool where the image access acceptance is located, for example, `ru-6`. The value cannot be empty and must not start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new image access acceptance.
 - `status` (String) Status of the access. Available values are `accepted`, `rejected`, and `pending`. With `accepted`, the image appears in the available images list of the project.
 
 ### Optional
 
-- `member_id` (String) Unique identifier of the project that accepts access. The value cannot be empty or start or end with whitespace. A project can change only its own access, so the value must match `project_id`. If omitted, the provider uses `project_id`. Changing this creates a new image access acceptance.
+- `member_id` (String) Unique identifier of the project that accepts access. The value cannot be empty and must not start or end with whitespace. A project can change only its own access, so the value must match `project_id`. If omitted, the provider uses `project_id`. Changing this creates a new image access acceptance.
 
 ### Read-Only
 

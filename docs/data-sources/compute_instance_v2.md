@@ -24,8 +24,8 @@ data "selectel_compute_instance_v2" "instance_1" {
 ### Required
 
 - `id` (String) Unique identifier of the cloud server. The format is a lowercase UUID. You can retrieve the cloud server ID from the [selectel_compute_instance_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/compute_instance_v2) resource.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
-- `region` (String) Pool where the cloud server is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty and must not start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `region` (String) Pool where the cloud server is located, for example, `ru-6`. The value cannot be empty and must not start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers).
 
 ### Read-Only
 
@@ -38,7 +38,7 @@ data "selectel_compute_instance_v2" "instance_1" {
 - `image_id` (String) Unique identifier of the image. The value is empty for a cloud server that boots from a network volume.
 - `image_name` (String) Name of the image. The value is empty if the image no longer exists.
 - `key_pair` (String) Name of the public SSH key placed on the cloud server.
-- `metadata` (Map of String) Metadata of the cloud server.
+- `metadata` (Map of String) Key-value pairs of the cloud server. The map contains both custom pairs and service pairs added by the Control panel.
 - `name` (String) Name of the cloud server.
 - `network` (Attributes List) Network interfaces of the cloud server, sorted by network ID and port ID. (see [below for nested schema](#nestedatt--network))
 - `power_state` (String) Current status of the cloud server in lowercase, for example, `active`, `shutoff`, or `shelved_offloaded`.

@@ -35,8 +35,8 @@ output "kubeconfig" {
 
 ### Required
 
-- `cluster_id` (String) Unique identifier of the cluster. The value cannot be empty or start or end with whitespace. You can retrieve the cluster ID from the [selectel_mks_cluster_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/mks_cluster_v2) resource.
-- `pool` (String) Pool where the cluster is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#managed-kubernetes).
+- `cluster_id` (String) Unique identifier of the cluster. The value cannot be empty and must not start or end with whitespace. You can retrieve the cluster ID from the [selectel_mks_cluster_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/mks_cluster_v2) resource.
+- `pool` (String) Pool where the cluster is located, for example, `ru-6`. The value cannot be empty and must not start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#managed-kubernetes).
 
 ### Optional
 

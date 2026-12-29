@@ -61,7 +61,7 @@ func (d *imageIDsDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 	}
 	maps.Copy(attributes, filterAttributes(docs, false))
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides a list of image IDs in Cloud Servers. The data source searches active images visible to the project. A search that returns no images gives an empty list. For more information about images, see the [official Selectel documentation](" + aboutImages + ").",
+		MarkdownDescription: "Provides a list of image IDs in Cloud Servers. The data source searches for active images visible to the project. A search that returns no images gives an empty list. For more information about images, see the [official Selectel documentation](" + aboutImages + ").",
 		Attributes:          attributes,
 	}
 }

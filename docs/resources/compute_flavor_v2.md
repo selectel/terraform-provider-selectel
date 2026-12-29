@@ -44,15 +44,15 @@ resource "selectel_compute_flavor_v2" "flavor_1" {
 ### Required
 
 - `disk` (Number) Size of the local disk in GB. The minimum value is `0`. Set to `0` to create a flavor without a local disk for cloud servers that boot from a network volume. Changing this creates a new flavor.
-- `name` (String) Name of the flavor. The value cannot be empty or start or end with whitespace. The maximum length is 255 characters. Changing this creates a new flavor.
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new flavor.
+- `name` (String) Name of the flavor. The value cannot be empty and must not start or end with whitespace. The maximum length is 255 characters. Changing this creates a new flavor.
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty and must not start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new flavor.
 - `ram` (Number) Amount of RAM in MB. The minimum value is `1`. Changing this creates a new flavor.
-- `region` (String) Pool where the flavor is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers). Changing this creates a new flavor.
+- `region` (String) Pool where the flavor is located, for example, `ru-6`. The value cannot be empty and must not start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#cloud-servers). Changing this creates a new flavor.
 - `vcpus` (Number) Number of vCPUs. The minimum value is `1`. Changing this creates a new flavor.
 
 ### Optional
 
-- `availability_zone` (String) Target pool segment for the flavor, for example, `ru-9a`. The value cannot be empty or start or end with whitespace. The resulting pool segments in `availability_zones` may differ. This argument is not returned by the API or restored on import. After import, leave it unset. Otherwise, the flavor is replaced. Its effect is reflected in `extra_specs` and `availability_zones`. You can retrieve the available pool segments with the [selectel_compute_availability_zones_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/compute_availability_zones_v2) data source. Changing this creates a new flavor.
+- `availability_zone` (String) Target pool segment for the flavor, for example, `ru-9a`. The value cannot be empty and must not start or end with whitespace. The resulting pool segments in `availability_zones` may differ. This argument is not returned by the API or restored on import. After import, leave it unset. Otherwise, the flavor is replaced. Its effect is reflected in `extra_specs` and `availability_zones`. You can retrieve the available pool segments with the [selectel_compute_availability_zones_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/data-sources/compute_availability_zones_v2) data source. Changing this creates a new flavor.
 - `dedicated_cpus` (Boolean) Specifies if the flavor uses dedicated cores. This argument is not returned by the API or restored on import. After import, leave it unset. Otherwise, the flavor is replaced. Its effect is reflected in `extra_specs` and `availability_zones`. Changing this creates a new flavor.
 - `description` (String) Description of the flavor. If omitted, a new flavor has an empty description, and an imported flavor keeps its existing description. Changing this creates a new flavor.
 - `flavor_id` (String) Custom unique identifier for the flavor. The ID has from 1 to 255 characters: Latin letters, digits, spaces, and `.`, `_`, `-`. It cannot start or end with a space or consist only of digits. The ID must be unused in the pool. If omitted, the API generates an ID automatically. Changing this creates a new flavor.
@@ -66,7 +66,7 @@ resource "selectel_compute_flavor_v2" "flavor_1" {
 
 - `availability_zones` (List of String) Sorted pool segments where the flavor is available.
 - `ephemeral` (Number) Size of the ephemeral disk in GB.
-- `extra_specs` (Map of String) Extra properties assigned to the flavor by the API.
+- `extra_specs` (Map of String) Extra properties of the flavor, for example, `hw:cpu_policy = "dedicated"` for a flavor with dedicated cores.
 - `id` (String) Unique identifier of the flavor.
 - `rx_tx_factor` (Number) Ratio of received to transmitted network bandwidth.
 - `swap` (Number) Size of the swap disk in MB.

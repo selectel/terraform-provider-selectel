@@ -46,8 +46,8 @@ resource "selectel_vpc_router_interface_v2" "interface_2" {
 ### Optional
 
 - `force_destroy` (Boolean) Specifies if static routes of the router with the next hop in the attached subnet are deleted before the interface is detached. The default value is `false`.
-- `port_id` (String) Unique identifier of the port to attach. The port must have exactly one fixed IP address. You can retrieve the port ID from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource. Specify either `port_id` or `subnet_id`. Changing this creates a new router interface.
-- `subnet_id` (String) Unique identifier of the subnet to attach. The port for the interface is created automatically. You can retrieve the subnet ID from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource. Specify either `subnet_id` or `port_id`. Changing this creates a new router interface.
+- `port_id` (String) Unique identifier of the port to attach. The port must have exactly one fixed IP address. You can retrieve the port ID from the [selectel_vpc_port_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_port_v2) resource. Specify either `port_id` or `subnet_id`, but not both. Changing this creates a new router interface.
+- `subnet_id` (String) Unique identifier of the subnet to attach. The port for the interface is created automatically. You can retrieve the subnet ID from the [selectel_vpc_network_subnet_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource. Specify either `subnet_id` or `port_id`, but not both. Changing this creates a new router interface.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only

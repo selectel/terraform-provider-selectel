@@ -6,7 +6,7 @@ description: |-
 
 # selectel_compute_image_ids_v2
 
-Provides a list of image IDs in Cloud Servers. The data source searches active images visible to the project. A search that returns no images gives an empty list. For more information about images, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/images/about-images/).
+Provides a list of image IDs in Cloud Servers. The data source searches for active images visible to the project. A search that returns no images gives an empty list. For more information about images, see the [official Selectel documentation](https://docs.selectel.ru/en/cloud-servers/images/about-images/).
 
 ## Example Usage
 
@@ -24,8 +24,8 @@ data "selectel_compute_image_ids_v2" "image_ids_1" {
 
 ### Required
 
-- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
-- `region` (String) Pool where the image is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
+- `project_id` (String) Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty and must not start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `region` (String) Pool where the image is located, for example, `ru-6`. The value cannot be empty and must not start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/).
 
 ### Optional
 
@@ -40,9 +40,9 @@ data "selectel_compute_image_ids_v2" "image_ids_1" {
 - `size_max` (Number) Maximum size of the image data in bytes. The minimum value is `0`.
 - `size_min` (Number) Minimum size of the image data in bytes. The minimum value is `0`.
 - `sort` (String) Sort order for the found images. The format is a comma-separated list of `<key>` or `<key>:<direction>` items. Available keys are `name`, `status`, `container_format`, `disk_format`, `size`, `id`, `created_at`, and `updated_at`. Available directions are `asc` and `desc`. Items without a direction are sorted in the `desc` direction. If omitted, the sort order is `name:asc`.
-- `tag` (String) Tag that an image must have. The minimum length is one character. Use `tags` to search by several tags. Both arguments can be set.
-- `tags` (Set of String) Set of tags that the image must have.
-- `visibility` (String) Visibility of an image to search for. Available values are `public`, `private`, `shared`, and `community`. If omitted, the data source searches public images, images of the project, and shared images that the project accepted. Community images of other projects are found only with `visibility = "community"`. Learn more about [image sharing](https://docs.selectel.ru/en/cloud-servers/images/transfer-image/#configure-access-to-image).
+- `tag` (String) Tag that an image must have. The minimum length is one character. Use `tags` to search by several tags. If both `tag` and `tags` are set, the image must have all the specified tags.
+- `tags` (Set of String) Set of tags that the image must have. If both `tag` and `tags` are set, the image must have all the specified tags.
+- `visibility` (String) Visibility of an image to search for. Available values are `public`, `private`, `shared`, and `community`. If omitted, the data source searches for public images, images of the project, and shared images that the project accepted. Learn more about [image sharing](https://docs.selectel.ru/en/cloud-servers/images/transfer-image/#configure-access-to-image).
 
 ### Read-Only
 

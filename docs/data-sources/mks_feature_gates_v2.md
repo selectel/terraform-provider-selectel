@@ -23,7 +23,7 @@ data "selectel_mks_feature_gates_v2" "feature_gates_1" {
 
 ### Required
 
-- `pool` (String) Pool where the cluster is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#managed-kubernetes).
+- `pool` (String) Pool where the cluster is located, for example, `ru-6`. The value cannot be empty and must not start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#managed-kubernetes).
 
 ### Optional
 

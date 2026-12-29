@@ -48,7 +48,7 @@ func (d *imageDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 		"region":     docs.Region(),
 		"most_recent": schema.BoolAttribute{
 			Optional:            true,
-			MarkdownDescription: "Specifies if the data source selects the image with the latest `created_at` timestamp when several images match. Equal timestamps are resolved by the lexicographically smallest `id`. If omitted or `false`, the search must return exactly one image.",
+			MarkdownDescription: "Specifies if the data source selects the image with the latest `created_at` timestamp when several images match. If multiple images share the most recent timestamp, the image with the lexicographically smallest `id` is selected. If omitted or `false`, the search must return exactly one image.",
 		},
 		"protected":   schema.BoolAttribute{Computed: true, Description: "Whether the image is protected from deletion."},
 		"min_disk_gb": schema.Int64Attribute{Computed: true, Description: "Minimum disk size in GB required to boot the image."},
@@ -60,7 +60,7 @@ func (d *imageDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 	}
 	maps.Copy(attributes, filterAttributes(docs, true))
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Provides information about an image in Cloud Servers. The data source searches active images visible to the project and returns exactly one. A search that returns no images fails. A search that returns several images fails unless `most_recent` is `true`. For more information about images, see the [official Selectel documentation](" + aboutImages + ").",
+		MarkdownDescription: "Provides information about an image in Cloud Servers. The data source searches for active images visible to the project and returns exactly one. A search that returns no images fails. A search that returns several images fails unless `most_recent` is `true`. For more information about images, see the [official Selectel documentation](" + aboutImages + ").",
 		Attributes:          attributes,
 	}
 }

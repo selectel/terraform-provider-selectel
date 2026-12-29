@@ -217,13 +217,21 @@ func TestInt64RequiresReplace(t *testing.T) {
 	}
 }
 
+func TestExactlyOneOfThree(t *testing.T) {
+	name := schemadoc.Resource{Name: "image"}.String(schema.StringAttribute{
+		Optional:   true,
+		Validators: []validator.String{schemadoc.ExactlyOneOf("a", "b", "c")},
+	}, schemadoc.Field{Definition: "Source."})
+	assert.Equal(t, "Source. Specify exactly one of `a`, `b`, and `c`.", name.MarkdownDescription)
+}
+
 func TestNestedExactlyOneOf(t *testing.T) {
 	docs := schemadoc.Resource{Name: "node group"}
 	flavor := docs.String(schema.StringAttribute{
 		Optional:   true,
 		Validators: []validator.String{schemadoc.ExactlyOneOf("config.flavor_id", "config.cpus")},
 	}, schemadoc.Field{Definition: "Flavor of the nodes."})
-	assert.Equal(t, "Flavor of the nodes. Set exactly one of `config.flavor_id` and `config.cpus`.", flavor.MarkdownDescription)
+	assert.Equal(t, "Flavor of the nodes. Specify either `config.flavor_id` or `config.cpus`, but not both.", flavor.MarkdownDescription)
 
 	s := schema.Schema{Attributes: map[string]schema.Attribute{
 		"config": schema.SingleNestedAttribute{Optional: true, Attributes: map[string]schema.Attribute{
@@ -264,7 +272,7 @@ func TestObjectExactlyOneOf(t *testing.T) {
 		}, schemadoc.Field{Definition: definition})
 	}
 	cloud := block("Configuration of the cloud servers.")
-	assert.Equal(t, "Configuration of the cloud servers. Set exactly one of `cloud` and `dedicated`.", cloud.MarkdownDescription)
+	assert.Equal(t, "Configuration of the cloud servers. Specify either `cloud` or `dedicated`, but not both.", cloud.MarkdownDescription)
 
 	s := schema.Schema{Attributes: map[string]schema.Attribute{"cloud": cloud, "dedicated": block("Configuration of the dedicated servers.")}}
 	blockType := tftypes.Object{AttributeTypes: map[string]tftypes.Type{"size": tftypes.Number}}

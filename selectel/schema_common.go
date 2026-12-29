@@ -149,9 +149,9 @@ func dependencyHints(name string, attr *schema.Schema) []string {
 	}
 	if group := without(attr.ExactlyOneOf, name); len(group) > 0 {
 		if len(group) == 1 {
-			hints = append(hints, fmt.Sprintf("Specify either `%s` or %s.", name, joinCode(group)))
+			hints = append(hints, fmt.Sprintf("Specify either `%s` or %s, but not both.", name, joinCode(group)))
 		} else {
-			hints = append(hints, fmt.Sprintf("Exactly one of %s must be specified.", joinCode(append([]string{name}, group...))))
+			hints = append(hints, fmt.Sprintf("Specify exactly one of %s.", joinCode(append([]string{name}, group...))))
 		}
 	}
 	if group := without(attr.AtLeastOneOf, name); len(group) > 0 {

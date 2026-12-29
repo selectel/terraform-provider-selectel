@@ -81,7 +81,7 @@ func (d *instanceDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 			"key_pair":          docs.Computed("Name of the public SSH key placed on the cloud server."),
 			"metadata": schema.MapAttribute{
 				Computed: true, ElementType: types.StringType,
-				Description: "Metadata of the cloud server.",
+				Description: "Key-value pairs of the cloud server. The map contains both custom pairs and service pairs added by the Control panel.",
 			},
 			"tags": schema.SetAttribute{
 				Computed: true, ElementType: types.StringType,

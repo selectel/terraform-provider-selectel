@@ -156,9 +156,14 @@ func ConflictsWith(attributes ...string) Relation {
 // ExactlyOneOf requires exactly one of the named attributes, a nested one named by its dotted path.
 // List the whole group, including the attribute that has the validator, so every member gets the same sentence.
 func ExactlyOneOf(attributes ...string) Relation {
+	dependency := "Specify exactly one of " + CodeList(attributes) + "."
+	if len(attributes) == 2 {
+		dependency = fmt.Sprintf("Specify either `%s` or `%s`, but not both.", attributes[0], attributes[1])
+	}
+
 	return Relation{
 		stringvalidator.ExactlyOneOf(rootPaths(attributes)...).(relationValidator),
-		Facts{Dependency: "Set exactly one of " + CodeList(attributes) + "."},
+		Facts{Dependency: dependency},
 	}
 }
 
@@ -253,7 +258,7 @@ func Trimmed() validator.String {
 func NonEmptyTrimmed() validator.String {
 	return DescribeString(
 		stringvalidator.RegexMatches(nonEmptyTrimmedPattern, "must be nonempty and not start or end with whitespace"),
-		"The value cannot be empty or start or end with whitespace.",
+		"The value cannot be empty and must not start or end with whitespace.",
 	)
 }
 

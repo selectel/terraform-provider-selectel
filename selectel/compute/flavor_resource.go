@@ -190,7 +190,7 @@ func (r *flavorResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			}, schemadoc.Field{Definition: "CPU vendor.", Behavior: lineBehavior}),
 			"extra_specs": schema.MapAttribute{
 				Computed: true, ElementType: types.StringType,
-				Description: "Extra properties assigned to the flavor by the API.",
+				Description: "Extra properties of the flavor, for example, `hw:cpu_policy = \"dedicated\"` for a flavor with dedicated cores.",
 			},
 			"availability_zones": schema.ListAttribute{
 				Computed: true, ElementType: types.StringType,
