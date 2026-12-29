@@ -304,8 +304,11 @@ func detach(ctx context.Context, interval time.Duration, what string, request, o
 				case sdk.IsKind(err, sdk.KindNotFound):
 					return what, detached, nil
 				case sdk.IsKind(err, sdk.KindInvalidRequest), serverbusy.Is(err), isTransient(err):
-					text := withCauses(err)
-					refused.Store(&text)
+					// A request that the deadline cut off got no answer, so it is not a refusal.
+					if ctx.Err() == nil {
+						text := withCauses(err)
+						refused.Store(&text)
+					}
 
 					return what, attached, nil
 				default:
