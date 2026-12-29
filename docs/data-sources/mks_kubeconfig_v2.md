@@ -40,7 +40,7 @@ output "kubeconfig" {
 
 ### Optional
 
-- `project_id` (String) Unique identifier of the associated project. The minimum length is one character. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
+- `project_id` (String) Unique identifier of the associated project. The value cannot be empty. If omitted, the `project_id` of the provider configuration is used. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.terraform.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/).
 
 ### Read-Only
 

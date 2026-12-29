@@ -80,7 +80,7 @@ func (r *volumeAttachResource) Schema(ctx context.Context, _ resource.SchemaRequ
 				Source:     schemadoc.FromResource("selectel_compute_volume_v3", "network volume ID"),
 			}),
 			"tag": docs.String(schema.StringAttribute{
-				Optional: true, Validators: []validator.String{nonEmpty()}, PlanModifiers: replace,
+				Optional: true, Validators: []validator.String{schemadoc.NonEmpty()}, PlanModifiers: replace,
 			}, schemadoc.Field{Definition: "Device tag exposed in the cloud server metadata."}),
 			"device": docs.ComputedStable("Device path of the network volume on the cloud server, for example, `/dev/sdb`. The cloud selects the path automatically."),
 		},

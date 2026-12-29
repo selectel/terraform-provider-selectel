@@ -64,11 +64,11 @@ func (d *volumeDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 			"name": docs.Filter("name", schemadoc.Field{
 				Definition: "Exact network volume name to search for.",
 				Source:     schemadoc.FromOpenStackCLI("volume name", "openstack volume list", "Name"),
-			}, schemadoc.LengthAtLeast(1), byID),
+			}, schemadoc.NonEmpty(), byID),
 			"status": docs.Filter("status", schemadoc.Field{
 				Definition: "Exact API status to search for.",
 				Source:     schemadoc.FromOpenStackCLI("volume status", "openstack volume list", "Status"),
-			}, schemadoc.LengthAtLeast(1), byID),
+			}, schemadoc.NonEmpty(), byID),
 			"metadata": docs.Map(schema.MapAttribute{
 				Optional:    true,
 				Computed:    true,

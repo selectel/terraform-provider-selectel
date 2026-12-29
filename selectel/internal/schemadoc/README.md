@@ -77,9 +77,9 @@ Describer'ы пишут текст в `MarkdownDescription`. Для атрибу
 
 | Правило | Что пишет в описание |
 | --- | --- |
-| `LengthAtMost`, `LengthAtLeast`, `Between`, `AtLeast` | лимит |
+| `LengthAtMost`, `Between`, `AtLeast` | лимит |
 | `OneOf` | допустимые значения |
-| `UUID`, `IPAddress`, `IPv4Address`, `Trimmed`, `NonEmptyTrimmed` | формат |
+| `UUID`, `IPAddress`, `IPv4Address`, `NonEmpty`, `Trimmed`, `NonEmptyTrimmed` | формат |
 | `ConflictsWith`, `ExactlyOneOf`, `AlsoRequires` | зависимость; подходят для атрибута любого вида, вложенный атрибут называется путём через точку: `cloud_nodegroup_config.cpus` |
 | `StaticString`, `StaticBool`, `StaticInt64` | default |
 | `RequiresReplace`, `BoolRequiresReplace`, `RequiresReplaceInt64` | «Changing this creates a new …» |

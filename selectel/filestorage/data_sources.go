@@ -35,7 +35,7 @@ func (d *dataConnection) Configure(
 func filterString(validators ...validator.String) schema.StringAttribute {
 	return schema.StringAttribute{
 		Optional: true, Computed: true,
-		Validators: append([]validator.String{schemadoc.LengthAtLeast(1)}, validators...),
+		Validators: append([]validator.String{schemadoc.NonEmpty()}, validators...),
 	}
 }
 
@@ -105,7 +105,7 @@ func (d *shareDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 			}),
 			"export_location_path": docs.String(schema.StringAttribute{
 				Optional:   true,
-				Validators: []validator.String{schemadoc.LengthAtLeast(1), byID},
+				Validators: []validator.String{schemadoc.NonEmpty(), byID},
 			}, schemadoc.Field{
 				Definition: "Mount path of the file storage, for example, `192.168.199.5:/shares/share-<id>`.",
 			}),

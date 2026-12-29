@@ -97,7 +97,7 @@ func (r *imageResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 			"region":     imageDocs.Region(),
 			"name": imageDocs.String(schema.StringAttribute{
 				Required:   true,
-				Validators: []validator.String{schemadoc.LengthAtLeast(1), schemadoc.LengthAtMost(255)},
+				Validators: []validator.String{schemadoc.NonEmpty(), schemadoc.LengthAtMost(255)},
 			}, schemadoc.Field{
 				Definition: "Name of the image.",
 			}),
@@ -119,7 +119,7 @@ func (r *imageResource) Schema(ctx context.Context, _ resource.SchemaRequest, re
 				Concept:    formatsLink,
 			}),
 			"local_file_path": sourceAttribute("image_source_url", schema.StringAttribute{
-				Validators: []validator.String{schemadoc.LengthAtLeast(1)},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Path to the image file on the machine that runs Terraform.",
 				Behavior:   "After the upload, Terraform compares the SHA-512 checksum of the file with the checksum reported by the API.",

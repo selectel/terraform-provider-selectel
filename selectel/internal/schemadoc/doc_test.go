@@ -34,7 +34,7 @@ func TestStringContract(t *testing.T) {
 	attribute := docs.String(schema.StringAttribute{
 		Optional: true, Computed: true, Sensitive: true,
 		Default:    schemadoc.StaticString("ab"),
-		Validators: []validator.String{schemadoc.LengthAtLeast(1), schemadoc.LengthAtMost(4)},
+		Validators: []validator.String{schemadoc.NonEmpty(), schemadoc.LengthAtMost(4)},
 		PlanModifiers: []planmodifier.String{
 			schemadoc.RequiresReplace(), stringplanmodifier.UseStateForUnknown(),
 		},
@@ -44,7 +44,7 @@ func TestStringContract(t *testing.T) {
 		Concept:    schemadoc.Link{Title: "names", URL: "https://example.com/names"},
 	})
 	assert.Equal(t, "Name of the network volume. "+
-		"The minimum length is one character. The maximum length is 4 characters. "+
+		"The value cannot be empty. The maximum length is 4 characters. "+
 		"Surrounding whitespace is rejected. The default value is `ab`. "+
 		"Learn more about [names](https://example.com/names). Changing this creates a new network volume.",
 		attribute.MarkdownDescription)
@@ -417,10 +417,10 @@ func TestFilter(t *testing.T) {
 		Definition: "Exact status to search for.",
 		Behavior:   "Use a lowercase value.",
 		Source:     "Source.",
-	}, schemadoc.LengthAtLeast(1))
+	}, schemadoc.NonEmpty())
 	assert.True(t, attribute.Optional && attribute.Computed)
 	assert.Len(t, attribute.Validators, 1)
-	assert.Equal(t, "Exact status to search for. The minimum length is one character. Use a lowercase value. "+
+	assert.Equal(t, "Exact status to search for. The value cannot be empty. Use a lowercase value. "+
 		"If omitted, the data source returns the status of the selected network volume. Source.",
 		attribute.MarkdownDescription)
 	assert.Empty(t, schemadoc.Lint(dsschema.Schema{Attributes: map[string]dsschema.Attribute{"status": attribute}}))

@@ -259,7 +259,7 @@ func (d *keyPairDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 			"region":     docs.Region(),
 			"name": docs.String(dsschema.StringAttribute{
 				Required:   true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Name of the SSH key to search for.",
 				Source:     schemadoc.FromOpenStackCLI("SSH key name", "openstack keypair list", "Name"),

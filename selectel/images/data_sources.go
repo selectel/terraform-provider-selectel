@@ -64,7 +64,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 		"name": docs.String(schema.StringAttribute{
 			Optional:   true,
 			Computed:   returnsSelected,
-			Validators: []validator.String{schemadoc.LengthAtLeast(1), schemadoc.ConflictsWith("name_regex")},
+			Validators: []validator.String{schemadoc.NonEmpty(), schemadoc.ConflictsWith("name_regex")},
 		}, schemadoc.Field{
 			Definition: "Exact image name to search for.",
 			Behavior:   selected("", docs.IfOmitted("name")),
@@ -99,7 +99,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 		"owner": docs.String(schema.StringAttribute{
 			Optional:   true,
 			Computed:   returnsSelected,
-			Validators: []validator.String{schemadoc.LengthAtLeast(1)},
+			Validators: []validator.String{schemadoc.NonEmpty()},
 		}, schemadoc.Field{
 			Definition: "Unique identifier of the project that owns the image.",
 			Behavior:   selected("", docs.IfOmitted("owner")),
@@ -119,7 +119,7 @@ func filterAttributes(docs schemadoc.DataSource, returnsSelected bool) map[strin
 		}),
 		"tag": docs.String(schema.StringAttribute{
 			Optional:   true,
-			Validators: []validator.String{schemadoc.LengthAtLeast(1)},
+			Validators: []validator.String{schemadoc.NonEmpty()},
 		}, schemadoc.Field{
 			Definition: "Tag that an image must have.",
 			Behavior:   "Use `tags` to search by several tags. If both `tag` and `tags` are set, the image must have all the specified tags.",

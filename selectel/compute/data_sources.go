@@ -71,11 +71,11 @@ func (d *flavorDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				Definition: "Unique identifier of the flavor to search for.",
 				Behavior:   "The found flavor must also match any other specified filters.",
 				Source:     schemadoc.FromOpenStackCLI("flavor ID", "openstack flavor list --all", "ID"),
-			}, nonEmpty(), schemadoc.ConflictsWith("name", "min_disk", "min_ram")),
+			}, schemadoc.NonEmpty(), schemadoc.ConflictsWith("name", "min_disk", "min_ram")),
 			"name": docs.Filter("name", schemadoc.Field{
 				Definition: "Exact name of the flavor to search for.",
 				Source:     schemadoc.FromOpenStackCLI("flavor name", "openstack flavor list --all", "Name"),
-			}, nonEmpty(), schemadoc.ConflictsWith("flavor_id")),
+			}, schemadoc.NonEmpty(), schemadoc.ConflictsWith("flavor_id")),
 			"description": docs.Filter("description", schemadoc.Field{
 				Definition: "Exact description of the flavor to search for.",
 				Behavior:   "The description is free-form text.",
@@ -246,7 +246,7 @@ func (d *serverGroupDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 				Definition: "Exact name of the placement group to search for.",
 				Behavior:   "The name must match exactly one placement group in the project and pool.",
 				Source:     schemadoc.FromOpenStackCLI("placement group name", "openstack server group list", "Name"),
-			}, nonEmpty(), selectors),
+			}, schemadoc.NonEmpty(), selectors),
 			"user_id": docs.Computed("Unique identifier of the user that created the placement group."),
 			"policies": schema.ListAttribute{
 				Computed: true, ElementType: types.StringType,

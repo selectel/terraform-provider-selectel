@@ -194,7 +194,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			}, schemadoc.Field{Definition: "Name of the cloud server.", Behavior: "Changing this renames the cloud server in place."}),
 			"flavor_id": docs.String(schema.StringAttribute{
 				Optional: true, Computed: true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Unique identifier of the flavor.",
 				Behavior: "Set either `flavor_id` or `flavor_name`. If you set both, they must refer to the same flavor. " +
@@ -203,7 +203,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			}),
 			"flavor_name": docs.String(schema.StringAttribute{
 				Optional: true, Computed: true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Name of the flavor.",
 				Behavior: "Set either `flavor_id` or `flavor_name`. If you set both, they must refer to the same flavor. The name must match exactly one flavor. " +
@@ -224,7 +224,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			}),
 			"image_name": docs.String(schema.StringAttribute{
 				Optional: true, Computed: true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Name of the image written to the local disk of the cloud server.",
 				Behavior: "This argument conflicts with a bootable network volume in `block_device`. If you also set `image_id`, both arguments must refer to the same image. " +
@@ -266,14 +266,14 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 			}, schemadoc.Field{Definition: "Specifies if the cloud server receives its metadata from a configuration drive."}),
 			"user_data": docs.String(schema.StringAttribute{
 				Optional: true, Sensitive: true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Cloud-init script or configuration passed to the cloud server as user data.",
 				Behavior:   "Plain text is automatically Base64-encoded, while values that are already Base64-encoded are sent as is. Changing or removing this argument updates the cloud server in place without a restart and takes effect on the next boot that runs cloud-init. Changes made outside Terraform appear in the plan. On import, valid UTF-8 data is restored as plain text and binary data is restored as Base64.",
 			}),
 			"admin_pass_wo": docs.String(schema.StringAttribute{
 				Optional: true, Sensitive: true, WriteOnly: true,
-				Validators: []validator.String{nonEmpty()},
+				Validators: []validator.String{schemadoc.NonEmpty()},
 			}, schemadoc.Field{
 				Definition: "Administrator password for the cloud server.",
 				Behavior: "This write-only argument is not stored in state and requires Terraform " + minTerraformWO + " or later. " +
@@ -350,7 +350,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 					}),
 					"name": docs.String(schema.StringAttribute{
 						Optional: true, Computed: true, PlanModifiers: keep,
-						Validators: []validator.String{nonEmpty()},
+						Validators: []validator.String{schemadoc.NonEmpty()},
 					}, schemadoc.Field{
 						Definition: "Name of the network.",
 						Behavior:   sameNetwork + " The name must match exactly one network.",
@@ -437,7 +437,7 @@ func (r *instanceResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 					}, schemadoc.Field{Definition: "File system of a blank local device."}),
 					"volume_type": docs.String(schema.StringAttribute{
 						Optional:   true,
-						Validators: []validator.String{nonEmpty()},
+						Validators: []validator.String{schemadoc.NonEmpty()},
 					}, schemadoc.Field{
 						Definition: "Volume type for the network volume.",
 						Behavior:   "Import stores the exact type name returned by the API, for example, `fast.ru-9a`. After import, specify that exact name rather than a regional alias or UUID to avoid replacing the cloud server.",

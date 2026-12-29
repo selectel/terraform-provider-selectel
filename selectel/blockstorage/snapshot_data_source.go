@@ -49,7 +49,7 @@ func (d *snapshotDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 			"name": docs.Filter("name", schemadoc.Field{
 				Definition: "Exact snapshot name to search for.",
 				Source:     schemadoc.FromOpenStackCLI("snapshot name", "openstack volume snapshot list", "Name"),
-			}, schemadoc.LengthAtLeast(1)),
+			}, schemadoc.NonEmpty()),
 			"status": docs.Filter("status", schemadoc.Field{
 				Definition: "Exact API status to search for.",
 				Behavior:   "Use a lowercase value, for example, `available`.",
@@ -58,7 +58,7 @@ func (d *snapshotDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 					Title: "snapshot statuses",
 					URL:   "https://docs.selectel.ru/en/cloud-servers/volumes/snapshots/#snapshot-statuses",
 				},
-			}, schemadoc.LengthAtLeast(1)),
+			}, schemadoc.NonEmpty()),
 			"volume_id": docs.Filter("source volume ID", schemadoc.Field{
 				Definition: "Unique identifier of the source network volume.",
 				Behavior:   "The data source filters snapshots by this source volume.",

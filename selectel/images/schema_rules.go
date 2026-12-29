@@ -56,7 +56,7 @@ func tagsRules() []validator.Set {
 	return []validator.Set{
 		schemadoc.DescribeSet(setvalidator.SizeAtMost(128), "The maximum number of tags is 128."),
 		schemadoc.DescribeSet(
-			setvalidator.ValueStringsAre(schemadoc.LengthAtLeast(1), schemadoc.LengthAtMost(255)),
+			setvalidator.ValueStringsAre(schemadoc.NonEmpty(), schemadoc.LengthAtMost(255)),
 			"Each tag must contain from 1 to 255 characters.",
 		),
 	}

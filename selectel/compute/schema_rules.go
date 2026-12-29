@@ -3,16 +3,9 @@ package compute
 import (
 	"regexp"
 
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/terraform-providers/terraform-provider-selectel/selectel/internal/schemadoc"
 )
-
-// nonEmpty rejects an empty string with a concise description instead of a 1-character minimum length.
-func nonEmpty() validator.String {
-	return schemadoc.DescribeString(stringvalidator.UTF8LengthAtLeast(1), "The value cannot be empty.")
-}
 
 // serverLocation is the cloud servers section of the product availability page.
 const serverLocation = "cloud-servers"

@@ -63,7 +63,7 @@ func (d *volumeTypeDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 			}),
 			"name": docs.String(schema.StringAttribute{
 				Optional: true, Computed: true,
-				Validators: []validator.String{schemadoc.LengthAtLeast(1), selectors},
+				Validators: []validator.String{schemadoc.NonEmpty(), selectors},
 			}, schemadoc.Field{
 				Definition: "Exact volume type name.",
 				Behavior:   volumeTypeNameDescription + " ID lookups return the API name here.",

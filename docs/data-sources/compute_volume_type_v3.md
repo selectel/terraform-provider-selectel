@@ -28,7 +28,7 @@ data "selectel_compute_volume_type_v3" "volume_type_1" {
 
 ### Optional
 
-- `name` (String) Exact volume type name. The minimum length is one character. Specify either `volume_type_id` or `name`, but not both. The name format is `<volume_type>.<availability_zone>`, for example, `fast2.ru-6a` for SSD Fast v2 in the `ru-6a` pool segment. ID lookups return the API name here. To get the volume type name, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack volume type list` and copy the `Name` field. Learn more about [the list of network volume types](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/#network-volume-types-list).
+- `name` (String) Exact volume type name. The value cannot be empty. Specify either `volume_type_id` or `name`, but not both. The name format is `<volume_type>.<availability_zone>`, for example, `fast2.ru-6a` for SSD Fast v2 in the `ru-6a` pool segment. ID lookups return the API name here. To get the volume type name, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack volume type list` and copy the `Name` field. Learn more about [the list of network volume types](https://docs.selectel.ru/en/cloud-servers/volumes/about-network-volumes/#network-volume-types-list).
 - `volume_type_id` (String) Unique identifier of the volume type. The format is a lowercase UUID or `default` to select the default volume type. Specify either `volume_type_id` or `name`, but not both. To get the volume type ID, use the [OpenStack CLI](https://docs.selectel.ru/en/cloud-servers/tools/openstack-cli/) command `openstack volume type list` and copy the `ID` field.
 
 ### Read-Only

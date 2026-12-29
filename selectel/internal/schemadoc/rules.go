@@ -108,11 +108,9 @@ func LengthAtMost(length int) validator.String {
 	}}
 }
 
-// LengthAtLeast counts characters, not UTF-8 bytes.
-func LengthAtLeast(length int) validator.String {
-	return stringRule{stringvalidator.UTF8LengthAtLeast(length), Facts{
-		Constraint: "The minimum length is " + characterCount(length) + ".",
-	}}
+// NonEmpty rejects an empty string.
+func NonEmpty() validator.String {
+	return DescribeString(stringvalidator.UTF8LengthAtLeast(1), "The value cannot be empty.")
 }
 
 func Between(minimum, maximum int64) validator.Int64 {
